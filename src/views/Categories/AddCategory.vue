@@ -3,11 +3,61 @@
     <PageBreadcrumb pageTitle="Tambah Kategori" class="hidden md:block" />
 
     <!-- Mobile Header -->
-    <MobilePageHeader title="Tambah Kategori" icon-type="close" @back="showConfirmDialog = true" />
+    <MobileScreenHeader title="Tambah Kategori" icon-type="close" @back="showConfirmDialog = true" />
 
-    <div class="space-y-6">
-      <!-- Form Card -->
-      <ComponentCard title="Informasi Kategori" desc="Masukkan detail kategori baru">
+    <div class="space-y-4">
+      <!-- Mobile Form -->
+      <form @submit.prevent="handleSubmit" class="space-y-3 md:hidden">
+        <div class="space-y-3 rounded-3xl bg-white p-4 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none">
+          <!-- Nama Kategori -->
+          <div>
+            <label class="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+              Nama Kategori <span class="text-rose-500">*</span>
+            </label>
+            <input
+              type="text"
+              v-model="formData.name"
+              placeholder="Masukkan nama kategori"
+              required
+              class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+            />
+          </div>
+
+          <!-- Deskripsi -->
+          <div>
+            <label class="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+              Deskripsi Kategori
+            </label>
+            <textarea
+              v-model="formData.description"
+              rows="3"
+              placeholder="Masukkan deskripsi kategori (opsional)"
+              class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="space-y-2.5 pb-4">
+          <button
+            type="submit"
+            :disabled="isSubmitting"
+            class="w-full rounded-2xl bg-blue-600 py-3 text-xs font-bold text-white transition hover:bg-blue-500 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {{ isSubmitting ? 'Menyimpan...' : 'Simpan Kategori' }}
+          </button>
+          <button
+            type="button"
+            @click="showConfirmDialog = true"
+            class="w-full rounded-2xl border border-slate-200 py-3 text-xs font-bold text-slate-600 active:scale-95 dark:border-slate-700 dark:text-slate-300"
+          >
+            Batal
+          </button>
+        </div>
+      </form>
+
+      <!-- Form Card (Desktop) -->
+      <ComponentCard class="hidden md:block" title="Informasi Kategori" desc="Masukkan detail kategori baru">
         <form @submit.prevent="handleSubmit" class="space-y-6">
           <!-- Nama Kategori -->
           <div>
@@ -74,7 +124,7 @@ import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
-import MobilePageHeader from '@/components/common/MobilePageHeader.vue'
+import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
 import ComponentCard from '@/components/common/ComponentCard.vue'
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
 import { useCategoriesStore } from '@/stores/categories'

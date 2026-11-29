@@ -3,19 +3,21 @@
     <PageBreadcrumb pageTitle="Retur Pembelian" class="hidden md:block" />
 
     <!-- Mobile Header -->
-    <MobilePageHeader title="Retur Pembelian" subtitle="Purchase Return">
+    <MobileScreenHeader title="Retur Pembelian" :subtitle="`${store.purchaseReturns.length} retur`">
       <template #actions>
-        v-can="'purchasing.write'"
-        <button @click="$router.push('/purchasing/returns/add')" class="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-600 text-white hover:bg-blue-500">
-          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" /></svg>
+        <button
+          v-can="'purchasing.write'"
+          @click="$router.push('/purchasing/returns/add')"
+          class="shrink-0 rounded-2xl bg-blue-600 px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-blue-500 active:scale-95"
+        >
+          + Retur
         </button>
       </template>
-    </MobilePageHeader>
+    </MobileScreenHeader>
 
     <div class="mb-4 hidden items-center justify-between md:flex">
       <div></div>
-      v-can="'purchasing.write'"
-      <button @click="$router.push('/purchasing/returns/add')" class="rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-500">+ Retur Barang</button>
+      <button v-can="'purchasing.write'" @click="$router.push('/purchasing/returns/add')" class="rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-500">+ Retur Barang</button>
     </div>
 
     <div v-if="store.loading" class="flex items-center justify-center py-20">
@@ -30,14 +32,26 @@
         <p class="text-sm text-red-600 dark:text-red-400">{{ store.error }}</p>
       </div>
 
-      <div v-if="!store.error && store.purchaseReturns.length === 0" class="rounded-2xl border border-gray-200 bg-white p-8 text-center dark:border-gray-800 dark:bg-gray-900">
+      <!-- Empty: mobile -->
+      <div v-if="!store.error && store.purchaseReturns.length === 0" class="rounded-3xl border border-dashed border-slate-300 bg-white py-10 text-center text-xs text-slate-400 md:hidden dark:border-slate-600 dark:bg-slate-800">
+        <p>Belum ada retur pembelian.</p>
+        <button
+          v-can="'purchasing.write'"
+          @click="$router.push('/purchasing/returns/add')"
+          class="mt-3 rounded-full bg-blue-600 px-3.5 py-1.5 text-[11px] font-bold text-white"
+        >
+          Buat retur pertama
+        </button>
+      </div>
+
+      <!-- Empty: desktop -->
+      <div v-if="!store.error && store.purchaseReturns.length === 0" class="hidden rounded-2xl border border-gray-200 bg-white p-8 text-center md:block dark:border-gray-800 dark:bg-gray-900">
         <div class="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-500/10">
           <svg class="h-7 w-7 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 15v-1a4 4 0 00-4-4H8m0 0l3 3m-3-3l3-3m9 14V5a2 2 0 00-2-2H6a2 2 0 00-2 2v16l4-2 4 2 4-2 4 2z" /></svg>
         </div>
         <h3 class="text-sm font-bold text-gray-900 dark:text-white">Belum ada retur pembelian</h3>
         <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Retur barang yang rusak atau tidak sesuai.</p>
-        v-can="'purchasing.write'"
-        <button @click="$router.push('/purchasing/returns/add')" class="mt-4 rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-500">Buat Retur</button>
+        <button v-can="'purchasing.write'" @click="$router.push('/purchasing/returns/add')" class="mt-4 rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-500">Buat Retur</button>
       </div>
 
       <div v-else-if="store.purchaseReturns.length > 0" class="space-y-3">
@@ -67,17 +81,17 @@
         </div>
 
         <div class="grid grid-cols-1 gap-2.5 md:hidden">
-          <div v-for="pr in store.purchaseReturns" :key="pr.id" class="rounded-xl border border-gray-200 bg-white p-3 shadow-sm dark:border-gray-800 dark:bg-gray-900" @click="$router.push(`/purchasing/returns/${pr.id}`)">
-            <div class="flex items-start justify-between">
-              <div class="flex-1 min-w-0">
-                <p class="font-mono text-xs font-bold text-blue-600 dark:text-blue-400">{{ pr.pr_number }}</p>
-                <p class="text-xs font-semibold text-gray-900 dark:text-white">{{ pr.supplier_name || 'Tanpa supplier' }}</p>
+          <div v-for="pr in store.purchaseReturns" :key="pr.id" class="rounded-2xl bg-white p-3.5 shadow-[0_8px_24px_rgba(112,125,170,0.16)] transition active:scale-[0.99] dark:bg-slate-800 dark:shadow-none" @click="$router.push(`/purchasing/returns/${pr.id}`)">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <p class="font-mono text-xs font-extrabold text-blue-600 dark:text-blue-400">{{ pr.pr_number }}</p>
+                <p class="mt-0.5 truncate text-sm font-bold text-slate-900 dark:text-white">{{ pr.supplier_name || 'Tanpa supplier' }}</p>
               </div>
-              <span class="rounded-lg px-2 py-0.5 text-[9px] font-bold uppercase" :class="getReasonBadge(pr.reason)">{{ getReasonLabel(pr.reason) }}</span>
+              <span class="shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase" :class="getReasonBadge(pr.reason)">{{ getReasonLabel(pr.reason) }}</span>
             </div>
-            <div class="mt-2 flex items-center justify-between border-t border-gray-200 pt-2 dark:border-gray-700">
-              <span class="text-[10px] text-gray-500 dark:text-gray-400">{{ formatDate(pr.return_date) }}</span>
-              <span class="text-xs font-bold text-red-600 dark:text-red-400">{{ formatRupiah(pr.total_refund) }}</span>
+            <div class="mt-2.5 flex items-center justify-between border-t border-slate-100 pt-2.5 dark:border-slate-700">
+              <span class="text-[11px] text-slate-500 dark:text-slate-400">{{ formatDate(pr.return_date) }}</span>
+              <span class="text-xs font-extrabold text-rose-600 dark:text-rose-400">{{ formatRupiah(pr.total_refund) }}</span>
             </div>
           </div>
         </div>
@@ -90,7 +104,7 @@
 import { onMounted } from 'vue'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
-import MobilePageHeader from '@/components/common/MobilePageHeader.vue'
+import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
 import { usePurchasingStore } from '@/stores/purchasing'
 
 const store = usePurchasingStore()

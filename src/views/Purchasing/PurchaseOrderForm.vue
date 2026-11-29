@@ -3,7 +3,7 @@
     <PageBreadcrumb pageTitle="Buat Purchase Order" class="hidden md:block" />
 
     <!-- Mobile Header -->
-    <MobilePageHeader title="Buat PO" subtitle="Pesanan Pembelian" @back="$router.back()" />
+    <MobileScreenHeader class="mb-4" title="Buat PO" subtitle="Pesanan Pembelian" @back="$router.back()" />
 
     <div class="mx-auto max-w-3xl space-y-4">
       <!-- Info Supplier -->
@@ -170,7 +170,7 @@ import { useRouter } from 'vue-router'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import CurrencyInput from '@/components/common/CurrencyInput.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
-import MobilePageHeader from '@/components/common/MobilePageHeader.vue'
+import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
 import DateField from '@/components/common/DateField.vue'
 import SelectField from '@/components/common/SelectField.vue'
 import { usePurchasingStore } from '@/stores/purchasing'

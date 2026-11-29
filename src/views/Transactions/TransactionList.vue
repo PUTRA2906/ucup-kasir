@@ -3,63 +3,87 @@
     <PageBreadcrumb pageTitle="Daftar Transaksi" class="hidden md:block" />
 
     <!-- Mobile Header -->
-    <MobilePageHeader title="Daftar Transaksi" :subtitle="transactionsStore.paginationTotal + ' Transaksi'">
+    <MobileScreenHeader title="Penjualan" subtitle="Riwayat & rekap">
       <template #actions>
         <button
           v-can="'transaction.write'"
           @click="addTransaction"
-          class="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm hover:bg-blue-500 active:scale-95"
+          class="flex shrink-0 items-center gap-1.5 rounded-2xl bg-blue-600 px-3.5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-blue-500 active:scale-95"
         >
-          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
           </svg>
+          Baru
         </button>
       </template>
-    </MobilePageHeader>
+    </MobileScreenHeader>
+
+    <!-- Mobile: Ringkasan -->
+    <section class="mt-4 rounded-3xl bg-blue-600 p-4 text-white shadow-md md:hidden">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold text-blue-100">Total Penjualan</span>
+        <span class="rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-bold">{{ mobileSummary.count }} transaksi</span>
+      </div>
+      <div class="mt-2 text-2xl font-extrabold leading-none tracking-tight">{{ formatCurrencyShort(mobileSummary.total) }}</div>
+      <div class="mt-4 grid grid-cols-3 gap-1.5 text-[11px]">
+        <div class="rounded-2xl bg-white/15 px-1.5 py-2">
+          <div class="font-semibold text-blue-100">Tunai</div>
+          <div class="mt-0.5 whitespace-nowrap font-extrabold tracking-tighter">{{ formatCurrencyShort(mobileSummary.tunai) }}</div>
+        </div>
+        <div class="rounded-2xl bg-white/15 px-1.5 py-2">
+          <div class="font-semibold text-blue-100">Transfer</div>
+          <div class="mt-0.5 whitespace-nowrap font-extrabold tracking-tighter">{{ formatCurrencyShort(mobileSummary.transfer) }}</div>
+        </div>
+        <div class="rounded-2xl bg-white/15 px-1.5 py-2">
+          <div class="font-semibold text-blue-100">Tempo</div>
+          <div class="mt-0.5 whitespace-nowrap font-extrabold tracking-tighter">{{ formatCurrencyShort(mobileSummary.tempo) }}</div>
+        </div>
+      </div>
+    </section>
 
     <!-- Mobile Search & Filter -->
-    <div class="space-y-2 pt-2 pb-1 md:hidden">
+    <div class="mt-4 space-y-2.5 pb-1 md:hidden">
       <!-- Search Bar + Filter Button -->
       <div class="flex items-center gap-2">
-        <div class="relative flex-1">
-          <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-            <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-          </div>
+        <div class="relative min-w-0 flex-1">
+          <svg
+            class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
           <input
             v-model="searchQuery"
-            type="text"
-            placeholder="Cari no. transaksi, customer, metode..."
-            class="w-full rounded-xl border border-gray-300 bg-white py-2.5 pl-10 pr-10 text-sm text-gray-900 placeholder-gray-500 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:placeholder-gray-400"
+            type="search"
+            placeholder="Cari customer, item, atau no. invoice"
+            class="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-3.5 text-xs text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
           />
-          <button
-            v-if="searchQuery"
-            @click="searchQuery = ''"
-            class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600"
-          >
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
         </div>
 
         <!-- Tombol Filter -->
         <button
           @click="showFilterModal = true"
           :class="[
-            'relative flex flex-shrink-0 items-center justify-center rounded-xl border p-2.5 transition-colors',
+            'relative flex h-[42px] w-[42px] flex-shrink-0 items-center justify-center rounded-2xl border transition active:scale-95',
             mobileAdvancedFilterCount > 0
-              ? 'border-brand-500 bg-brand-500 text-white'
-              : 'border-gray-300 bg-white text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300'
+              ? 'border-blue-600 bg-blue-600 text-white'
+              : 'border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
           ]"
+          aria-label="Filter lanjutan"
         >
-          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
           </svg>
           <span
             v-if="mobileAdvancedFilterCount > 0"
-            class="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-error-500 text-[9px] font-bold text-white"
+            class="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white"
           >
             {{ mobileAdvancedFilterCount }}
           </span>
@@ -67,17 +91,16 @@
       </div>
 
       <!-- Filter Pills (Status pembayaran) -->
-      <div class="flex items-center gap-2 overflow-x-auto pb-1 -mx-1 px-1">
-        <!-- Status pembayaran -->
+      <div class="no-scrollbar flex items-center gap-2 overflow-x-auto">
         <button
           v-for="opt in paymentOptions"
           :key="'pm-' + opt.value"
           @click="paymentFilter = opt.value"
           :class="[
-            'flex-shrink-0 rounded-lg border px-3 py-1.5 text-[11px] font-medium transition-colors',
+            'shrink-0 rounded-full border px-3.5 py-1.5 text-[11px] font-bold transition',
             paymentFilter === opt.value
-              ? 'border-brand-500 bg-brand-500 text-white'
-              : 'border-gray-300 bg-white text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300'
+              ? 'border-blue-600 bg-blue-600 text-white'
+              : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
           ]"
         >
           {{ opt.label }}
@@ -107,49 +130,56 @@
     </div>
 
     <!-- Mobile Cards -->
-    <div class="space-y-3 pb-4 md:hidden">
+    <div class="mt-4 space-y-2.5 pb-4 md:hidden">
+      <!-- Skeleton -->
+      <div v-if="isLoading && displayTransactions.length === 0" class="space-y-2.5">
+        <div
+          v-for="i in 4"
+          :key="'sk-' + i"
+          class="animate-pulse rounded-2xl bg-white p-3.5 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800"
+        >
+          <div class="flex items-center justify-between">
+            <div class="h-3 w-32 rounded bg-slate-200 dark:bg-slate-700"></div>
+            <div class="h-4 w-14 rounded bg-slate-200 dark:bg-slate-700"></div>
+          </div>
+          <div class="mt-2 h-3.5 w-2/3 rounded bg-slate-200 dark:bg-slate-700"></div>
+          <div class="mt-1.5 h-2.5 w-1/2 rounded bg-slate-200 dark:bg-slate-700"></div>
+          <div class="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5 dark:border-slate-700">
+            <div class="h-2.5 w-16 rounded bg-slate-200 dark:bg-slate-700"></div>
+            <div class="h-3.5 w-20 rounded bg-slate-200 dark:bg-slate-700"></div>
+          </div>
+        </div>
+      </div>
+
+      <template v-else>
       <div
         v-for="transaction in displayTransactions"
         :key="transaction.id"
-        class="rounded-2xl border border-gray-200 bg-white p-3.5 shadow-sm dark:border-gray-800 dark:bg-gray-900"
+        class="rounded-2xl bg-white p-3.5 text-xs shadow-[0_8px_24px_rgba(112,125,170,0.16)] transition dark:bg-slate-800 dark:shadow-none"
       >
-        <div class="flex items-start justify-between">
-          <div class="flex-1 min-w-0" @click="viewTransaction(transaction)">
-            <p class="text-xs font-bold text-blue-600 dark:text-blue-400">{{ transaction.transaction_number }}</p>
-            <p class="text-[10px] text-gray-500 dark:text-gray-400">{{ formatDate(transaction.created_at) }}</p>
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0 flex-1" @click="viewTransaction(transaction)">
+            <p class="truncate font-extrabold text-blue-600 dark:text-blue-400">
+              {{ transaction.transaction_number }}
+              <span class="font-normal text-slate-400">• {{ formatDate(transaction.created_at) }}</span>
+            </p>
           </div>
-          <div class="flex items-center gap-1.5 flex-shrink-0">
+          <div class="flex flex-shrink-0 items-center gap-1.5">
             <!-- Status Pembayaran -->
             <span
               :class="[
-                'rounded-full px-2 py-0.5 text-[10px] font-medium',
+                'rounded-md border px-1.5 py-0.5 text-[10px] font-bold',
                 transaction.payment_status === 'lunas'
-                  ? 'bg-success-100 text-success-700 dark:bg-success-900 dark:text-success-400'
-                  : 'bg-warning-100 text-warning-700 dark:bg-warning-900 dark:text-warning-400'
+                  ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400'
+                  : 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400'
               ]"
             >
               {{ transaction.payment_status === 'lunas' ? 'Lunas' : 'Belum Lunas' }}
             </span>
-            <!-- Status Pengiriman (jika tidak batal) -->
-            <span
-              v-if="transaction.status !== 'void' && transaction.status !== 'batal'"
-              :class="[
-                'rounded-full px-2 py-0.5 text-[10px] font-medium',
-                transactionStatusBadge(transaction.transaction_status).class
-              ]"
-            >
-              {{ transactionStatusBadge(transaction.transaction_status).label }}
-            </span>
-            <!-- Status Batal -->
-            <span
-              v-else
-              class="rounded-full bg-error-100 px-2 py-0.5 text-[10px] font-medium text-error-700 dark:bg-error-900 dark:text-error-400"
-            >
-              Batal
-            </span>
             <button
               @click.stop="toggleExpand(transaction.id)"
-              class="rounded-lg p-1 text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
+              class="-mr-1 rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 dark:hover:bg-slate-700"
+              aria-label="Detail transaksi"
             >
               <svg
                 class="h-4 w-4 transition-transform"
@@ -165,49 +195,60 @@
         </div>
 
         <!-- Collapsed View -->
-        <div v-if="!expandedCards.includes(transaction.id)" @click="viewTransaction(transaction)" class="mt-2">
-          <div class="flex items-center justify-between">
-            <p class="text-xs font-medium text-gray-900 dark:text-white">{{ transaction.customer_name || 'Tanpa customer' }}</p>
-            <p class="text-sm font-bold text-gray-900 dark:text-white">{{ formatCurrency(transaction.total) }}</p>
+        <div v-if="!expandedCards.includes(transaction.id)" @click="viewTransaction(transaction)">
+          <div class="mt-1.5 flex items-center gap-1.5">
+            <span class="truncate font-bold text-slate-900 dark:text-white">{{ transaction.customer_name || 'Tanpa customer' }}</span>
+            <span
+              v-if="transaction.status === 'void' || transaction.status === 'batal'"
+              class="shrink-0 rounded-md border border-rose-200 bg-rose-50 px-1.5 py-0.5 text-[10px] font-bold text-rose-600 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400"
+            >
+              Batal
+            </span>
+            <span
+              v-else
+              class="shrink-0 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-bold text-slate-500 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-300"
+            >
+              {{ transactionStatusBadge(transaction.transaction_status).label }}
+            </span>
+          </div>
+          <div class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+            {{ formatPaymentMethod(transaction.payment_method) }}
+            <template v-if="transaction.items?.length">
+              · {{ transaction.items.length }} item
+            </template>
+          </div>
+          <div class="mt-2.5 flex items-center justify-between border-t border-slate-100 pt-2.5 dark:border-slate-700">
+            <span class="text-[10px] text-slate-500 dark:text-slate-400">Total</span>
+            <span class="text-sm font-extrabold text-slate-900 dark:text-white">{{ formatCurrency(transaction.total) }}</span>
           </div>
         </div>
 
         <!-- Expanded View -->
         <div v-else class="mt-2 space-y-2">
-          <div class="border-t border-gray-100 pt-2 dark:border-gray-800">
-            <p class="text-xs font-medium text-gray-900 dark:text-white">{{ transaction.customer_name || 'Tanpa customer' }}</p>
-            <p class="text-[10px] text-gray-500 dark:text-gray-400">{{ formatPaymentMethod(transaction.payment_method) }}</p>
+          <div class="border-t border-slate-100 pt-2 dark:border-slate-700">
+            <p class="text-xs font-bold text-slate-900 dark:text-white">{{ transaction.customer_name || 'Tanpa customer' }}</p>
+            <p class="text-[10px] text-slate-500 dark:text-slate-400">{{ formatPaymentMethod(transaction.payment_method) }}</p>
           </div>
 
-          <div class="flex items-center justify-between border-t border-gray-100 pt-2 dark:border-gray-800">
+          <div class="flex items-center justify-between border-t border-slate-100 pt-2 dark:border-slate-700">
             <div>
-              <p class="text-[10px] text-gray-500 dark:text-gray-400">Total</p>
-              <p class="text-sm font-bold text-gray-900 dark:text-white">{{ formatCurrency(transaction.total) }}</p>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400">Total</p>
+              <p class="text-sm font-extrabold text-slate-900 dark:text-white">{{ formatCurrency(transaction.total) }}</p>
             </div>
             <div class="text-right">
-              <span
-                :class="[
-                  'inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium',
-                  transaction.payment_status === 'lunas'
-                    ? 'bg-success-100 text-success-700 dark:bg-success-900 dark:text-success-400'
-                    : 'bg-warning-100 text-warning-700 dark:bg-warning-900 dark:text-warning-400'
-                ]"
-              >
-                {{ transaction.payment_status === 'lunas' ? 'Lunas' : 'Belum Lunas' }}
-              </span>
-              <p v-if="transaction.remaining_amount > 0" class="mt-1 text-xs font-medium text-warning-600 dark:text-warning-400">
-                Sisa: {{ formatCurrency(transaction.remaining_amount) }}
+              <p v-if="transaction.remaining_amount > 0" class="text-xs font-bold text-amber-600 dark:text-amber-400">
+                Sisa {{ formatCurrency(transaction.remaining_amount) }}
               </p>
             </div>
           </div>
 
           <!-- Status Transaksi (ubah status) -->
-          <div v-if="transaction.status !== 'void' && transaction.status !== 'batal'" class="border-t border-gray-100 pt-2 dark:border-gray-800">
+          <div v-if="transaction.status !== 'void' && transaction.status !== 'batal'" class="border-t border-slate-100 pt-2 dark:border-slate-700">
             <div class="mb-1 flex items-center justify-between">
-              <label class="block text-[10px] text-gray-500 dark:text-gray-400">Status Transaksi</label>
+              <label class="block text-[10px] text-slate-500 dark:text-slate-400">Status Transaksi</label>
               <span
                 v-if="lockedShippingTxIds.has(transaction.id)"
-                class="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2 py-0.5 text-[9px] font-medium text-gray-500 dark:bg-gray-800 dark:text-gray-400"
+                class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[9px] font-medium text-slate-500 dark:bg-slate-700 dark:text-slate-300"
               >
                 <svg class="h-2.5 w-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
@@ -224,15 +265,15 @@
               ]"
               title="Pilih Status Transaksi"
               :disabled="statusUpdatingId === transaction.id || lockedShippingTxIds.has(transaction.id)"
-              button-class="flex w-full items-center justify-between rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+              button-class="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
               @update:model-value="(value) => changeTransactionStatus(transaction, value as TransactionStatus)"
             />
           </div>
 
-          <div class="flex items-center gap-2 border-t border-gray-100 pt-2 dark:border-gray-800">
+          <div class="flex items-center gap-2 border-t border-slate-100 pt-2 dark:border-slate-700">
             <button
               @click.stop="viewTransaction(transaction)"
-              class="flex flex-1 items-center justify-center gap-1 rounded-lg border border-gray-300 bg-white py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+              class="flex flex-1 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50 active:scale-95 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
             >
               <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -243,7 +284,7 @@
             <button
               v-if="transaction.status === 'selesai'"
               @click.stop="deleteTransaction(transaction)"
-              class="flex flex-1 items-center justify-center gap-1 rounded-lg border border-error-500 bg-transparent py-1.5 text-xs font-medium text-error-600 hover:bg-error-50 dark:text-error-400 dark:hover:bg-error-500/15"
+              class="flex flex-1 items-center justify-center gap-1 rounded-xl border border-rose-200 bg-rose-50 py-2 text-xs font-bold text-rose-600 transition hover:bg-rose-100 active:scale-95 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400"
             >
               <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -253,43 +294,50 @@
           </div>
         </div>
       </div>
+      </template>
 
       <!-- Empty State -->
-      <div v-if="displayTransactions.length === 0 && !isLoading" class="rounded-2xl border border-dashed border-gray-300 bg-gray-50 p-8 text-center dark:border-gray-700 dark:bg-gray-800">
+      <div v-if="displayTransactions.length === 0 && !isLoading" class="rounded-3xl border border-dashed border-slate-300 bg-white py-10 text-center text-xs text-slate-400 dark:border-slate-600 dark:bg-slate-800">
         <template v-if="hasActiveFilter">
-          <p class="text-xs font-medium text-gray-500 dark:text-gray-400">Tidak ada transaksi yang cocok</p>
+          <p>Tidak ada penjualan yang cocok.</p>
           <button
             @click="clearFilters"
-            class="mt-2 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-[11px] font-medium text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300"
+            class="mt-3 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-[11px] font-bold text-slate-600 transition hover:bg-slate-50 active:scale-95 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-300"
           >
-            Reset Filter
+            Reset filter
           </button>
         </template>
         <template v-else>
-          <p class="text-xs font-medium text-gray-500 dark:text-gray-400">Belum ada transaksi</p>
-          <p class="text-[10px] text-gray-400 dark:text-gray-500">Klik "Transaksi Baru" untuk membuat transaksi pertama</p>
+          <p>Belum ada penjualan.</p>
+          <button
+            v-can="'transaction.write'"
+            @click="addTransaction"
+            class="mt-3 rounded-full bg-blue-600 px-3.5 py-1.5 text-[11px] font-bold text-white transition hover:bg-blue-500 active:scale-95"
+          >
+            Buat transaksi pertama
+          </button>
         </template>
       </div>
 
       <!-- Pagination -->
-      <div v-if="totalPages > 1" class="flex items-center justify-between rounded-xl border border-gray-200 bg-white p-3 dark:border-gray-800 dark:bg-gray-900">
+      <div v-if="totalPages > 1" class="flex items-center justify-between rounded-2xl bg-white p-3 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none">
         <button
           @click="fetchData(currentPage - 1)"
           :disabled="currentPage === 1"
-          class="flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed dark:text-gray-300 dark:hover:bg-gray-800"
+          class="flex items-center gap-1 rounded-xl px-3 py-1.5 text-[11px] font-bold text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:text-slate-300 dark:hover:bg-slate-700"
         >
           <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
           </svg>
           Prev
         </button>
-        <span class="text-xs font-medium text-gray-600 dark:text-gray-400">
-          Hal {{ currentPage }} dari {{ totalPages }} ({{ transactionsStore.paginationTotal }} transaksi)
+        <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+          Hal {{ currentPage }} / {{ totalPages }}
         </span>
         <button
           @click="fetchData(currentPage + 1)"
           :disabled="currentPage === totalPages"
-          class="flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed dark:text-gray-300 dark:hover:bg-gray-800"
+          class="flex items-center gap-1 rounded-xl px-3 py-1.5 text-[11px] font-bold text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:text-slate-300 dark:hover:bg-slate-700"
         >
           Next
           <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -584,7 +632,7 @@ import { useRouter } from 'vue-router'
 import DataTable from '@/components/tables/DataTable.vue'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
-import MobilePageHeader from '@/components/common/MobilePageHeader.vue'
+import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
 import SelectField from '@/components/common/SelectField.vue'
 import TransactionFilterModal from '@/components/common/TransactionFilterModal.vue'
@@ -708,6 +756,38 @@ watch(searchQuery, fetchDataDebounced)
 const displayTransactions = computed(() => transactionsStore.paginatedTransactions)
 const totalPages = computed(() => Math.ceil(transactionsStore.paginationTotal / PER_PAGE))
 const isLoading = computed(() => transactionsStore.paginationLoading)
+
+// Ringkasan mobile (pakai seluruh transaksi jika tersedia, fallback ke halaman aktif)
+const mobileSummary = computed(() => {
+  const source = transactionsStore.transactions.length
+    ? transactionsStore.transactions
+    : displayTransactions.value
+  const active = source.filter((t: any) => t.status !== 'void' && t.status !== 'batal')
+  const sum = (rows: any[]) => rows.reduce((acc, t) => acc + Number(t.total || 0), 0)
+  const tunai = active.filter((t: any) => t.payment_status === 'lunas' && t.payment_method === 'tunai')
+  const transfer = active.filter(
+    (t: any) => t.payment_status === 'lunas' && t.payment_method !== 'tunai' && t.payment_method !== 'tempo'
+  )
+  const tempo = active.filter(
+    (t: any) => t.payment_status !== 'lunas' || t.payment_method === 'tempo'
+  )
+  return {
+    count: active.length,
+    total: sum(active),
+    tunai: sum(tunai),
+    transfer: sum(transfer),
+    tempo: sum(tempo),
+  }
+})
+
+// Format ringkas untuk kartu ringkasan biru (agar muat di 3 kolom)
+const formatCurrencyShort = (value: number) => {
+  const n = Number(value || 0)
+  if (n >= 1_000_000_000) return `${(n / 1_000_000_000).toFixed(1)} M`
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)} Jt`
+  if (n >= 1_000) return `${Math.round(n / 1_000)} Rb`
+  return `${Math.round(n)}`
+}
 
 // Opsi customer untuk filter modal — ambil dari data yang sedang ditampilkan
 // (tidak bisa dari semua data karena server-side, jadi fallback ke input manual)
@@ -919,6 +999,7 @@ onMounted(async () => {
   try {
     await Promise.all([
       fetchData(1),
+      transactionsStore.fetchTransactions().catch(() => {}),
       shippingStore.fetchDeliveryOrders().catch(() => {}),
     ])
   } catch (error) {

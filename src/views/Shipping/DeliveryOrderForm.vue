@@ -3,23 +3,23 @@
     <PageBreadcrumb :pageTitle="isEdit ? 'Edit Surat Jalan' : 'Buat Surat Jalan'" class="hidden md:block" />
 
     <!-- Mobile Header -->
-    <MobilePageHeader :title="isEdit ? 'Edit Surat Jalan' : 'Buat Surat Jalan'" :subtitle="isEdit ? 'Nomor: ' + (form.do_number || '-') : 'Form pengiriman baru'" @back="router.back()" />
+    <MobileScreenHeader :title="isEdit ? 'Edit Surat Jalan' : 'Buat Surat Jalan'" :subtitle="isEdit ? 'Nomor: ' + (form.do_number || '-') : 'Form pengiriman baru'" @back="router.back()" />
 
-    <div class="mx-auto max-w-3xl space-y-4">
+    <div class="mx-auto max-w-3xl space-y-3">
       <!-- Info Surat Jalan -->
-      <div class="rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
-        <h3 class="mb-3 text-sm font-bold text-gray-900 dark:text-white">Informasi Surat Jalan</h3>
+      <div class="rounded-3xl bg-white p-4 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none">
+        <h3 class="mb-3 text-sm font-extrabold text-slate-900 dark:text-white">Informasi Surat Jalan</h3>
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
-            <label class="mb-1 block text-xs font-medium text-gray-700 dark:text-gray-300">Nomor Surat Jalan</label>
-            <input :value="form.do_number || 'Otomatis saat disimpan'" disabled class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-xs text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400" />
+            <label class="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">Nomor Surat Jalan</label>
+            <input :value="form.do_number || 'Otomatis saat disimpan'" disabled class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs text-slate-500 outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400" />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-medium text-gray-700 dark:text-gray-300">Tanggal <span class="text-red-500">*</span></label>
+            <label class="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">Tanggal <span class="text-rose-500">*</span></label>
             <button
               type="button"
               @click="showDatePicker = true"
-              class="flex w-full items-center justify-between rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-xs text-gray-900 focus:border-blue-500 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+              class="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-900 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
             >
               <span class="flex items-center gap-2">
                 <svg class="h-4 w-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -27,7 +27,7 @@
                 </svg>
                 {{ formatDateLong(form.do_date) }}
               </span>
-              <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg class="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l4-4 4 4m0 6l-4 4-4-4" />
               </svg>
             </button>
@@ -36,22 +36,22 @@
       </div>
 
       <!-- Referensi Transaksi (banyak) -->
-      <div class="rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
+      <div class="rounded-3xl bg-white p-4 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none">
         <div class="mb-1 flex items-center justify-between">
-          <h3 class="text-sm font-bold text-gray-900 dark:text-white">Transaksi Dirujuk</h3>
-          <button @click="showTransactionDialog = true" class="flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1.5 text-[10px] font-semibold text-blue-600 hover:bg-blue-100 dark:bg-blue-500/10 dark:text-blue-400 dark:hover:bg-blue-500/20">
+          <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Transaksi Dirujuk</h3>
+          <button @click="showTransactionDialog = true" class="flex items-center gap-1 rounded-xl bg-blue-50 px-3 py-1.5 text-[11px] font-bold text-blue-600 active:scale-95 dark:bg-blue-500/15 dark:text-blue-400">
             <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
             Pilih Transaksi
           </button>
         </div>
-        <p class="mb-3 text-[11px] text-gray-500 dark:text-gray-400">Satu surat jalan bisa merujuk beberapa transaksi penjualan sekaligus.</p>
-        <div v-if="selectedTransactionIds.length === 0" class="rounded-xl border border-dashed border-gray-300 py-6 text-center dark:border-gray-700">
-          <p class="text-xs text-gray-500 dark:text-gray-400">Belum ada transaksi dipilih.</p>
+        <p class="mb-3 text-[11px] text-slate-500 dark:text-slate-400">Satu surat jalan bisa merujuk beberapa transaksi penjualan sekaligus.</p>
+        <div v-if="selectedTransactionIds.length === 0" class="rounded-3xl border border-dashed border-slate-300 bg-white py-6 text-center text-xs text-slate-400 dark:border-slate-600 dark:bg-slate-800">
+          Belum ada transaksi dipilih.
         </div>
         <div v-else class="space-y-1.5">
-          <div v-for="txId in selectedTransactionIds" :key="txId" class="flex items-center justify-between rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 dark:border-gray-700 dark:bg-gray-800">
-            <span class="text-xs text-gray-700 dark:text-gray-200">{{ getTransactionLabel(txId) }}</span>
-            <button @click="removeTransaction(txId)" class="rounded p-0.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10">
+          <div v-for="txId in selectedTransactionIds" :key="txId" class="flex items-center justify-between rounded-2xl bg-slate-50 px-3 py-2.5 dark:bg-slate-900/60">
+            <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">{{ getTransactionLabel(txId) }}</span>
+            <button @click="removeTransaction(txId)" class="rounded-lg p-0.5 text-rose-500 transition active:scale-95 hover:bg-rose-50 dark:hover:bg-rose-500/10">
               <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
             </button>
           </div>
@@ -59,34 +59,34 @@
       </div>
 
       <!-- Info Pelanggan dari Transaksi -->
-      <div v-if="selectedCustomerInfo" class="rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
-        <h3 class="mb-3 text-sm font-bold text-gray-900 dark:text-white">Informasi Pelanggan</h3>
-        <div class="space-y-2">
-          <div>
-            <p class="text-[10px] font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500">Nama</p>
-            <p class="text-xs font-medium text-gray-900 dark:text-white">{{ selectedCustomerInfo.name }}</p>
+      <div v-if="selectedCustomerInfo" class="rounded-3xl bg-white p-4 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none">
+        <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Informasi Pelanggan</h3>
+        <div class="mt-1 divide-y divide-slate-100 text-xs dark:divide-slate-700/60">
+          <div class="flex items-start justify-between gap-3 py-2.5">
+            <span class="text-slate-500 dark:text-slate-400">Nama</span>
+            <span class="text-right font-bold text-slate-900 dark:text-white">{{ selectedCustomerInfo.name }}</span>
           </div>
-          <div v-if="selectedCustomerInfo.store_name">
-            <p class="text-[10px] font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500">Nama Toko</p>
-            <p class="text-xs font-medium text-gray-900 dark:text-white">{{ selectedCustomerInfo.store_name }}</p>
+          <div v-if="selectedCustomerInfo.store_name" class="flex items-start justify-between gap-3 py-2.5">
+            <span class="text-slate-500 dark:text-slate-400">Nama Toko</span>
+            <span class="text-right font-bold text-slate-900 dark:text-white">{{ selectedCustomerInfo.store_name }}</span>
           </div>
-          <div v-if="selectedCustomerInfo.address">
-            <p class="text-[10px] font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500">Alamat Pengiriman</p>
-            <p class="text-xs font-medium text-gray-900 dark:text-white">{{ selectedCustomerInfo.address }}</p>
+          <div v-if="selectedCustomerInfo.address" class="flex items-start justify-between gap-3 py-2.5">
+            <span class="shrink-0 text-slate-500 dark:text-slate-400">Alamat Pengiriman</span>
+            <span class="text-right font-bold text-slate-900 dark:text-white">{{ selectedCustomerInfo.address }}</span>
           </div>
-          <div v-if="selectedCustomerInfo.phone">
-            <p class="text-[10px] font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500">Telepon</p>
-            <p class="text-xs font-medium text-gray-900 dark:text-white">{{ selectedCustomerInfo.phone }}</p>
+          <div v-if="selectedCustomerInfo.phone" class="flex items-start justify-between gap-3 py-2.5">
+            <span class="text-slate-500 dark:text-slate-400">Telepon</span>
+            <span class="text-right font-bold text-slate-900 dark:text-white">{{ selectedCustomerInfo.phone }}</span>
           </div>
         </div>
       </div>
 
       <!-- Sopir & Kendaraan -->
-      <div class="rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
-        <h3 class="mb-3 text-sm font-bold text-gray-900 dark:text-white">Sopir &amp; Kendaraan</h3>
+      <div class="rounded-3xl bg-white p-4 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none">
+        <h3 class="mb-3 text-sm font-extrabold text-slate-900 dark:text-white">Sopir &amp; Kendaraan</h3>
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
-            <label class="mb-1 block text-xs font-medium text-gray-700 dark:text-gray-300">Sopir <span class="text-red-500">*</span></label>
+            <label class="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">Sopir <span class="text-rose-500">*</span></label>
             <SelectField
               v-model="form.driver_id"
               :options="driverOptions.map((emp) => ({ label: emp.name, value: emp.id }))"
@@ -94,11 +94,11 @@
               placeholder="Pilih sopir"
               searchable
               search-placeholder="Cari sopir..."
-              button-class="flex w-full items-center justify-between rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-xs text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+              button-class="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
             />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-medium text-gray-700 dark:text-gray-300">Kendaraan <span class="text-red-500">*</span></label>
+            <label class="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">Kendaraan <span class="text-rose-500">*</span></label>
             <SelectField
               v-model="form.vehicle_id"
               :options="vehicleOptions.map((v) => ({ label: `${v.plate_number} — ${v.vehicle_type}`, value: v.id }))"
@@ -106,63 +106,63 @@
               placeholder="Pilih kendaraan"
               searchable
               search-placeholder="Cari kendaraan..."
-              button-class="flex w-full items-center justify-between rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-xs text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+              button-class="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
             />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-medium text-gray-700 dark:text-gray-300">Gaji Sopir</label>
+            <label class="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">Gaji Sopir</label>
             <input
               :value="formatInputNumber(form.driver_fee)"
               @input="(e) => updateDriverFee(e)"
               type="text"
               inputmode="numeric"
-              class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-xs text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+              class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
               placeholder="0"
             />
           </div>
           <div class="sm:col-span-2">
-            <label class="mb-1 block text-xs font-medium text-gray-700 dark:text-gray-300">Catatan</label>
-            <textarea v-model="form.notes" rows="2" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-xs text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:border-gray-700 dark:bg-gray-800 dark:text-white" placeholder="Catatan pengiriman"></textarea>
+            <label class="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">Catatan</label>
+            <textarea v-model="form.notes" rows="2" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white" placeholder="Catatan pengiriman"></textarea>
           </div>
         </div>
       </div>
 
       <!-- Item Pengiriman (sumber data muatan + upah loader) -->
-      <div class="rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
+      <div class="rounded-3xl bg-white p-4 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none">
         <div class="mb-1 flex items-center justify-between">
-          <h3 class="text-sm font-bold text-gray-900 dark:text-white">Item Pengiriman</h3>
-          <button @click="showProductDialog = true" class="flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1.5 text-[10px] font-semibold text-blue-600 hover:bg-blue-100 dark:bg-blue-500/10 dark:text-blue-400 dark:hover:bg-blue-500/20">
+          <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Item Pengiriman</h3>
+          <button @click="showProductDialog = true" class="flex items-center gap-1 rounded-xl bg-blue-50 px-3 py-1.5 text-[11px] font-bold text-blue-600 active:scale-95 dark:bg-blue-500/15 dark:text-blue-400">
             <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
             Cari Produk
           </button>
         </div>
-        <p class="mb-3 text-[11px] text-gray-500 dark:text-gray-400">Pilih produk yang dimuat beserta jumlah dan upah per karungnya — dasar perhitungan upah tim muat.</p>
-        <div v-if="loadItems.length === 0" class="rounded-xl border border-dashed border-gray-300 py-8 text-center dark:border-gray-700">
-          <p class="text-xs text-gray-500 dark:text-gray-400">Belum ada item. Cari dan tambahkan produk.</p>
+        <p class="mb-3 text-[11px] text-slate-500 dark:text-slate-400">Pilih produk yang dimuat beserta jumlah dan upah per karungnya — dasar perhitungan upah tim muat.</p>
+        <div v-if="loadItems.length === 0" class="rounded-3xl border border-dashed border-slate-300 bg-white py-8 text-center text-xs text-slate-400 dark:border-slate-600 dark:bg-slate-800">
+          Belum ada item. Cari dan tambahkan produk.
         </div>
         <div v-else class="space-y-2">
-          <div v-for="(li, i) in loadItems" :key="i" class="rounded-xl border border-gray-200 bg-gray-50 p-2.5 dark:border-gray-700 dark:bg-gray-800">
+          <div v-for="(li, i) in loadItems" :key="i" class="rounded-2xl bg-slate-50 p-2.5 dark:bg-slate-900/60">
             <div class="mb-2">
-              <div class="text-xs font-semibold text-gray-900 dark:text-white">{{ li.product_name }}</div>
+              <div class="text-xs font-bold text-slate-900 dark:text-white">{{ li.product_name }}</div>
             </div>
             <div class="flex items-start gap-2">
               <div class="flex-1">
-                <label class="mb-1 block text-[10px] font-medium text-gray-600 dark:text-gray-400">Jumlah</label>
-                <input v-model.number="li.quantity" type="number" min="0" class="w-full rounded-xl border border-gray-300 bg-white px-2 py-2 text-xs text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white" placeholder="Qty" />
+                <label class="mb-1 block text-[10px] font-semibold text-slate-500 dark:text-slate-400">Jumlah</label>
+                <input v-model.number="li.quantity" type="number" min="0" class="w-full rounded-xl border border-slate-200 bg-white px-2 py-2 text-xs text-slate-900 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white" placeholder="Qty" />
               </div>
               <div class="flex-1">
-                <label class="mb-1 block text-[10px] font-medium text-gray-600 dark:text-gray-400">Upah/karung</label>
+                <label class="mb-1 block text-[10px] font-semibold text-slate-500 dark:text-slate-400">Upah/karung</label>
                 <input
                   :value="formatInputNumber(li.unit_price)"
                   @input="(e) => updateUnitPrice(li, e)"
                   type="text"
                   inputmode="numeric"
-                  class="w-full rounded-xl border border-gray-300 bg-white px-2 py-2 text-xs text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  class="w-full rounded-xl border border-slate-200 bg-white px-2 py-2 text-xs text-slate-900 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                   placeholder="0"
                 />
               </div>
               <div class="pt-5">
-                <button @click="removeLoadItem(i)" class="rounded-lg p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10">
+                <button @click="removeLoadItem(i)" class="rounded-xl p-1.5 text-rose-500 transition active:scale-95 hover:bg-rose-50 dark:hover:bg-rose-500/10">
                   <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                 </button>
               </div>
@@ -172,9 +172,9 @@
       </div>
 
       <!-- Tim Muat -->
-      <div class="rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
-        <h3 class="mb-1 text-sm font-bold text-gray-900 dark:text-white">Tim Muat</h3>
-        <p class="mb-3 text-[11px] text-gray-500 dark:text-gray-400">Karyawan yang ikut memuat. Upah dibagi rata ke seluruh anggota tim.</p>
+      <div class="rounded-3xl bg-white p-4 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none">
+        <h3 class="mb-1 text-sm font-extrabold text-slate-900 dark:text-white">Tim Muat</h3>
+        <p class="mb-3 text-[11px] text-slate-500 dark:text-slate-400">Karyawan yang ikut memuat. Upah dibagi rata ke seluruh anggota tim.</p>
         <div class="mb-3 flex gap-2">
           <SelectField
             v-model="loaderToAdd"
@@ -183,17 +183,17 @@
             placeholder="Pilih karyawan"
             searchable
             search-placeholder="Cari karyawan..."
-            button-class="flex flex-1 items-center justify-between rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-xs text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+            button-class="flex flex-1 items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
           />
-          <button @click="addLoader" :disabled="!loaderToAdd" class="rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-500 disabled:opacity-50">Tambah</button>
+          <button @click="addLoader" :disabled="!loaderToAdd" class="rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-blue-500 active:scale-95 disabled:opacity-50">Tambah</button>
         </div>
-        <div v-if="loaders.length === 0" class="rounded-xl border border-dashed border-gray-300 py-6 text-center dark:border-gray-700">
-          <p class="text-xs text-gray-500 dark:text-gray-400">Belum ada tim muat.</p>
+        <div v-if="loaders.length === 0" class="rounded-3xl border border-dashed border-slate-300 bg-white py-6 text-center text-xs text-slate-400 dark:border-slate-600 dark:bg-slate-800">
+          Belum ada tim muat.
         </div>
         <div v-else class="flex flex-wrap gap-2">
-          <span v-for="(l, i) in loaders" :key="l.employee_id" class="inline-flex items-center gap-1.5 rounded-full bg-blue-50 py-1 pl-3 pr-1.5 text-xs font-medium text-blue-700 dark:bg-blue-500/10 dark:text-blue-300">
+          <span v-for="(l, i) in loaders" :key="l.employee_id" class="inline-flex items-center gap-1.5 rounded-full bg-blue-50 py-1 pl-3 pr-1.5 text-xs font-bold text-blue-600 dark:bg-blue-500/15 dark:text-blue-400">
             {{ l.employee_name }}
-            <button @click="removeLoader(i)" class="flex h-4 w-4 items-center justify-center rounded-full hover:bg-blue-200 dark:hover:bg-blue-500/30">
+            <button @click="removeLoader(i)" class="flex h-4 w-4 items-center justify-center rounded-full transition hover:bg-blue-200 active:scale-95 dark:hover:bg-blue-500/30">
               <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
             </button>
           </span>
@@ -201,10 +201,10 @@
       </div>
 
       <!-- Aksi -->
-      <div class="sticky bottom-0 flex gap-2 rounded-2xl border border-gray-200 bg-white/95 p-3 shadow-lg backdrop-blur dark:border-gray-800 dark:bg-gray-900/95">
-        <button @click="router.back()" class="flex-1 rounded-xl border border-gray-300 bg-white py-2.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300">Batal</button>
-        <button @click="handleSave('disiapkan')" :disabled="shipping.loading" class="flex-1 rounded-xl bg-emerald-600 py-2.5 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50">{{ shipping.loading ? 'Menyimpan...' : 'Simpan & Siapkan' }}</button>
-        <button @click="handleSave('draft')" :disabled="shipping.loading" class="flex-1 rounded-xl bg-blue-600 py-2.5 text-xs font-semibold text-white hover:bg-blue-500 disabled:opacity-50">Simpan Draft</button>
+      <div class="sticky bottom-0 flex gap-2 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-[0_8px_24px_rgba(112,125,170,0.16)] backdrop-blur dark:border-slate-700 dark:bg-slate-900/95 dark:shadow-none">
+        <button @click="router.back()" class="flex-1 rounded-2xl border border-slate-200 bg-white py-3 text-xs font-bold text-slate-700 transition active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">Batal</button>
+        <button @click="handleSave('disiapkan')" :disabled="shipping.loading" class="flex-1 rounded-2xl bg-emerald-600 py-3 text-xs font-bold text-white transition hover:bg-emerald-500 active:scale-95 disabled:opacity-50">{{ shipping.loading ? 'Menyimpan...' : 'Simpan & Siapkan' }}</button>
+        <button @click="handleSave('draft')" :disabled="shipping.loading" class="flex-1 rounded-2xl bg-blue-600 py-3 text-xs font-bold text-white transition hover:bg-blue-500 active:scale-95 disabled:opacity-50">Simpan Draft</button>
       </div>
     </div>
 
@@ -239,7 +239,7 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
-import MobilePageHeader from '@/components/common/MobilePageHeader.vue'
+import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
 import TransactionSearchDialog from '@/components/shipping/TransactionSearchDialog.vue'
 import ProductSearchDialog from '@/components/shipping/ProductSearchDialog.vue'
 import DatePickerModal from '@/components/common/DatePickerModal.vue'

@@ -3,7 +3,7 @@
     <PageBreadcrumb pageTitle="Edit Customer" class="hidden md:block" />
 
     <!-- Mobile Header -->
-    <MobilePageHeader title="Edit Customer" subtitle="Perbarui data customer" @back="showConfirmDialog = true" />
+    <MobileScreenHeader title="Edit Customer" subtitle="Perbarui data customer" @back="showConfirmDialog = true" />
 
     <div v-if="loading" class="flex items-center justify-center py-12">
       <div class="text-center">
@@ -17,96 +17,96 @@
 
     <div v-else-if="customer" class="space-y-6">
       <!-- Mobile Form -->
-      <form @submit.prevent="handleSubmit" class="space-y-4 md:hidden">
+      <form @submit.prevent="handleSubmit" class="space-y-2.5 md:hidden">
         <!-- Basic Info Card -->
-        <div class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-white/[0.03]">
-          <h3 class="mb-3 text-sm font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+        <div class="rounded-3xl bg-white p-4 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none">
+          <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">
             Informasi Dasar
           </h3>
-          <div class="space-y-4">
+          <div class="mt-3 space-y-3">
             <!-- Nama Customer -->
             <div>
-              <label class="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-400">
-                Nama Customer <span class="text-error-500">*</span>
+              <label class="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                Nama Customer <span class="text-rose-500">*</span>
               </label>
               <input
                 type="text"
                 v-model="formData.name"
                 placeholder="Masukkan nama customer"
                 required
-                class="h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-brand-500 focus:outline-hidden focus:ring-2 focus:ring-brand-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-500"
+                class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
               />
             </div>
 
             <!-- Nama Toko -->
             <div>
-              <label class="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-400">
+              <label class="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                 Nama Toko
               </label>
               <input
                 type="text"
                 v-model="formData.storeName"
                 placeholder="Nama toko (opsional)"
-                class="h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-brand-500 focus:outline-hidden focus:ring-2 focus:ring-brand-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-500"
+                class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
               />
             </div>
           </div>
         </div>
 
         <!-- Contact Card -->
-        <div class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-white/[0.03]">
-          <h3 class="mb-3 text-sm font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400">
-            Kontak & Lokasi
+        <div class="rounded-3xl bg-white p-4 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none">
+          <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">
+            Kontak &amp; Lokasi
           </h3>
-          <div class="space-y-4">
+          <div class="mt-3 space-y-3">
             <!-- Telepon -->
             <div>
-              <label class="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-400">
+              <label class="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                 No. Telepon
               </label>
               <input
                 type="tel"
                 v-model="formData.phone"
                 placeholder="Contoh: 0812-3456-7890"
-                class="h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-brand-500 focus:outline-hidden focus:ring-2 focus:ring-brand-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-500"
+                class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
               />
             </div>
 
             <!-- Kecamatan -->
             <div>
-              <label class="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-400">
-                Kecamatan <span class="text-error-500">*</span>
+              <label class="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                Kecamatan <span class="text-rose-500">*</span>
               </label>
               <KecamatanInput v-model="formData.kecamatan" :error="kecamatanError" />
-              <p v-if="kecamatanError" class="mt-1.5 text-xs text-error-500">
+              <p v-if="kecamatanError" class="mt-1.5 text-[11px] text-rose-500">
                 Kecamatan wajib diisi
               </p>
             </div>
 
             <!-- Alamat -->
             <div>
-              <label class="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-400">
+              <label class="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                 Alamat Lengkap
               </label>
               <textarea
                 v-model="formData.address"
                 rows="3"
                 placeholder="Alamat lengkap (opsional)"
-                class="w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-brand-500 focus:outline-hidden focus:ring-2 focus:ring-brand-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-500"
+                class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
               ></textarea>
             </div>
 
             <!-- Limit Kredit -->
             <div>
-              <label class="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-400">
+              <label class="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                 Limit Kredit (Rp)
               </label>
               <CurrencyInput
                 v-model="formData.creditLimit"
                 placeholder="0 = gunakan limit default"
-                class="h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-brand-500 focus:outline-hidden focus:ring-2 focus:ring-brand-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-500"
+                class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
               />
-              <p class="mt-1 text-[10px] text-gray-500 dark:text-gray-400">
+              <p class="mt-1 text-[10px] text-slate-500 dark:text-slate-400">
                 Kosongkan untuk menggunakan limit kredit default dari pengaturan
               </p>
             </div>
@@ -114,15 +114,15 @@
         </div>
 
         <!-- Notes Card -->
-        <div class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-white/[0.03]">
-          <h3 class="mb-3 text-sm font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+        <div class="rounded-3xl bg-white p-4 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none">
+          <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">
             Catatan
           </h3>
           <textarea
             v-model="formData.notes"
             rows="3"
             placeholder="Catatan tambahan (opsional)"
-            class="w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-brand-500 focus:outline-hidden focus:ring-2 focus:ring-brand-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-500"
+            class="mt-3 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
           ></textarea>
         </div>
 
@@ -131,14 +131,14 @@
           <button
             type="button"
             @click="showConfirmDialog = true"
-            class="flex-1 rounded-xl border-2 border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-700 shadow-sm transition hover:bg-gray-50 active:scale-95 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800"
+            class="flex-1 rounded-2xl border border-slate-200 bg-white py-3 text-xs font-bold text-slate-700 transition active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
           >
             Batal
           </button>
           <button
             type="submit"
             :disabled="isSubmitting"
-            class="flex-1 rounded-xl border border-brand-500 bg-brand-500 px-4 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-brand-600 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+            class="flex-1 rounded-2xl bg-blue-600 py-3 text-xs font-bold text-white transition hover:bg-blue-500 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {{ isSubmitting ? 'Menyimpan...' : 'Simpan' }}
           </button>
@@ -282,7 +282,7 @@ import { ref, reactive, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
-import MobilePageHeader from '@/components/common/MobilePageHeader.vue'
+import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
 import ComponentCard from '@/components/common/ComponentCard.vue'
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
 import CurrencyInput from '@/components/common/CurrencyInput.vue'

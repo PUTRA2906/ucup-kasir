@@ -2,20 +2,230 @@
   <AdminLayout>
     <PageBreadcrumb pageTitle="Dashboard Keuangan" class="hidden md:block" />
 
-    <!-- Mobile Header -->
-    <MobilePageHeader title="Dashboard Keuangan" subtitle="Ringkasan Pembukuan &amp; Arus Kas">
-      <template #actions>
-        <button
-          @click="showFilterModal = true"
-          class="flex h-8 w-8 items-center justify-center rounded-xl border border-gray-200 text-gray-700 hover:bg-gray-100 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-white/[0.03]"
+    <!-- ============ MOBILE ============ -->
+    <div class="pb-28 md:hidden">
+      <header class="mb-4 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <router-link
+            to="/quick-menu/keuangan"
+            aria-label="Kembali"
+            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-slate-500 shadow-[0_2px_10px_rgba(112,125,170,0.22)] active:scale-95 dark:bg-slate-800 dark:text-slate-300"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 6l-6 6 6 6" />
+            </svg>
+          </router-link>
+          <div>
+            <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Ringkasan &amp; posisi kas</p>
+            <h1 class="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">Keuangan</h1>
+          </div>
+        </div>
+        <router-link
+          v-if="can('finance.write')"
+          to="/finance/journal/new"
+          class="flex items-center gap-1.5 rounded-2xl bg-blue-600 px-3.5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-blue-500 active:scale-95"
         >
-          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
           </svg>
-        </button>
-      </template>
-    </MobilePageHeader>
+          Catat
+        </router-link>
+      </header>
 
+      <!-- Skeleton -->
+      <div v-if="loading" class="space-y-4">
+        <div class="h-40 animate-pulse rounded-3xl bg-slate-200 dark:bg-slate-800"></div>
+        <div class="grid grid-cols-3 gap-2">
+          <div v-for="i in 3" :key="i" class="h-20 animate-pulse rounded-2xl bg-slate-200 dark:bg-slate-800"></div>
+        </div>
+        <div class="h-24 animate-pulse rounded-2xl bg-slate-200 dark:bg-slate-800"></div>
+      </div>
+
+      <!-- Error -->
+      <div v-else-if="loadError" class="rounded-2xl border border-red-200 bg-red-50 p-4 dark:border-red-500/30 dark:bg-red-500/10">
+        <p class="text-sm text-red-600 dark:text-red-400">{{ loadError }}</p>
+        <button
+          @click="fetchData"
+          class="mt-2 rounded-lg border border-red-300 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-100 dark:border-red-500/40 dark:text-red-400 dark:hover:bg-red-500/10"
+        >
+          Coba Lagi
+        </button>
+      </div>
+
+      <div v-else class="space-y-5">
+        <!-- Periode tertutup / peringatan -->
+        <div v-if="lastClosedPeriod" class="rounded-2xl bg-white p-3.5 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none">
+          <p class="text-xs font-bold text-slate-900 dark:text-white">
+            Periode terakhir ditutup: {{ formatPeriod(lastClosedPeriod) }}
+          </p>
+          <p class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">Transaksi dalam periode ini tidak dapat diubah.</p>
+        </div>
+        <div v-if="hasOldTransactions" class="rounded-2xl bg-amber-50 p-3.5 dark:bg-amber-500/10">
+          <p class="text-xs font-bold text-amber-900 dark:text-amber-200">
+            Ada transaksi &gt; 30 hari belum masuk periode tertutup
+          </p>
+          <router-link to="/finance/closing-periods" class="mt-0.5 block text-[11px] font-semibold text-amber-700 underline dark:text-amber-300">
+            Tutup periode sekarang →
+          </router-link>
+        </div>
+
+        <!-- Kartu total saldo -->
+        <section class="rounded-3xl bg-blue-600 p-4 text-white shadow-md">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-blue-100">Total Saldo</span>
+            <button
+              type="button"
+              class="rounded-xl bg-white/15 px-2.5 py-1 text-[11px] font-semibold transition hover:bg-white/25 active:scale-95"
+              @click="masked = !masked"
+            >
+              {{ masked ? 'Tampilkan' : 'Sembunyikan' }}
+            </button>
+          </div>
+          <div class="mt-2 text-2xl font-extrabold leading-none tracking-tight">
+            {{ masked ? 'Rp ••••••' : formatCurrency(totalBalance) }}
+          </div>
+          <div class="mt-4 grid grid-cols-2 gap-2 text-[11px]">
+            <div class="rounded-2xl bg-white/15 p-2.5">
+              <div class="font-semibold text-blue-100">Kas Tunai</div>
+              <div class="mt-0.5 font-extrabold">{{ masked ? 'Rp •••' : formatCurrency(cashOnlyBalance) }}</div>
+            </div>
+            <div class="rounded-2xl bg-white/15 p-2.5">
+              <div class="font-semibold text-blue-100">{{ bankAccountName }}</div>
+              <div class="mt-0.5 font-extrabold">{{ masked ? 'Rp •••' : formatCurrency(bankOnlyBalance) }}</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Stat hari ini -->
+        <section class="grid grid-cols-3 gap-2">
+          <div class="rounded-2xl bg-white p-3 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none">
+            <div class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">Masuk Hari Ini</div>
+            <div class="mt-1 text-[11px] font-extrabold leading-tight text-slate-900 dark:text-white">
+              {{ masked ? 'Rp •••' : formatCurrency(todayCashFlow.cashIn) }}
+            </div>
+          </div>
+          <div class="rounded-2xl bg-white p-3 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none">
+            <div class="text-[10px] font-bold text-rose-600 dark:text-rose-400">Keluar Hari Ini</div>
+            <div class="mt-1 text-[11px] font-extrabold leading-tight text-slate-900 dark:text-white">
+              {{ masked ? 'Rp •••' : formatCurrency(todayCashFlow.cashOut) }}
+            </div>
+          </div>
+          <div class="rounded-2xl bg-white p-3 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none">
+            <div class="text-[10px] font-bold text-amber-600 dark:text-amber-400">Piutang</div>
+            <div class="mt-1 text-[11px] font-extrabold leading-tight text-slate-900 dark:text-white">
+              {{ masked ? 'Rp •••' : formatCurrency(receivableBalance) }}
+            </div>
+          </div>
+        </section>
+
+        <!-- Mutasi kas & bank -->
+        <section class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">Mutasi Kas &amp; Bank</h2>
+            <button
+              type="button"
+              class="flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              @click="showFilterModal = true"
+            >
+              <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              {{ formatDateRange() }}
+            </button>
+          </div>
+
+          <!-- Filter arah mutasi -->
+          <div class="no-scrollbar flex gap-2 overflow-x-auto">
+            <button
+              v-for="opt in mutationFilterOptions"
+              :key="opt.value"
+              type="button"
+              class="shrink-0 rounded-full border px-3.5 py-1.5 text-[11px] font-bold transition active:scale-95"
+              :class="
+                mutationFilter === opt.value
+                  ? 'border-blue-600 bg-blue-600 text-white'
+                  : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+              "
+              @click="mutationFilter = opt.value"
+            >
+              {{ opt.label }}
+            </button>
+          </div>
+
+          <div
+            v-if="filteredMutations.length === 0"
+            class="rounded-3xl border border-dashed border-slate-300 bg-white py-10 text-center text-xs text-slate-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-500"
+          >
+            Belum ada mutasi.
+          </div>
+          <div v-else class="space-y-2.5">
+            <div
+              v-for="line in filteredMutations.slice(0, 20)"
+              :key="line.journal_number + line.entry_date + line.account_code"
+              class="flex items-center justify-between gap-3 rounded-2xl bg-white p-3.5 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none"
+            >
+              <div class="flex min-w-0 items-center gap-3">
+                <span
+                  class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+                  :class="line.debit > 0 ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400' : 'bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400'"
+                >
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path v-if="line.debit > 0" d="M12 19V5M5 12l7-7 7 7" />
+                    <path v-else d="M12 5v14M19 12l-7 7-7-7" />
+                  </svg>
+                </span>
+                <div class="min-w-0">
+                  <p class="truncate text-xs font-bold text-slate-900 dark:text-white">{{ line.description }}</p>
+                  <p class="mt-0.5 text-[10px] text-slate-500 dark:text-slate-400">
+                    {{ formatDateTime(line.entry_date) }}
+                    <template v-if="line.account_name">
+                      • <span class="text-blue-600 dark:text-blue-400">{{ line.account_name }}</span>
+                    </template>
+                  </p>
+                </div>
+              </div>
+              <p
+                class="shrink-0 text-xs font-extrabold"
+                :class="line.debit > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'"
+              >
+                {{ masked ? '•••' : (line.debit > 0 ? '+' : '−') + formatCurrency(line.debit > 0 ? line.debit : line.credit) }}
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Saldo akun aset -->
+        <section v-if="assetBalances.length > 0" class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">Saldo Akun (Aset)</h2>
+            <router-link to="/finance/balance-sheet" class="text-[11px] font-semibold text-blue-600 dark:text-blue-400">Neraca →</router-link>
+          </div>
+          <div class="divide-y divide-slate-100 overflow-hidden rounded-2xl bg-white shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:divide-slate-700/60 dark:bg-slate-800 dark:shadow-none">
+            <router-link
+              v-for="acc in assetBalances.slice(0, 5)"
+              :key="acc.account_id"
+              :to="`/finance/ledger?account=${acc.account_id}`"
+              class="flex items-center gap-3 p-3.5 active:bg-slate-50 dark:active:bg-slate-700/50"
+            >
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-500/10 dark:text-blue-400">
+                {{ acc.account_code.split('-')[1] }}
+              </span>
+              <div class="min-w-0 flex-1">
+                <p class="truncate text-xs font-bold text-slate-900 dark:text-white">{{ acc.account_name }}</p>
+                <p class="text-[10px] text-slate-500 dark:text-slate-400">{{ acc.account_code }}</p>
+              </div>
+              <p class="shrink-0 text-xs font-extrabold text-slate-900 dark:text-white">
+                {{ masked ? 'Rp •••' : formatCurrency(acc.balance) }}
+              </p>
+            </router-link>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ============ DESKTOP ============ -->
+    <div class="hidden md:block">
     <!-- Loading State -->
     <div v-if="loading" class="flex items-center justify-center py-20">
       <div class="text-center">
@@ -281,6 +491,8 @@
       </div>
     </div>
 
+    </div>
+
     <!-- Filter Modal -->
     <div
       v-if="showFilterModal"
@@ -367,11 +579,11 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
-import MobilePageHeader from '@/components/common/MobilePageHeader.vue'
 import DateField from '@/components/common/DateField.vue'
 import { useFinanceStore } from '@/stores/finance'
 import { useNavigationStack } from '@/composables/useNavigationStack'
 import { useToast } from '@/composables/useToast'
+import { usePermission } from '@/composables/usePermission'
 import { localTodayStr, localDateOffsetStr, localDateStr, parseBusinessDate } from '@/utils/date'
 import { financeServiceAdapter as financeService } from '@/services'
 import type { ClosingPeriod } from '@/types/database'
@@ -379,8 +591,13 @@ import type { ClosingPeriod } from '@/types/database'
 const router = useRouter()
 const store = useFinanceStore()
 const { registerModal, unregisterModal } = useNavigationStack()
+const { can } = usePermission()
 
 const toast = useToast()
+
+// Sembunyikan nominal (mockup: toggle "Sembunyikan Saldo")
+const masked = ref(localStorage.getItem('finance_masked') === 'true')
+watch(masked, (v) => localStorage.setItem('finance_masked', String(v)))
 
 const showFilterModal = ref(false)
 const loadError = ref<string | null>(null)
@@ -407,14 +624,39 @@ const loading = computed(() => store.loading)
 
 const balances = ref<any[]>([])
 const cashFlow = ref<any>({ cashIn: 0, cashOut: 0, netCash: 0, lines: [] })
+// Arus kas khusus hari ini (kartu stat selalu "Hari Ini", tidak ikut filter periode)
+const todayCashFlow = ref<{ cashIn: number; cashOut: number }>({ cashIn: 0, cashOut: 0 })
 // Aktivitas pendapatan/beban periode (tanpa jurnal penutup/penyesuaian)
 const periodActivity = ref<{ totalPendapatan: number; totalBeban: number; labaBersih: number } | null>(null)
+
+// Filter arah mutasi (gaya mockup: Semua / Masuk / Keluar)
+const mutationFilter = ref<'all' | 'in' | 'out'>('all')
+const mutationFilterOptions = [
+  { value: 'all', label: 'Semua' },
+  { value: 'in', label: 'Masuk' },
+  { value: 'out', label: 'Keluar' },
+] as const
+
+const filteredMutations = computed(() => {
+  const lines: any[] = cashFlow.value.lines || []
+  if (mutationFilter.value === 'all') return lines
+  return lines.filter((l) => (mutationFilter.value === 'in' ? l.debit > 0 : l.credit > 0))
+})
 
 const cashBalance = computed(() => {
   const kas = balances.value.find((b) => b.account_code === '1-1000')
   const bank = balances.value.find((b) => b.account_code === '1-1010')
   return (kas?.balance || 0) + (bank?.balance || 0)
 })
+
+// Rincian untuk kartu total saldo (mobile)
+const cashOnlyBalance = computed(
+  () => balances.value.find((b) => b.account_code === '1-1000')?.balance || 0
+)
+const bankAccount = computed(() => balances.value.find((b) => b.account_code === '1-1010'))
+const bankOnlyBalance = computed(() => bankAccount.value?.balance || 0)
+const bankAccountName = computed(() => bankAccount.value?.account_name || 'Rekening Bank')
+const totalBalance = computed(() => cashOnlyBalance.value + bankOnlyBalance.value)
 
 const receivableBalance = computed(() => {
   const piutang = balances.value.find((b) => b.account_code === '1-1100')
@@ -448,9 +690,11 @@ const fetchData = async () => {
   const seq = ++fetchSeq
   loadError.value = null
   try {
-    const [bal, cf, activity] = await Promise.all([
+    const today = localTodayStr()
+    const [bal, cf, todayCf, activity] = await Promise.all([
       store.getAccountBalances(endDate.value || undefined),
       store.getCashFlow(startDate.value || undefined, endDate.value || undefined),
+      store.getCashFlow(today, today),
       startDate.value && endDate.value
         ? store.getPeriodActivity(startDate.value, endDate.value)
         : Promise.resolve(null),
@@ -458,6 +702,7 @@ const fetchData = async () => {
     if (seq !== fetchSeq) return
     balances.value = bal
     cashFlow.value = cf
+    todayCashFlow.value = { cashIn: todayCf.cashIn, cashOut: todayCf.cashOut }
     periodActivity.value = activity
   } catch (e: any) {
     if (seq !== fetchSeq) return

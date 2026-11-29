@@ -2,20 +2,20 @@
   <AdminLayout>
     <PageBreadcrumb pageTitle="Riwayat Mutasi Stok" class="hidden md:block" />
     
-    <MobilePageHeader title="Riwayat Mutasi Stok" :subtitle="stockStore.movements.length + ' Mutasi Stok'" />
+    <MobileScreenHeader title="Riwayat Mutasi Stok" :subtitle="stockStore.movements.length + ' mutasi stok'" class="mb-4" />
 
     <div class="space-y-6">
       <!-- Mobile View: Filter & Cards -->
       <div class="space-y-4 md:hidden">
         <!-- Quick Filters -->
-        <div class="flex items-center gap-2 overflow-x-auto pb-2">
+        <div class="-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1">
           <button
             @click="quickFilter('all')"
             :class="[
-              'flex-shrink-0 rounded-xl px-4 py-2 text-sm font-medium transition',
-              filters.movement_type === '' 
-                ? 'bg-brand-500 text-white' 
-                : 'bg-white border border-gray-300 text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300'
+              'shrink-0 rounded-full border px-3.5 py-1.5 text-[11px] font-bold transition',
+              filters.movement_type === ''
+                ? 'border-blue-600 bg-blue-600 text-white'
+                : 'border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
             ]"
           >
             Semua
@@ -23,10 +23,10 @@
           <button
             @click="quickFilter('in')"
             :class="[
-              'flex-shrink-0 rounded-xl px-4 py-2 text-sm font-medium transition',
-              filters.movement_type === 'in' 
-                ? 'bg-success-500 text-white' 
-                : 'bg-white border border-gray-300 text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300'
+              'shrink-0 rounded-full border px-3.5 py-1.5 text-[11px] font-bold transition',
+              filters.movement_type === 'in'
+                ? 'border-emerald-600 bg-emerald-600 text-white'
+                : 'border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
             ]"
           >
             Masuk
@@ -34,10 +34,10 @@
           <button
             @click="quickFilter('out')"
             :class="[
-              'flex-shrink-0 rounded-xl px-4 py-2 text-sm font-medium transition',
-              filters.movement_type === 'out' 
-                ? 'bg-error-500 text-white' 
-                : 'bg-white border border-gray-300 text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300'
+              'shrink-0 rounded-full border px-3.5 py-1.5 text-[11px] font-bold transition',
+              filters.movement_type === 'out'
+                ? 'border-rose-600 bg-rose-600 text-white'
+                : 'border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
             ]"
           >
             Keluar
@@ -45,10 +45,10 @@
           <button
             @click="quickFilter('adjustment')"
             :class="[
-              'flex-shrink-0 rounded-xl px-4 py-2 text-sm font-medium transition',
-              filters.movement_type === 'adjustment' 
-                ? 'bg-warning-500 text-white' 
-                : 'bg-white border border-gray-300 text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300'
+              'shrink-0 rounded-full border px-3.5 py-1.5 text-[11px] font-bold transition',
+              filters.movement_type === 'adjustment'
+                ? 'border-amber-500 bg-amber-500 text-white'
+                : 'border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
             ]"
           >
             Penyesuaian
@@ -56,52 +56,44 @@
         </div>
 
         <!-- Movement Cards -->
-        <div v-if="paginatedMovements.length === 0" class="rounded-2xl border-2 border-dashed border-gray-300 bg-gray-50 p-8 text-center dark:border-gray-700 dark:bg-gray-900/50">
-          <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
-          </svg>
-          <p class="mt-4 text-sm font-medium text-gray-900 dark:text-white">
-            Tidak ada mutasi stok
-          </p>
-          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-            Belum ada riwayat mutasi stok
-          </p>
+        <div v-if="paginatedMovements.length === 0" class="rounded-3xl border border-dashed border-slate-300 bg-white py-10 text-center text-xs text-slate-400 dark:border-slate-600 dark:bg-slate-800">
+          <p>Belum ada riwayat mutasi stok</p>
         </div>
 
-        <div v-else class="space-y-2">
+        <div v-else class="space-y-2.5">
           <div
             v-for="movement in paginatedMovements"
             :key="movement.id"
             @click="viewDetail(movement)"
-            class="relative rounded-lg border border-gray-200 bg-white p-2.5 shadow-sm transition active:scale-[0.98] dark:border-gray-800 dark:bg-white/[0.03]"
+            class="relative rounded-2xl bg-white p-3.5 shadow-[0_8px_24px_rgba(112,125,170,0.16)] transition active:scale-[0.99] dark:bg-slate-800 dark:shadow-none"
           >
-            <div class="flex items-start gap-2">
+            <div class="flex items-start gap-3">
               <!-- Icon -->
               <div
                 :class="[
-                  'flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg',
+                  'flex h-8 w-8 shrink-0 items-center justify-center rounded-xl',
                   movement.movement_type === 'in' || movement.movement_type === 'return'
-                    ? 'bg-success-100 text-success-600 dark:bg-success-900/30 dark:text-success-400'
-                    : 'bg-error-100 text-error-600 dark:bg-error-900/30 dark:text-error-400'
+                    ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400'
+                    : 'bg-rose-100 text-rose-600 dark:bg-rose-500/20 dark:text-rose-400'
                 ]"
               >
-                <svg v-if="movement.movement_type === 'in' || movement.movement_type === 'return'" class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg v-if="movement.movement_type === 'in' || movement.movement_type === 'return'" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4" />
                 </svg>
-                <svg v-else class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg v-else class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
                 </svg>
               </div>
 
               <div class="min-w-0 flex-1">
-                <h3 class="text-[13px] font-semibold text-gray-900 truncate dark:text-white">
+                <h3 class="truncate text-sm font-bold text-slate-900 dark:text-white">
                   {{ movement.product_name }}
                 </h3>
                 
                 <div class="mt-0.5 flex items-center gap-1.5">
                   <span
                     :class="[
-                      'inline-flex items-center rounded-full px-1.5 py-0.5 text-[9px] font-medium',
+                      'inline-flex items-center rounded-full px-1.5 py-0.5 text-[10px] font-bold',
                       getMovementTypeClass(movement.movement_type)
                     ]"
                   >
@@ -109,23 +101,23 @@
                   </span>
                   <span
                     :class="[
-                      'text-[11px] font-bold',
+                      'text-xs font-extrabold',
                       movement.movement_type === 'in' || movement.movement_type === 'return'
-                        ? 'text-success-600 dark:text-success-500'
-                        : 'text-error-600 dark:text-error-500'
+                        ? 'text-emerald-600 dark:text-emerald-400'
+                        : 'text-rose-600 dark:text-rose-400'
                     ]"
                   >
                     {{ movement.movement_type === 'in' || movement.movement_type === 'return' ? '+' : '-' }}{{ movement.quantity }}
                   </span>
                 </div>
 
-                <div class="mt-1 flex items-center gap-1.5 text-[10px] text-gray-500 dark:text-gray-400">
+                <div class="mt-1 flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
                   <span>{{ movement.quantity_before }}</span>
                   <svg class="h-2 w-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
                   </svg>
-                  <span class="font-medium text-gray-900 dark:text-white">{{ movement.quantity_after }}</span>
-                  <span class="ml-auto text-[9px]">
+                  <span class="font-bold text-slate-900 dark:text-white">{{ movement.quantity_after }}</span>
+                  <span class="ml-auto text-[10px]">
                     {{ formatDateTimeShort(movement.created_at) }}
                   </span>
                 </div>
@@ -135,8 +127,8 @@
         </div>
 
         <!-- Pagination -->
-        <div v-if="filteredMovements.length > 0" class="flex items-center justify-between rounded-xl border border-gray-200 bg-white px-4 py-3 dark:border-gray-800 dark:bg-white/[0.03]">
-          <div class="text-xs text-gray-600 dark:text-gray-400">
+        <div v-if="filteredMovements.length > 0" class="flex items-center justify-between rounded-2xl bg-white px-4 py-3 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none">
+          <div class="text-[11px] text-slate-500 dark:text-slate-400">
             {{ paginationInfo }}
           </div>
           <div class="flex items-center gap-2">
@@ -144,27 +136,27 @@
               @click="previousPage"
               :disabled="currentPage === 1"
               :class="[
-                'flex h-8 w-8 items-center justify-center rounded-lg border transition active:scale-95',
+                'flex h-8 w-8 items-center justify-center rounded-xl transition active:scale-95',
                 currentPage === 1
-                  ? 'border-gray-200 bg-gray-100 text-gray-400 dark:border-gray-800 dark:bg-gray-800'
-                  : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
+                  ? 'bg-slate-100 text-slate-300 dark:bg-slate-700 dark:text-slate-600'
+                  : 'bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400'
               ]"
             >
               <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
               </svg>
             </button>
-            <span class="text-sm font-medium text-gray-900 dark:text-white">
+            <span class="text-xs font-bold text-slate-900 dark:text-white">
               {{ currentPage }} / {{ totalPages }}
             </span>
             <button
               @click="nextPage"
               :disabled="currentPage === totalPages"
               :class="[
-                'flex h-8 w-8 items-center justify-center rounded-lg border transition active:scale-95',
+                'flex h-8 w-8 items-center justify-center rounded-xl transition active:scale-95',
                 currentPage === totalPages
-                  ? 'border-gray-200 bg-gray-100 text-gray-400 dark:border-gray-800 dark:bg-gray-800'
-                  : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
+                  ? 'bg-slate-100 text-slate-300 dark:bg-slate-700 dark:text-slate-600'
+                  : 'bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400'
               ]"
             >
               <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -422,7 +414,7 @@ import { useRouter, useRoute } from 'vue-router'
 import DataTable from '@/components/tables/DataTable.vue'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
-import MobilePageHeader from '@/components/common/MobilePageHeader.vue'
+import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
 import DateField from '@/components/common/DateField.vue'
 import SelectField from '@/components/common/SelectField.vue'
 import { useProductsStore } from '@/stores/products'

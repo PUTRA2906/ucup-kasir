@@ -4,7 +4,7 @@
 
     <div class="space-y-6">
       <!-- Mobile Header -->
-      <MobilePageHeader title="Daftar Retur" :subtitle="returnsList.length + ' Retur'" />
+      <MobileScreenHeader title="Daftar Retur" :subtitle="returnsList.length + ' retur tercatat'" />
 
       <!-- Mobile View: Search & Cards -->
       <div class="space-y-4 md:hidden">
@@ -15,90 +15,73 @@
               v-model="searchQuery"
               type="text"
               placeholder="Cari nomor retur, customer..."
-              class="w-full rounded-xl border border-gray-300 bg-white py-2.5 pl-10 pr-4 text-sm text-gray-900 placeholder-gray-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:placeholder-gray-500"
+              class="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-3.5 text-xs text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
             />
-            <svg class="absolute left-3 top-3 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
           </div>
           <button
             @click="showSortModal = true"
-            class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl border-2 border-dashed border-brand-500 bg-white text-brand-500 transition hover:bg-brand-50 active:scale-95 dark:bg-gray-900 dark:hover:bg-brand-500/10"
+            class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-600 shadow-[0_2px_10px_rgba(112,125,170,0.16)] transition active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:shadow-none"
+            aria-label="Urutkan"
           >
-            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" />
             </svg>
           </button>
         </div>
 
         <!-- Return Cards -->
-        <div v-if="filteredReturns.length === 0" class="rounded-2xl border-2 border-dashed border-gray-300 bg-gray-50 p-8 text-center dark:border-gray-700 dark:bg-gray-900/50">
-          <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div v-if="filteredReturns.length === 0" class="rounded-3xl border border-dashed border-slate-300 bg-white py-10 text-center text-xs text-slate-400 dark:border-slate-600 dark:bg-slate-800">
+          <svg class="mx-auto h-10 w-10 text-slate-300 dark:text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 15v-1a4 4 0 00-4-4H8m0 0l3 3m-3-3l3-3m9 14V5a2 2 0 00-2-2H6a2 2 0 00-2 2v16l4-2 4 2 4-2 4 2z" />
           </svg>
-          <p class="mt-4 text-sm font-medium text-gray-900 dark:text-white">
+          <p class="mt-3 font-bold text-slate-600 dark:text-slate-300">
             {{ searchQuery ? 'Retur tidak ditemukan' : 'Belum ada retur' }}
           </p>
-          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+          <p class="mt-1">
             {{ searchQuery ? 'Coba kata kunci lain' : 'Retur barang akan muncul di sini' }}
           </p>
         </div>
 
-        <div v-else class="space-y-3">
+        <div v-else class="space-y-2.5">
           <div
             v-for="returnItem in paginatedReturns"
             :key="returnItem.id"
             @click="$router.push(`/transactions/${returnItem.transaction_id}`)"
-            class="relative rounded-2xl border border-gray-200 bg-white p-4 shadow-sm transition active:scale-[0.98] dark:border-gray-800 dark:bg-white/[0.03]"
+            class="cursor-pointer rounded-2xl bg-white p-3.5 shadow-[0_8px_24px_rgba(112,125,170,0.16)] transition active:scale-[0.99] dark:bg-slate-800 dark:shadow-none"
           >
-            <div class="mb-3 flex items-start justify-between">
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-2">
-                  <div class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-error-50 dark:bg-error-500/10">
-                    <svg class="h-4 w-4 text-error-600 dark:text-error-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 15v-1a4 4 0 00-4-4H8m0 0l3 3m-3-3l3-3" />
-                    </svg>
-                  </div>
-                  <div class="min-w-0 flex-1">
-                    <p class="text-sm font-bold text-gray-900 dark:text-white">
-                      {{ returnItem.return_number }}
-                    </p>
-                    <p class="text-xs text-gray-500 dark:text-gray-400">
-                      {{ formatDate(returnItem.created_at) }}
-                    </p>
-                  </div>
-                </div>
-              </div>
-              <p class="ml-2 text-base font-bold text-error-600 dark:text-error-400 flex-shrink-0">
+            <div class="flex items-center justify-between gap-2">
+              <span class="min-w-0 truncate text-[11px] font-extrabold text-blue-600 dark:text-blue-400">
+                {{ returnItem.return_number }}
+                <span class="font-normal text-slate-400 dark:text-slate-500">• {{ formatDate(returnItem.created_at) }}</span>
+              </span>
+              <span class="shrink-0 rounded-md bg-rose-50 px-1.5 py-0.5 text-[10px] font-bold text-rose-700 dark:bg-rose-500/15 dark:text-rose-400">
+                Refund
+              </span>
+            </div>
+
+            <div class="mt-1.5 flex items-center justify-between gap-2">
+              <span class="min-w-0 truncate text-xs font-bold text-slate-900 dark:text-white">
+                {{ returnItem.transaction?.transaction_number || returnItem.return_number }}
+              </span>
+              <span class="shrink-0 text-sm font-extrabold text-rose-600 dark:text-rose-400">
                 - {{ formatCurrency(returnItem.total_refund) }}
-              </p>
+              </span>
             </div>
 
-            <div class="space-y-2 border-t border-gray-100 pt-3 dark:border-gray-800">
-              <div class="flex items-center justify-between text-xs">
-                <span class="text-gray-500 dark:text-gray-400">Transaksi</span>
-                <span class="font-medium text-gray-900 dark:text-white">
-                  {{ returnItem.return_number }}
-                </span>
-              </div>
-              <div class="flex items-center justify-between text-xs">
-                <span class="text-gray-500 dark:text-gray-400">Customer</span>
-                <span class="font-medium text-gray-900 dark:text-white">
-                  Umum
-                </span>
-              </div>
-              <div class="flex items-center justify-between text-xs">
-                <span class="text-gray-500 dark:text-gray-400">Produk Diretur</span>
-                <span class="font-medium text-gray-900 dark:text-white">
-                  {{ (returnItem.items || []).length }} item
-                </span>
-              </div>
-            </div>
+            <p class="mt-0.5 truncate text-[11px] text-slate-500 dark:text-slate-400">
+              {{ returnItem.transaction?.customer_name || 'Umum' }}
+            </p>
 
-            <div class="mt-3 flex items-center justify-end border-t border-gray-100 pt-3 dark:border-gray-800">
-              <span class="inline-flex items-center gap-1.5 text-xs font-medium text-brand-600 dark:text-brand-400">
+            <div class="mt-2.5 flex items-center justify-between border-t border-slate-100 pt-2.5 dark:border-slate-700">
+              <span class="text-[10px] text-slate-500 dark:text-slate-400">
+                {{ (returnItem.items || []).length }} produk diretur
+              </span>
+              <span class="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 dark:text-blue-400">
                 Lihat Transaksi
-                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                 </svg>
               </span>
@@ -107,8 +90,8 @@
         </div>
 
         <!-- Pagination -->
-        <div v-if="filteredReturns.length > 0" class="flex items-center justify-between rounded-xl border border-gray-200 bg-white px-4 py-3 dark:border-gray-800 dark:bg-white/[0.03]">
-          <div class="text-xs text-gray-600 dark:text-gray-400">
+        <div v-if="filteredReturns.length > 0" class="flex items-center justify-between rounded-2xl bg-white p-3 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none">
+          <div class="text-[11px] text-slate-500 dark:text-slate-400">
             {{ paginationInfo }}
           </div>
           <div class="flex items-center gap-2">
@@ -116,28 +99,30 @@
               @click="previousPage"
               :disabled="currentPage === 1"
               :class="[
-                'flex h-8 w-8 items-center justify-center rounded-lg border transition active:scale-95',
+                'flex h-8 w-8 items-center justify-center rounded-xl transition active:scale-95',
                 currentPage === 1
-                  ? 'border-gray-200 bg-gray-100 text-gray-400 dark:border-gray-800 dark:bg-gray-800'
-                  : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
+                  ? 'bg-slate-100 text-slate-300 dark:bg-slate-700 dark:text-slate-500'
+                  : 'bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400'
               ]"
+              aria-label="Sebelumnya"
             >
               <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
               </svg>
             </button>
-            <span class="text-sm font-medium text-gray-900 dark:text-white">
+            <span class="text-xs font-bold text-slate-900 dark:text-white">
               {{ currentPage }} / {{ totalPages }}
             </span>
             <button
               @click="nextPage"
               :disabled="currentPage === totalPages"
               :class="[
-                'flex h-8 w-8 items-center justify-center rounded-lg border transition active:scale-95',
+                'flex h-8 w-8 items-center justify-center rounded-xl transition active:scale-95',
                 currentPage === totalPages
-                  ? 'border-gray-200 bg-gray-100 text-gray-400 dark:border-gray-800 dark:bg-gray-800'
-                  : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
+                  ? 'bg-slate-100 text-slate-300 dark:bg-slate-700 dark:text-slate-500'
+                  : 'bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400'
               ]"
+              aria-label="Berikutnya"
             >
               <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
@@ -155,12 +140,13 @@
             class="fixed inset-0 z-50 flex items-end justify-center bg-black/50 md:hidden"
             @click.self="showSortModal = false"
           >
-            <div class="w-full max-w-lg rounded-t-3xl bg-white p-6 dark:bg-gray-900">
+            <div class="w-full max-w-lg rounded-t-3xl bg-white p-6 dark:bg-slate-800">
               <div class="mb-4 flex items-center justify-between">
-                <h3 class="text-lg font-bold text-gray-900 dark:text-white">Urutkan</h3>
+                <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Urutkan</h3>
                 <button
                   @click="showSortModal = false"
-                  class="flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-800 dark:hover:text-gray-300"
+                  class="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition active:scale-95 dark:bg-slate-700 dark:text-slate-400"
+                  aria-label="Tutup"
                 >
                   <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -172,60 +158,60 @@
                 <button
                   @click="sortBy = 'newest'; showSortModal = false"
                   :class="[
-                    'w-full rounded-xl border px-4 py-3 text-left text-sm font-medium transition active:scale-95',
+                    'w-full rounded-xl border px-4 py-3 text-left text-xs font-bold transition active:scale-95',
                     sortBy === 'newest'
-                      ? 'border-brand-500 bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-400'
-                      : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
+                      ? 'border-blue-600 bg-blue-50 text-blue-600 dark:border-blue-500/40 dark:bg-blue-500/15 dark:text-blue-400'
+                      : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
                   ]"
                 >
                   <div class="flex items-center justify-between">
                     <span>Terbaru</span>
-                    <span v-if="sortBy === 'newest'" class="text-brand-600 dark:text-brand-400">✓</span>
+                    <span v-if="sortBy === 'newest'" class="text-blue-600 dark:text-blue-400">✓</span>
                   </div>
                 </button>
 
                 <button
                   @click="sortBy = 'oldest'; showSortModal = false"
                   :class="[
-                    'w-full rounded-xl border px-4 py-3 text-left text-sm font-medium transition active:scale-95',
+                    'w-full rounded-xl border px-4 py-3 text-left text-xs font-bold transition active:scale-95',
                     sortBy === 'oldest'
-                      ? 'border-brand-500 bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-400'
-                      : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
+                      ? 'border-blue-600 bg-blue-50 text-blue-600 dark:border-blue-500/40 dark:bg-blue-500/15 dark:text-blue-400'
+                      : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
                   ]"
                 >
                   <div class="flex items-center justify-between">
                     <span>Terlama</span>
-                    <span v-if="sortBy === 'oldest'" class="text-brand-600 dark:text-brand-400">✓</span>
+                    <span v-if="sortBy === 'oldest'" class="text-blue-600 dark:text-blue-400">✓</span>
                   </div>
                 </button>
 
                 <button
                   @click="sortBy = 'highest'; showSortModal = false"
                   :class="[
-                    'w-full rounded-xl border px-4 py-3 text-left text-sm font-medium transition active:scale-95',
+                    'w-full rounded-xl border px-4 py-3 text-left text-xs font-bold transition active:scale-95',
                     sortBy === 'highest'
-                      ? 'border-brand-500 bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-400'
-                      : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
+                      ? 'border-blue-600 bg-blue-50 text-blue-600 dark:border-blue-500/40 dark:bg-blue-500/15 dark:text-blue-400'
+                      : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
                   ]"
                 >
                   <div class="flex items-center justify-between">
                     <span>Refund Tertinggi</span>
-                    <span v-if="sortBy === 'highest'" class="text-brand-600 dark:text-brand-400">✓</span>
+                    <span v-if="sortBy === 'highest'" class="text-blue-600 dark:text-blue-400">✓</span>
                   </div>
                 </button>
 
                 <button
                   @click="sortBy = 'lowest'; showSortModal = false"
                   :class="[
-                    'w-full rounded-xl border px-4 py-3 text-left text-sm font-medium transition active:scale-95',
+                    'w-full rounded-xl border px-4 py-3 text-left text-xs font-bold transition active:scale-95',
                     sortBy === 'lowest'
-                      ? 'border-brand-500 bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-400'
-                      : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
+                      ? 'border-blue-600 bg-blue-50 text-blue-600 dark:border-blue-500/40 dark:bg-blue-500/15 dark:text-blue-400'
+                      : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
                   ]"
                 >
                   <div class="flex items-center justify-between">
                     <span>Refund Terendah</span>
-                    <span v-if="sortBy === 'lowest'" class="text-brand-600 dark:text-brand-400">✓</span>
+                    <span v-if="sortBy === 'lowest'" class="text-blue-600 dark:text-blue-400">✓</span>
                   </div>
                 </button>
               </div>
@@ -347,7 +333,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
-import MobilePageHeader from '@/components/common/MobilePageHeader.vue'
+import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
 import DataTable from '@/components/tables/DataTable.vue'
 import { useReturnsStore } from '@/stores/returns'
 import { useAutoNavigationStack } from '@/composables/useAutoNavigationStack'

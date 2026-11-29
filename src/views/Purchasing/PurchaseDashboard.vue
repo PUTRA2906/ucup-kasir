@@ -3,7 +3,7 @@
     <PageBreadcrumb pageTitle="Dashboard Pembelian" class="hidden md:block" />
 
     <!-- Mobile Header -->
-    <MobilePageHeader title="Pembelian" subtitle="Modul Purchasing" />
+    <MobileScreenHeader title="Pembelian" subtitle="Supplier & hutang" />
 
     <!-- Loading -->
     <div v-if="loading" class="flex items-center justify-center py-20">
@@ -13,7 +13,105 @@
       </div>
     </div>
 
-    <div v-else class="space-y-4 pb-6">
+    <!-- ================= MOBILE ================= -->
+    <div v-else class="mt-4 space-y-4 pb-6 md:hidden">
+      <!-- Ringkasan biru -->
+      <section class="rounded-3xl bg-blue-600 p-4 text-white shadow-md">
+        <div class="flex items-center justify-between">
+          <p class="text-[11px] font-medium text-blue-100">Total utang ke supplier</p>
+          <span class="rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-bold">{{ unpaidInvoices.length }} faktur</span>
+        </div>
+        <p class="mt-2 text-2xl font-extrabold leading-none tracking-tight">{{ formatRupiahShort(stats.totalOutstanding) }}</p>
+        <div class="mt-4 grid grid-cols-2 gap-1.5 text-[11px]">
+          <div class="rounded-2xl bg-white/15 px-2.5 py-2">
+            <p class="text-blue-100">PO aktif</p>
+            <p class="mt-0.5 font-extrabold">{{ stats.openPOCount }}</p>
+          </div>
+          <div class="rounded-2xl bg-white/15 px-2.5 py-2">
+            <p class="text-blue-100">Total pembelian</p>
+            <p class="mt-0.5 font-extrabold">{{ formatRupiahShort(stats.totalPurchases) }}</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Menu modul -->
+      <section class="grid grid-cols-2 gap-3">
+        <button
+          v-for="menu in mobileMenus"
+          :key="menu.to"
+          @click="$router.push(menu.to)"
+          class="rounded-3xl bg-white p-3.5 text-left shadow-[0_8px_24px_rgba(112,125,170,0.16)] transition active:scale-95 dark:bg-slate-800 dark:shadow-none"
+        >
+          <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path :d="menu.icon" />
+            </svg>
+          </span>
+          <p class="mt-2.5 text-sm font-bold text-slate-900 dark:text-white">{{ menu.title }}</p>
+          <p class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">{{ menu.desc }}</p>
+        </button>
+      </section>
+
+      <!-- Hutang belum lunas -->
+      <section>
+        <div class="mb-2 flex items-center justify-between">
+          <h2 class="text-sm font-extrabold text-slate-900 dark:text-white">Hutang belum lunas</h2>
+          <button @click="$router.push('/purchasing/pis')" class="text-[11px] font-bold text-blue-600 dark:text-blue-400">Lihat semua</button>
+        </div>
+        <div v-if="unpaidInvoices.length === 0" class="rounded-3xl border border-dashed border-slate-300 bg-white py-8 text-center text-xs text-slate-400 dark:border-slate-600 dark:bg-slate-800">
+          Tidak ada hutang berjalan 🎉
+        </div>
+        <div v-else class="space-y-2.5">
+          <button
+            v-for="pi in unpaidInvoices.slice(0, 5)"
+            :key="pi.id"
+            @click="$router.push(`/purchasing/pis/${pi.id}`)"
+            class="flex w-full items-center justify-between gap-3 rounded-2xl bg-white p-3.5 text-left shadow-[0_8px_24px_rgba(112,125,170,0.16)] transition active:scale-[0.99] dark:bg-slate-800 dark:shadow-none"
+          >
+            <div class="min-w-0">
+              <p class="truncate text-sm font-bold text-slate-900 dark:text-white">{{ pi.pi_number }}</p>
+              <p class="mt-0.5 truncate text-[11px] text-slate-500 dark:text-slate-400">{{ pi.supplier_name || 'Tanpa supplier' }} · {{ formatDate(pi.due_date || pi.invoice_date) }}</p>
+            </div>
+            <p class="shrink-0 text-xs font-extrabold text-rose-600 dark:text-rose-400">{{ formatRupiahShort(pi.remaining_amount) }}</p>
+          </button>
+        </div>
+      </section>
+
+      <!-- PO perlu diterima -->
+      <section>
+        <div class="mb-2 flex items-center justify-between">
+          <h2 class="text-sm font-extrabold text-slate-900 dark:text-white">PO perlu diterima</h2>
+          <button @click="$router.push('/purchasing/pos')" class="text-[11px] font-bold text-blue-600 dark:text-blue-400">Lihat semua</button>
+        </div>
+        <div v-if="openPOs.length === 0" class="rounded-3xl border border-dashed border-slate-300 bg-white py-8 text-center text-xs text-slate-400 dark:border-slate-600 dark:bg-slate-800">
+          Tidak ada PO terbuka.
+        </div>
+        <div v-else class="space-y-2.5">
+          <div
+            v-for="po in openPOs.slice(0, 5)"
+            :key="po.id"
+            class="flex items-center justify-between gap-3 rounded-2xl bg-white p-3.5 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none"
+          >
+            <div class="min-w-0">
+              <p class="truncate text-sm font-bold text-slate-900 dark:text-white">{{ po.po_number }}</p>
+              <p class="mt-0.5 truncate text-[11px] text-slate-500 dark:text-slate-400">{{ po.supplier_name || 'Tanpa supplier' }} · {{ formatDate(po.po_date) }}</p>
+              <span class="mt-1.5 inline-block rounded-md border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400">
+                {{ getStatusLabel(po.status) }}
+              </span>
+            </div>
+            <button
+              @click="$router.push(`/purchasing/grns/add?po_id=${po.id}`)"
+              class="shrink-0 rounded-xl bg-blue-600 px-3 py-2 text-[11px] font-bold text-white transition active:scale-95"
+            >
+              Terima
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= DESKTOP ================= -->
+    <div v-if="!loading" class="hidden space-y-4 pb-6 md:block">
       <!-- Statistik Cards (2 kolom mobile, 4 kolom desktop) -->
       <div class="grid grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-4">
         <div class="rounded-2xl border border-gray-200 bg-white p-3 shadow-sm dark:border-gray-800 dark:bg-gray-900 sm:p-4">
@@ -118,7 +216,7 @@
 import { ref, computed, onMounted } from 'vue'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
-import MobilePageHeader from '@/components/common/MobilePageHeader.vue'
+import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
 import { usePurchasingStore } from '@/stores/purchasing'
 
 const store = usePurchasingStore()
@@ -143,6 +241,45 @@ const unpaidInvoices = computed(() =>
 const openPOs = computed(() =>
   store.purchaseOrders.filter((p) => ['draft', 'submitted', 'confirmed', 'partial'].includes(p.status))
 )
+
+const mobileMenus = [
+  {
+    to: '/purchasing/suppliers',
+    title: 'Supplier',
+    desc: 'Kelola data supplier',
+    icon: 'M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 11h.01M15 11h.01',
+  },
+  {
+    to: '/purchasing/pos/add',
+    title: 'Buat PO',
+    desc: 'Purchase order baru',
+    icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2M9 12h6M9 16h4',
+  },
+  {
+    to: '/purchasing/grns/add',
+    title: 'Terima Barang',
+    desc: 'Goods receipt note',
+    icon: 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4',
+  },
+  {
+    to: '/purchasing/pis/add',
+    title: 'Buat Faktur',
+    desc: 'Purchase invoice',
+    icon: 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z',
+  },
+  {
+    to: '/purchasing/returns/add',
+    title: 'Retur Barang',
+    desc: 'Retur ke supplier',
+    icon: 'M3 10h10a4 4 0 010 8H7m-4-8l4-4m-4 4l4 4',
+  },
+  {
+    to: '/purchasing/pis',
+    title: 'Daftar Faktur',
+    desc: 'Semua purchase invoice',
+    icon: 'M4 6h16M4 12h16M4 18h10',
+  },
+]
 
 const formatRupiah = (n: number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(n || 0)
 

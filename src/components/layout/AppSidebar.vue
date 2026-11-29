@@ -256,7 +256,7 @@ const allMenuGroups = [
         icon: BoxCubeIcon,
         subItems: [
           { name: "Daftar Produk", path: "/products", pro: false, permission: "product.read" },
-          { name: "Daftar Kategori", path: "/categories", pro: false, permission: "product.read" },
+          { name: "Pengaturan Produk", path: "/products/settings", pro: false, permission: "product.read" },
         ],
       },
       {
@@ -346,7 +346,7 @@ const allMenuGroups = [
       {
         icon: SettingsIcon,
         name: "Pengaturan",
-        path: "/settings",
+        path: "/settings/store",
         permission: "settings.read",
       },
       {

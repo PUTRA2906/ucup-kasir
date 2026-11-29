@@ -2,114 +2,286 @@
   <AdminLayout>
     <PageBreadcrumb pageTitle="Buku Besar" class="hidden md:block" />
 
-    <!-- Mobile Header -->
-    <MobilePageHeader title="Buku Besar" subtitle="Riwayat Saldo Per Akun">
-      <template #actions>
-        <button
-          v-if="selectedAccount"
-          @click="toggleViewMode"
-          class="mr-2 flex h-8 w-8 items-center justify-center rounded-xl border border-gray-200 text-gray-700 hover:bg-gray-100 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-white/[0.03]"
-        >
-          <svg v-if="viewMode === 'list'" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-          </svg>
-          <svg v-else class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
-          </svg>
-        </button>
-        <button
-          @click="showAccountModal = true"
-          class="flex h-8 w-8 items-center justify-center rounded-xl border border-gray-200 text-gray-700 hover:bg-gray-100 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-white/[0.03]"
-        >
-          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
-          </svg>
-        </button>
-      </template>
-    </MobilePageHeader>
-
-    <!-- Loading State -->
-    <div v-if="loading" class="flex items-center justify-center py-20">
-      <div class="text-center">
-        <div class="mx-auto mb-3 h-10 w-10 animate-spin rounded-full border-4 border-blue-500 border-t-transparent"></div>
-        <p class="text-sm text-gray-500 dark:text-gray-400">Memuat buku besar...</p>
-      </div>
-    </div>
-
-    <!-- Error -->
-    <div v-else-if="error" class="rounded-xl border border-red-200 bg-red-50 p-4 dark:border-red-500/30 dark:bg-red-500/10">
-      <p class="text-sm text-red-600 dark:text-red-400">{{ error }}</p>
-    </div>
-
-    <!-- Content -->
-    <template v-else>
-      <!-- Account Selector (Desktop) -->
-      <div class="mb-4 hidden items-center justify-between gap-3 md:flex">
-        <div class="relative w-full max-w-md">
-          <SelectField
-            :model-value="selectedAccount?.id || ''"
-            :options="store.accounts.map((acc) => ({ label: `${acc.code} — ${acc.name}`, value: acc.id }))"
-            title="Pilih Akun"
-            placeholder="Pilih akun..."
-            searchable
-            search-placeholder="Cari akun..."
-            button-class="flex w-full items-center justify-between rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-            @update:model-value="handleAccountSelect(String($event))"
-          />
-        </div>
-        <div class="flex items-center gap-2">
+    <!-- ============ MOBILE ============ -->
+    <div class="-mx-4 space-y-4 px-5 pb-24 md:hidden">
+      <header class="flex items-center justify-between gap-3">
+        <div class="flex min-w-0 items-center gap-3">
           <button
-            @click="showFilterModal = true"
-            class="rounded-xl border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+            type="button"
+            aria-label="Kembali"
+            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-slate-500 shadow-[0_2px_10px_rgba(112,125,170,0.22)] active:scale-95 dark:bg-slate-800 dark:text-slate-300"
+            @click="goBack"
           >
-            Filter Tanggal
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 6l-6 6 6 6" />
+            </svg>
           </button>
+          <div class="min-w-0">
+            <p class="truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              {{ selectedAccount ? accountSubtitle : 'Rincian mutasi per akun' }}
+            </p>
+            <h1 class="truncate text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+              {{ selectedAccount ? selectedAccount.name : 'Buku Besar' }}
+            </h1>
+          </div>
+        </div>
+        <button
+          type="button"
+          aria-label="Filter rentang tanggal"
+          class="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-2xl border active:scale-95"
+          :class="
+            hasDateFilter
+              ? 'border-blue-600 bg-blue-600 text-white'
+              : 'border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+          "
+          @click="openFilterModal"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </button>
+      </header>
+
+      <!-- Loading awal -->
+      <div v-if="loading" class="space-y-2.5">
+        <div class="h-[124px] animate-pulse rounded-3xl bg-slate-200 dark:bg-slate-800"></div>
+        <div class="h-[96px] animate-pulse rounded-3xl bg-slate-200 dark:bg-slate-800"></div>
+        <div class="h-[96px] animate-pulse rounded-3xl bg-slate-200 dark:bg-slate-800"></div>
+      </div>
+
+      <!-- Error -->
+      <div
+        v-else-if="error"
+        class="rounded-2xl border border-red-200 bg-red-50 p-4 dark:border-red-500/30 dark:bg-red-500/10"
+      >
+        <p class="text-sm text-red-600 dark:text-red-400">{{ error }}</p>
+        <button
+          type="button"
+          class="mt-2 rounded-lg border border-red-300 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-100 dark:border-red-500/40 dark:text-red-400 dark:hover:bg-red-500/10"
+          @click="reload"
+        >
+          Coba Lagi
+        </button>
+      </div>
+
+      <template v-else>
+        <!-- ===== Detail akun ===== -->
+        <template v-if="selectedAccount">
+          <!-- Tabel mutasi -->
+          <div v-if="ledgerLoading" class="space-y-2">
+            <div class="h-[180px] animate-pulse rounded-3xl bg-slate-200 dark:bg-slate-800"></div>
+          </div>
+          <section v-else class="space-y-2.5">
+            <div v-if="hasDateFilter" class="flex items-center gap-2 px-1 text-[11px] text-slate-500 dark:text-slate-400">
+              <span class="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 font-semibold text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300">
+                {{ formatDateRangeLabel }}
+              </span>
+              <button type="button" class="font-semibold text-slate-500 underline-offset-2 active:underline dark:text-slate-400" @click="resetFilter">
+                Hapus filter
+              </button>
+            </div>
+            <div class="overflow-x-auto rounded-3xl bg-white shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none">
+              <table class="w-full min-w-[340px] border-collapse text-[11px]">
+                <thead>
+                  <tr class="bg-slate-50 text-slate-500 dark:bg-slate-900/60 dark:text-slate-400">
+                    <th class="px-2.5 py-2.5 text-left font-bold">Tanggal</th>
+                    <th class="px-1.5 py-2.5 text-left font-bold">Keterangan</th>
+                    <th class="px-1.5 py-2.5 text-right font-bold">Debit</th>
+                    <th class="px-1.5 py-2.5 text-right font-bold">Kredit</th>
+                    <th class="px-1.5 py-2.5 text-right font-bold">Saldo</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    v-for="(entry, i) in ledger.entries"
+                    :key="i"
+                    class="cursor-pointer border-t border-slate-100 even:bg-slate-100/70 active:bg-blue-50 dark:border-slate-700/60 dark:even:bg-slate-900/40 dark:active:bg-blue-500/10"
+                    @click="openJournalRef(entry.journal_number)"
+                  >
+                    <td class="whitespace-nowrap px-2.5 py-2.5 align-top">
+                      <div class="font-semibold text-slate-900 dark:text-white">{{ formatDateShort(entry.entry_date) }}</div>
+                      <div class="text-[10px] text-slate-400 dark:text-slate-500">{{ formatTime(entry.entry_date) }}</div>
+                    </td>
+                    <td class="px-2.5 py-2.5 align-top">
+                      <div class="break-words font-semibold leading-snug text-slate-900 dark:text-white">{{ entry.description }}</div>
+                      <div class="mt-0.5 break-all text-[10px] text-slate-400 dark:text-slate-500">{{ entry.journal_number }}</div>
+                    </td>
+                    <td class="whitespace-nowrap px-2.5 py-2.5 text-right align-top font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
+                      {{ entry.debit ? formatNumber(entry.debit) : '-' }}
+                    </td>
+                    <td class="whitespace-nowrap px-2.5 py-2.5 text-right align-top font-semibold tabular-nums text-rose-700 dark:text-rose-400">
+                      {{ entry.credit ? formatNumber(entry.credit) : '-' }}
+                    </td>
+                    <td
+                      class="whitespace-nowrap px-2.5 py-2.5 text-right align-top font-extrabold tabular-nums"
+                      :class="normalizeBalance(entry.balance) < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-white'"
+                    >
+                      {{ formatNumber(normalizeBalance(entry.balance)) }}
+                    </td>
+                  </tr>
+                  <tr v-if="ledger.entries.length === 0">
+                    <td colspan="5" class="px-3 py-8 text-center text-slate-400 dark:text-slate-500">Belum ada mutasi.</td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr class="border-t border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900/60">
+                    <td colspan="2" class="px-2.5 py-2.5 font-bold text-slate-700 dark:text-slate-300">Total / Saldo akhir</td>
+                    <td class="whitespace-nowrap px-2.5 py-2.5 text-right font-extrabold tabular-nums text-emerald-700 dark:text-emerald-400">
+                      {{ formatNumber(ledgerTotalDebit) }}
+                    </td>
+                    <td class="whitespace-nowrap px-2.5 py-2.5 text-right font-extrabold tabular-nums text-rose-700 dark:text-rose-400">
+                      {{ formatNumber(ledgerTotalCredit) }}
+                    </td>
+                    <td
+                      class="whitespace-nowrap px-2.5 py-2.5 text-right font-extrabold tabular-nums"
+                      :class="ledgerNormalizedBalance < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-white'"
+                    >
+                      {{ formatNumber(ledgerEndingDisplay) }}
+                    </td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+            <p class="px-1 text-[11px] text-slate-400 dark:text-slate-500">Nominal dalam Rupiah. Ketuk baris untuk melihat jurnalnya.</p>
+          </section>
+        </template>
+
+        <!-- ===== Daftar akun per kelompok ===== -->
+        <template v-else>
+          <section v-if="mobileGroups.length === 0" class="rounded-3xl border border-dashed border-slate-300 bg-white py-10 text-center text-xs text-slate-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-500">
+            Tidak ada akun aktif.
+          </section>
+
+          <section v-for="group in mobileGroups" :key="group.type" class="space-y-2">
+            <h2 class="px-1 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              {{ group.label }}
+            </h2>
+            <div class="divide-y divide-slate-100 overflow-hidden rounded-3xl bg-white shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:divide-slate-700/60 dark:bg-slate-800 dark:shadow-none">
+              <button
+                v-for="row in group.rows"
+                :key="row.account.id"
+                type="button"
+                class="flex w-full items-center justify-between gap-3 px-3.5 py-3 text-left text-xs active:bg-slate-50 dark:active:bg-slate-700/50"
+                @click="handleAccountSelect(row.account.id)"
+              >
+                <span class="min-w-0">
+                  <span
+                    class="block truncate font-bold"
+                    :class="row.closing || row.count ? 'text-slate-900 dark:text-white' : 'text-slate-400 dark:text-slate-500'"
+                  >
+                    {{ row.account.name }}
+                  </span>
+                  <span class="mt-0.5 block text-[10px] text-slate-500 dark:text-slate-400">
+                    {{ row.account.code }} • {{ row.count ? `${row.count} mutasi` : 'Tidak ada mutasi' }}
+                  </span>
+                </span>
+                <span class="flex shrink-0 items-center gap-2">
+                  <span
+                    class="font-extrabold"
+                    :class="
+                      row.closing < 0
+                        ? 'text-rose-600 dark:text-rose-400'
+                        : row.closing
+                          ? 'text-slate-900 dark:text-white'
+                          : 'text-slate-400 dark:text-slate-500'
+                    "
+                  >
+                    {{ formatCurrency(row.closing) }}
+                  </span>
+                  <svg class="h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 6l6 6-6 6" />
+                  </svg>
+                </span>
+              </button>
+            </div>
+          </section>
+        </template>
+      </template>
+    </div>
+
+    <!-- ============ DESKTOP ============ -->
+    <div class="hidden md:block">
+      <!-- Loading State -->
+      <div v-if="loading" class="flex items-center justify-center py-20">
+        <div class="text-center">
+          <div class="mx-auto mb-3 h-10 w-10 animate-spin rounded-full border-4 border-blue-500 border-t-transparent"></div>
+          <p class="text-sm text-gray-500 dark:text-gray-400">Memuat buku besar...</p>
         </div>
       </div>
 
-      <!-- Selected Account Info -->
-      <div v-if="selectedAccount" class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-        <div class="flex items-start justify-between">
-          <div class="flex items-center gap-3">
-            <div class="flex h-10 w-10 items-center justify-center rounded-xl text-sm font-black" :class="getTypeBg(selectedAccount.type)">
-              {{ selectedAccount.code.split('-')[1] }}
-            </div>
-            <div>
-              <p class="text-sm font-bold text-gray-900 dark:text-white">{{ selectedAccount.name }}</p>
-              <div class="flex items-center gap-2">
-                <span class="font-mono text-[10px] text-blue-600 dark:text-blue-400">{{ selectedAccount.code }}</span>
-                <span class="rounded-lg px-2 py-0.5 text-[9px] font-bold uppercase" :class="getTypeBadge(selectedAccount.type)">
-                  {{ getTypeLabel(selectedAccount.type) }}
-                </span>
+      <!-- Error -->
+      <div v-else-if="error" class="rounded-xl border border-red-200 bg-red-50 p-4 dark:border-red-500/30 dark:bg-red-500/10">
+        <p class="text-sm text-red-600 dark:text-red-400">{{ error }}</p>
+      </div>
+
+      <!-- Content -->
+      <template v-else>
+        <!-- Account Selector -->
+        <div class="mb-4 flex items-center justify-between gap-3">
+          <div class="relative w-full max-w-md">
+            <SelectField
+              :model-value="selectedAccount?.id || ''"
+              :options="store.accounts.map((acc) => ({ label: `${acc.code} — ${acc.name}`, value: acc.id }))"
+              title="Pilih Akun"
+              placeholder="Pilih akun..."
+              searchable
+              search-placeholder="Cari akun..."
+              button-class="flex w-full items-center justify-between rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+              @update:model-value="handleAccountSelect(String($event))"
+            />
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              @click="openFilterModal"
+              class="rounded-xl border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+            >
+              Filter Tanggal
+            </button>
+          </div>
+        </div>
+
+        <!-- Selected Account Info -->
+        <div v-if="selectedAccount" class="mb-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+          <div class="flex items-start justify-between">
+            <div class="flex items-center gap-3">
+              <div class="flex h-10 w-10 items-center justify-center rounded-xl text-sm font-black" :class="getTypeBg(selectedAccount.type)">
+                {{ selectedAccount.code.split('-')[1] }}
+              </div>
+              <div>
+                <p class="text-sm font-bold text-gray-900 dark:text-white">{{ selectedAccount.name }}</p>
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-[10px] text-blue-600 dark:text-blue-400">{{ selectedAccount.code }}</span>
+                  <span class="rounded-lg px-2 py-0.5 text-[9px] font-bold uppercase" :class="getTypeBadge(selectedAccount.type)">
+                    {{ getTypeLabel(selectedAccount.type) }}
+                  </span>
+                </div>
               </div>
             </div>
-          </div>
-          <div class="text-right">
-            <p class="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Saldo Akhir</p>
-            <p class="text-lg font-black" :class="ledgerNormalizedBalance >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'">
-              {{ formatCurrency(ledgerEndingDisplay) }}
-            </p>
-            <p v-if="startDate" class="text-[9px] text-gray-400 dark:text-gray-500">
-              Awal: {{ formatCurrency(ledgerStartDisplay) }}
-            </p>
+            <div class="text-right">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Saldo Akhir</p>
+              <p class="text-lg font-black" :class="ledgerNormalizedBalance >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'">
+                {{ formatCurrency(ledgerEndingDisplay) }}
+              </p>
+              <p v-if="startDate" class="text-[9px] text-gray-400 dark:text-gray-500">
+                Awal: {{ formatCurrency(ledgerStartDisplay) }}
+              </p>
+            </div>
           </div>
         </div>
-      </div>
 
-      <!-- Empty (no account selected) -->
-      <div v-if="!selectedAccount" class="rounded-2xl border border-gray-200 bg-white p-8 text-center dark:border-gray-800 dark:bg-gray-900">
-        <div class="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-500/10">
-          <svg class="h-7 w-7 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-          </svg>
+        <!-- Empty (no account selected) -->
+        <div v-if="!selectedAccount" class="rounded-2xl border border-gray-200 bg-white p-8 text-center dark:border-gray-800 dark:bg-gray-900">
+          <div class="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-500/10">
+            <svg class="h-7 w-7 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </div>
+          <h3 class="text-sm font-bold text-gray-900 dark:text-white">Pilih akun untuk melihat buku besar</h3>
+          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Pilih akun dari daftar di atas untuk melihat mutasi dan saldo berjalan.</p>
         </div>
-        <h3 class="text-sm font-bold text-gray-900 dark:text-white">Pilih akun untuk melihat buku besar</h3>
-        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Pilih akun dari daftar di atas (desktop) atau tombol ikon di pojok kanan atas (mobile).</p>
-      </div>
 
-      <!-- Ledger Table (Desktop) -->
-      <template v-else>
-        <div class="hidden overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm md:block dark:border-gray-800 dark:bg-gray-900">
+        <!-- Ledger Table -->
+        <div v-else class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
           <table class="w-full text-left text-sm">
             <thead class="border-b border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-800">
               <tr>
@@ -153,220 +325,7 @@
             </tfoot>
           </table>
         </div>
-
-        <!-- Ledger Cards (Mobile) - List View -->
-        <div v-if="viewMode === 'list'" class="rounded-2xl border border-gray-200 bg-white p-3.5 shadow-sm md:hidden dark:border-gray-800 dark:bg-gray-900">
-          <div class="mb-2.5 border-b border-gray-200 pb-2 dark:border-gray-700">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Riwayat Transaksi</h3>
-          </div>
-          <div v-if="ledger.entries.length === 0" class="py-6 text-center">
-            <p class="text-sm text-gray-500 dark:text-gray-400">Belum ada transaksi di akun ini.</p>
-          </div>
-          <div v-else class="space-y-2">
-            <div
-              v-for="(entry, i) in ledger.entries"
-              :key="i"
-              class="rounded-xl border border-gray-200 bg-gray-50 p-2.5 dark:border-gray-700 dark:bg-gray-800"
-            >
-              <div class="mb-1.5 flex items-start justify-between gap-2">
-                <div class="flex-1 min-w-0">
-                  <p class="truncate text-xs font-medium text-gray-900 dark:text-white">{{ entry.description }}</p>
-                  <div class="mt-0.5 flex items-center gap-1.5">
-                    <p class="text-[9px] text-gray-500 dark:text-gray-400">{{ formatDate(entry.entry_date) }}</p>
-                    <span v-if="entry.reference_type" class="rounded-lg px-1.5 py-0.5 text-[9px] font-bold uppercase" :class="getRefBadge(entry.reference_type)">
-                      {{ getRefLabel(entry.reference_type) }}
-                    </span>
-                  </div>
-                </div>
-                <div class="flex-shrink-0 text-right">
-                  <p class="text-[11px] font-bold" :class="normalizeBalance(entry.balance) >= 0 ? 'text-gray-900 dark:text-white' : 'text-red-600 dark:text-red-400'">
-                    {{ formatCurrency(normalizeBalance(entry.balance)) }}
-                  </p>
-                </div>
-              </div>
-              <div class="flex items-center justify-between border-t border-gray-200 pt-1.5 dark:border-gray-700">
-                <p v-if="entry.debit" class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
-                  D: {{ formatCurrency(entry.debit) }}
-                </p>
-                <p v-else class="text-[10px] text-gray-400 dark:text-gray-500">D: —</p>
-                <p v-if="entry.credit" class="text-[10px] font-bold text-red-600 dark:text-red-400">
-                  K: {{ formatCurrency(entry.credit) }}
-                </p>
-                <p v-else class="text-[10px] text-gray-400 dark:text-gray-500">K: —</p>
-              </div>
-            </div>
-            <div class="border-t border-gray-200 pt-2 dark:border-gray-700">
-              <div class="flex items-center justify-between">
-                <span class="text-[10px] font-bold uppercase text-gray-500 dark:text-gray-400">Total</span>
-                <div class="flex items-center gap-3">
-                  <p class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
-                    D: {{ formatCurrency(ledgerTotalDebit) }}
-                  </p>
-                  <p class="text-[11px] font-bold text-red-600 dark:text-red-400">
-                    K: {{ formatCurrency(ledgerTotalCredit) }}
-                  </p>
-                </div>
-              </div>
-            </div>
-            <div class="flex items-center justify-between border-t border-gray-200 pt-2 dark:border-gray-700">
-              <span class="text-[10px] font-bold uppercase text-gray-500 dark:text-gray-400">Saldo Akhir</span>
-              <p class="text-[11px] font-bold" :class="ledgerNormalizedBalance >= 0 ? 'text-gray-900 dark:text-white' : 'text-red-600 dark:text-red-400'">
-                {{ formatCurrency(ledgerEndingDisplay) }}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Ledger Table (Mobile) - Table View -->
-        <div v-else class="rounded-2xl border border-gray-200 bg-white shadow-sm md:hidden dark:border-gray-800 dark:bg-gray-900">
-          <div class="overflow-x-auto">
-            <div class="inline-block min-w-full align-middle">
-              <table class="min-w-full text-left">
-                <thead class="border-b border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-800">
-                  <tr>
-                    <th class="px-2 py-2 text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Tanggal</th>
-                    <th class="px-2 py-2 text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Keterangan</th>
-                    <th class="px-2 py-2 text-right text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Debit</th>
-                    <th class="px-2 py-2 text-right text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Kredit</th>
-                    <th class="px-2 py-2 text-right text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Saldo</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-900">
-                  <tr v-if="ledger.entries.length === 0">
-                    <td colspan="5" class="px-2 py-6 text-center text-xs text-gray-500 dark:text-gray-400">
-                      Belum ada transaksi di akun ini.
-                    </td>
-                  </tr>
-                  <tr
-                    v-for="(entry, i) in ledger.entries"
-                    :key="i"
-                    class="hover:bg-gray-50 dark:hover:bg-gray-800"
-                  >
-                    <td class="px-2 py-2 text-[9px] text-gray-600 dark:text-gray-400 whitespace-nowrap">
-                      {{ formatDateShort(entry.entry_date) }}
-                    </td>
-                    <td class="px-2 py-2">
-                      <div class="min-w-[120px]">
-                        <p class="text-[10px] font-medium text-gray-900 dark:text-white line-clamp-2">{{ entry.description }}</p>
-                        <span v-if="entry.reference_type" class="mt-0.5 inline-block rounded px-1 py-0.5 text-[8px] font-bold uppercase" :class="getRefBadge(entry.reference_type)">
-                          {{ getRefLabel(entry.reference_type) }}
-                        </span>
-                      </div>
-                    </td>
-                    <td class="px-2 py-2 text-right text-[10px] font-bold whitespace-nowrap" :class="entry.debit ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-300 dark:text-gray-700'">
-                      {{ entry.debit ? formatCurrency(entry.debit) : '—' }}
-                    </td>
-                    <td class="px-2 py-2 text-right text-[10px] font-bold whitespace-nowrap" :class="entry.credit ? 'text-red-600 dark:text-red-400' : 'text-gray-300 dark:text-gray-700'">
-                      {{ entry.credit ? formatCurrency(entry.credit) : '—' }}
-                    </td>
-                    <td class="px-2 py-2 text-right text-[10px] font-bold whitespace-nowrap" :class="normalizeBalance(entry.balance) >= 0 ? 'text-gray-900 dark:text-white' : 'text-red-600 dark:text-red-400'">
-                      {{ formatCurrency(normalizeBalance(entry.balance)) }}
-                    </td>
-                  </tr>
-                </tbody>
-                <tfoot class="border-t border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-800">
-                  <tr>
-                    <td class="px-2 py-2 text-[9px] font-bold text-gray-700 dark:text-gray-300" colspan="2">Total</td>
-                    <td class="px-2 py-2 text-right text-[10px] font-bold text-emerald-700 dark:text-emerald-400 whitespace-nowrap">{{ formatCurrency(ledgerTotalDebit) }}</td>
-                    <td class="px-2 py-2 text-right text-[10px] font-bold text-red-700 dark:text-red-400 whitespace-nowrap">{{ formatCurrency(ledgerTotalCredit) }}</td>
-                    <td class="px-2 py-2 text-right text-[10px] font-bold text-gray-900 dark:text-white whitespace-nowrap">{{ formatCurrency(ledgerEndingDisplay) }}</td>
-                  </tr>
-                </tfoot>
-              </table>
-            </div>
-          </div>
-        </div>
       </template>
-    </template>
-
-    <!-- Account Modal (Mobile) -->
-    <div
-      v-if="showAccountModal"
-      class="fixed inset-0 z-50 flex items-end justify-center bg-black/50 md:items-center"
-      @click.self="showAccountModal = false"
-    >
-      <div class="w-full max-w-md rounded-t-3xl bg-white md:rounded-2xl dark:bg-gray-900" @click.stop>
-        <!-- Header -->
-        <div class="flex items-center justify-between border-b border-gray-200 px-6 py-4 dark:border-gray-800">
-          <div>
-            <h3 class="text-lg font-bold text-gray-900 dark:text-white">Pilih Akun</h3>
-            <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{{ store.accounts.length }} akun tersedia</p>
-          </div>
-          <button
-            @click="showAccountModal = false"
-            class="flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800"
-          >
-            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-
-        <!-- Search -->
-        <div class="border-b border-gray-200 px-6 py-3 dark:border-gray-800">
-          <div class="relative">
-            <input
-              v-model="accountSearch"
-              type="text"
-              placeholder="Cari akun..."
-              class="w-full rounded-xl border border-gray-300 bg-white pl-10 pr-4 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:placeholder-gray-500"
-            />
-            <svg class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-          </div>
-        </div>
-
-        <!-- Accounts List (Grouped) -->
-        <div class="max-h-[50vh] overflow-y-auto px-6 py-4">
-          <div v-for="group in groupedAccounts" :key="group.type" class="mb-4 last:mb-0">
-            <!-- Group Header -->
-            <div class="mb-2 flex items-center gap-2">
-              <div class="flex h-6 w-6 items-center justify-center rounded-lg" :class="getTypeBg(group.type)">
-                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-              </div>
-              <h4 class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                {{ getTypeLabel(group.type) }}
-              </h4>
-              <span class="text-[10px] text-gray-400 dark:text-gray-500">({{ group.accounts.length }})</span>
-            </div>
-
-            <!-- Accounts in Group -->
-            <div class="space-y-1.5">
-              <button
-                v-for="acc in group.accounts"
-                :key="acc.id"
-                @click="handleAccountSelect(acc.id)"
-                class="flex w-full items-start gap-2.5 rounded-xl border px-3 py-2.5 text-left transition"
-                :class="acc.id === selectedAccount?.id
-                  ? 'border-blue-500 bg-blue-50 dark:border-blue-500 dark:bg-blue-500/10'
-                  : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50 dark:border-gray-800 dark:hover:border-gray-700 dark:hover:bg-gray-800'"
-              >
-                <div class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg text-xs font-black" :class="getTypeBg(acc.type)">
-                  {{ acc.code.split('-')[1] }}
-                </div>
-                <div class="min-w-0 flex-1">
-                  <p class="text-sm font-semibold text-gray-900 dark:text-white">{{ acc.name }}</p>
-                  <p class="mt-0.5 font-mono text-[10px] text-gray-500 dark:text-gray-400">{{ acc.code }}</p>
-                </div>
-                <svg v-if="acc.id === selectedAccount?.id" class="h-5 w-5 flex-shrink-0 text-blue-600 dark:text-blue-400" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <!-- Empty State -->
-          <div v-if="groupedAccounts.length === 0" class="py-8 text-center">
-            <svg class="mx-auto mb-3 h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <p class="text-sm text-gray-500 dark:text-gray-400">Tidak ada akun ditemukan</p>
-          </div>
-        </div>
-      </div>
     </div>
 
     <!-- Filter Modal -->
@@ -431,39 +390,30 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
-import MobilePageHeader from '@/components/common/MobilePageHeader.vue'
 import DateField from '@/components/common/DateField.vue'
 import SelectField from '@/components/common/SelectField.vue'
 import { useFinanceStore } from '@/stores/finance'
 import { useAutoNavigationStack } from '@/composables/useAutoNavigationStack'
-import type { Account } from '@/types/database'
-import { parseBusinessDate } from '@/utils/date'
+import type { Account, LedgerEntry } from '@/types/database'
+import { businessDateFromIso, parseBusinessDate } from '@/utils/date'
 
 const router = useRouter()
 const route = useRoute()
 const store = useFinanceStore()
 
+/** Loading awal (akun + jurnal). */
 const loading = ref(false)
+/** Loading saat memuat mutasi satu akun. */
+const ledgerLoading = ref(false)
 const error = ref<string | null>(null)
 
 const selectedAccount = ref<Account | null>(null)
-const ledger = ref<any>({ balance: 0, entries: [] })
+const ledger = ref<{ balance: number; entries: LedgerEntry[] }>({ balance: 0, entries: [] })
 
-const showAccountModal = ref(false)
 const showFilterModal = ref(false)
-const accountSearch = ref('')
 
-// Auto register/unregister modals di navigation stack
-useAutoNavigationStack(showAccountModal, 'general-ledger-account-modal')
+// Auto register/unregister modal di navigation stack
 useAutoNavigationStack(showFilterModal, 'general-ledger-filter-modal')
-
-// View mode state (list atau table) - simpan ke localStorage
-const viewMode = ref<'list' | 'table'>((localStorage.getItem('ledger-view-mode') as 'list' | 'table') || 'list')
-
-const toggleViewMode = () => {
-  viewMode.value = viewMode.value === 'list' ? 'table' : 'list'
-  localStorage.setItem('ledger-view-mode', viewMode.value)
-}
 
 // Date filter state
 const startDate = ref<string | undefined>(undefined)
@@ -471,11 +421,94 @@ const endDate = ref<string | undefined>(undefined)
 const tempStart = ref('')
 const tempEnd = ref('')
 
+const hasDateFilter = computed(() => !!(startDate.value || endDate.value))
+
+const openFilterModal = () => {
+  tempStart.value = startDate.value || ''
+  tempEnd.value = endDate.value || ''
+  showFilterModal.value = true
+}
+
+const goBack = () => {
+  if (selectedAccount.value) {
+    selectedAccount.value = null
+    ledger.value = { balance: 0, entries: [] }
+    return
+  }
+  if (window.history.length > 2) router.back()
+  else router.push('/quick-menu/keuangan')
+}
+
+/** Buka halaman jurnal dengan pencarian nomor jurnal baris yang diketuk. */
+const openJournalRef = (journalNumber: string) => {
+  if (!journalNumber) return
+  router.push({ path: '/finance/journal', query: { q: journalNumber } })
+}
+
+// ============================================================
+// Ringkasan per akun untuk daftar mobile
+// ============================================================
+const MOBILE_GROUPS: Array<{ type: Account['type']; label: string }> = [
+  { type: 'aset', label: 'Aset' },
+  { type: 'kewajiban', label: 'Kewajiban' },
+  { type: 'ekuitas', label: 'Ekuitas' },
+  { type: 'pendapatan', label: 'Pendapatan' },
+  { type: 'beban', label: 'Beban' },
+]
+
+/**
+ * Saldo & jumlah mutasi per akun dari jurnal posted.
+ *
+ * Saldo mengikuti getAccountBalances: seluruh jurnal posted sampai `endDate`,
+ * dalam basis debit-mentah lalu dinormalisasi sesuai `normal_balance`.
+ * Jumlah mutasi hanya menghitung baris di dalam rentang tanggal terpilih.
+ */
+const mobileSummary = computed(() => {
+  const start = startDate.value
+  const end = endDate.value
+  const agg = new Map<string, { debit: number; credit: number; count: number }>()
+
+  for (const j of store.journals) {
+    if (j.status !== 'posted') continue
+    const d = businessDateFromIso(j.entry_date)
+    if (end && d > end) continue
+    const inRange = !start || d >= start
+    for (const l of j.lines || []) {
+      const row = agg.get(l.account_id) || { debit: 0, credit: 0, count: 0 }
+      row.debit += Number(l.debit || 0)
+      row.credit += Number(l.credit || 0)
+      if (inRange) row.count += 1
+      agg.set(l.account_id, row)
+    }
+  }
+
+  return store.accounts
+    .filter((account) => account.is_active)
+    .map((account) => {
+      const row = agg.get(account.id)
+      const raw = (row?.debit || 0) - (row?.credit || 0)
+      const closing = account.normal_balance === 'debit' ? raw : -raw
+      return { account, count: row?.count || 0, closing }
+    })
+})
+
+const mobileGroups = computed(() =>
+  MOBILE_GROUPS.map((g) => ({
+    ...g,
+    rows: mobileSummary.value
+      .filter((r) => r.account.type === g.type)
+      .sort((a, b) => a.account.code.localeCompare(b.account.code)),
+  })).filter((g) => g.rows.length > 0)
+)
+
+// ============================================================
+// Detail akun
+// ============================================================
 const ledgerTotalDebit = computed(() =>
-  ledger.value.entries.reduce((s: number, e: any) => s + (e.debit || 0), 0)
+  ledger.value.entries.reduce((s, e) => s + (e.debit || 0), 0)
 )
 const ledgerTotalCredit = computed(() =>
-  ledger.value.entries.reduce((s: number, e: any) => s + (e.credit || 0), 0)
+  ledger.value.entries.reduce((s, e) => s + (e.credit || 0), 0)
 )
 
 // Saldo akhir = saldo awal + mutasi dalam rentang (atau saldo baris terakhir)
@@ -502,46 +535,18 @@ const ledgerNormalizedBalance = computed(() => normalizeBalance(ledgerEndingBala
 const ledgerEndingDisplay = computed(() => ledgerNormalizedBalance.value)
 const ledgerStartDisplay = computed(() => normalizeBalance(ledger.value.balance || 0))
 
-// Selisih mutasi D−K dalam rentang — indikator informatif, bukan "balance/tidak"
-// (untuk satu akun, saldo akhir tidak pernah benar-benar "balance"; yang bermakna
-// adalah nol hanya jika rentang mencakup seluruh riwayat akun).
-const ledgerDkDiff = computed(() => ledgerTotalDebit.value - ledgerTotalCredit.value)
+/** Subjudul header detail: kode • tipe • saldo normal. */
+const accountSubtitle = computed(() => {
+  const acc = selectedAccount.value
+  if (!acc) return 'Rincian mutasi per akun'
+  return `${acc.code} • ${getTypeLabel(acc.type)} • saldo normal ${acc.normal_balance}`
+})
 
-// Grouped accounts by type with search filter
-const groupedAccounts = computed(() => {
-  const search = accountSearch.value.toLowerCase().trim()
-  let filtered = store.accounts
-
-  // Filter by search
-  if (search) {
-    filtered = filtered.filter(acc =>
-      acc.name.toLowerCase().includes(search) ||
-      acc.code.toLowerCase().includes(search)
-    )
-  }
-
-  // Group by type
-  const groups: Record<string, Account[]> = {
-    aset: [],
-    kewajiban: [],
-    ekuitas: [],
-    pendapatan: [],
-    beban: [],
-  }
-
-  filtered.forEach(acc => {
-    if (groups[acc.type]) {
-      groups[acc.type].push(acc)
-    }
-  })
-
-  // Convert to array and filter empty groups
-  return Object.entries(groups)
-    .filter(([_, accounts]) => accounts.length > 0)
-    .map(([type, accounts]) => ({
-      type,
-      accounts: accounts.sort((a, b) => a.code.localeCompare(b.code))
-    }))
+const formatDateRangeLabel = computed(() => {
+  if (startDate.value && endDate.value) return `${formatDateShort(startDate.value)} – ${formatDateShort(endDate.value)}`
+  if (startDate.value) return `Sejak ${formatDateShort(startDate.value)}`
+  if (endDate.value) return `Sampai ${formatDateShort(endDate.value)}`
+  return 'Semua periode'
 })
 
 const getTypeLabel = (type: string) => {
@@ -580,7 +585,7 @@ const getRefLabel = (ref: string) => {
     payment: 'Pembayaran', void: 'Void', purchase: 'Pembelian',
     purchase_payment: 'Bayar Utang', purchase_return: 'Retur Beli',
     payroll: 'Gaji', closing: 'Tutup Buku', reclassify: 'Reklasifikasi',
-    stock_adjustment: 'Adj. Stok',
+    stock_adjustment: 'Adj. Stok', adjusting: 'Penyesuaian',
   }
   return labels[ref] || ref
 }
@@ -599,6 +604,7 @@ const getRefBadge = (ref: string) => {
     closing: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-400',
     reclassify: 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-400',
     stock_adjustment: 'bg-teal-100 text-teal-700 dark:bg-teal-500/20 dark:text-teal-400',
+    adjusting: 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400',
   }
   return badges[ref] || 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-400'
 }
@@ -607,6 +613,10 @@ const formatCurrency = (value: number) =>
   new Intl.NumberFormat('id-ID', {
     style: 'currency', currency: 'IDR', maximumFractionDigits: 0,
   }).format(value || 0)
+
+/** Angka tanpa simbol mata uang (kolom tabel sempit). */
+const formatNumber = (value: number) =>
+  new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(value || 0)
 
 // Tanggal bisnis jurnal = bagian tanggal UTC dari entry_date (lihat
 // parseBusinessDate di utils/date.ts) — jangan pakai new Date() yang menggeser zona.
@@ -622,12 +632,18 @@ const formatDateShort = (dateString: string) => {
   return d ? d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) : dateString
 }
 
+/** Jam jurnal — kosmetik saja (tanggal bisnis tetap dari businessDateFromIso). */
+const formatTime = (dateString: string) => {
+  const d = new Date(String(dateString).replace(' ', 'T'))
+  return isNaN(d.getTime()) ? '' : d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+}
+
 // Anti race-condition: ganti akun/Filter cepat → respons lama tidak menimpa baru
 let fetchSeq = 0
 const fetchLedger = async () => {
   if (!selectedAccount.value) return
   const seq = ++fetchSeq
-  loading.value = true
+  ledgerLoading.value = true
   error.value = null
   try {
     const result = await store.getLedger(
@@ -637,18 +653,17 @@ const fetchLedger = async () => {
     )
     if (seq !== fetchSeq) return
     ledger.value = result
-  } catch (e: any) {
+  } catch (e) {
     if (seq !== fetchSeq) return
-    error.value = e.message
+    error.value = e instanceof Error ? e.message : String(e)
   } finally {
-    if (seq === fetchSeq) loading.value = false
+    if (seq === fetchSeq) ledgerLoading.value = false
   }
 }
 
 const handleAccountSelect = async (accountId: string) => {
   if (!accountId) return
   selectedAccount.value = store.accounts.find((a) => a.id === accountId) || null
-  showAccountModal.value = false
   if (selectedAccount.value) {
     await fetchLedger()
   }
@@ -670,12 +685,30 @@ const resetFilter = () => {
   fetchLedger()
 }
 
+const reload = async () => {
+  loading.value = true
+  error.value = null
+  try {
+    await Promise.all([store.fetchAccounts(), store.fetchJournals()])
+    if (selectedAccount.value) {
+      selectedAccount.value = store.accounts.find((a) => a.id === selectedAccount.value?.id) || null
+      if (selectedAccount.value) await fetchLedger()
+    }
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : String(e)
+  } finally {
+    loading.value = false
+  }
+}
+
 onMounted(async () => {
   loading.value = true
   try {
-    if (store.accounts.length === 0) {
-      await store.fetchAccounts()
-    }
+    const tasks: Promise<unknown>[] = []
+    if (store.accounts.length === 0) tasks.push(store.fetchAccounts())
+    if (store.journals.length === 0) tasks.push(store.fetchJournals())
+    await Promise.all(tasks)
+
     // Support ?account= param (account_id or 'piutang' shortcut)
     const accountParam = route.query.account as string | undefined
     if (accountParam) {
@@ -690,8 +723,8 @@ onMounted(async () => {
         await fetchLedger()
       }
     }
-  } catch (e: any) {
-    error.value = e.message
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : String(e)
   } finally {
     loading.value = false
   }

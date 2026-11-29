@@ -3,104 +3,69 @@
     <PageBreadcrumb pageTitle="Transaksi Baru" class="hidden md:block" />
 
     <!-- Mobile Header -->
-    <MobilePageHeader title="Transaksi Baru" icon-type="close" :subtitle="formatDateShort(new Date())" @back="router.push('/transactions')">
+    <MobileScreenHeader title="Transaksi Baru" icon-type="close" :subtitle="settingsStore.storeName" @back="router.push('/transactions')">
       <template #actions>
         <button
           type="button"
           @click="resetForm"
-          class="text-xs font-bold text-gray-500 hover:text-error-500 dark:text-gray-400 dark:hover:text-error-400"
+          class="rounded-xl bg-slate-100 px-3 py-1.5 text-[11px] font-bold text-slate-600 transition active:scale-95 hover:bg-rose-50 hover:text-rose-600 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-rose-500/10 dark:hover:text-rose-400"
         >
           Reset
         </button>
       </template>
-    </MobilePageHeader>
+    </MobileScreenHeader>
 
     <form @submit.prevent="handleSubmit">
       <!-- Mobile Layout -->
-      <div class="space-y-4 pb-32 md:hidden">
-        <!-- 0. Card Tanggal Transaksi -->
-        <div class="rounded-2xl border border-gray-200 bg-white p-3.5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-          <label class="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
-            <svg class="h-3.5 w-3.5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
-            Tanggal Transaksi
-          </label>
-          <button
-            type="button"
-            @click="showDatePicker = true"
-            class="flex w-full items-center justify-between rounded-xl border border-gray-300 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 focus:border-blue-500 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-          >
-            <span class="flex items-center gap-2">
-              <svg class="h-4 w-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
-              {{ formatDateDisplay(transactionDate) }}
-            </span>
-            <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-            </svg>
-          </button>
-        </div>
-
-        <!-- 1. Card Data Customer -->
-        <div class="rounded-2xl border border-gray-200 bg-white p-3.5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-          <div class="mb-2.5 flex items-center justify-between">
-            <label class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
-              <svg class="h-3.5 w-3.5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-              </svg>
-              Data Customer
-            </label>
-            <span v-if="customersStore.customers.length > 0" class="text-[10px] font-medium text-blue-500">
-              Pilih dari Daftar
-            </span>
-          </div>
-
-          <button
-            v-if="!selectedCustomer"
-            type="button"
-            @click="showCustomerPicker = true"
-            class="group flex w-full items-center justify-between rounded-xl border border-dashed border-gray-300 bg-gray-50 p-3 text-left transition hover:border-blue-500 hover:bg-blue-50 dark:border-gray-700 dark:bg-gray-800 dark:hover:border-blue-500 dark:hover:bg-blue-500/10"
-          >
-            <div class="flex items-center gap-2.5">
-              <div class="flex h-8 w-8 items-center justify-center rounded-lg border border-blue-500/20 bg-blue-500/10 text-blue-500 transition group-hover:bg-blue-500 group-hover:text-white">
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                </svg>
-              </div>
-              <div>
-                <span class="block text-xs font-bold text-gray-700 group-hover:text-gray-900 dark:text-gray-300 dark:group-hover:text-white">
-                  + Pilih Customer dari Daftar
-                </span>
-                <span class="text-[10px] text-gray-500 dark:text-gray-400">Klik untuk mencari mitra</span>
-              </div>
-            </div>
-            <svg class="h-4 w-4 text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-            </svg>
-          </button>
-
-          <div v-else class="flex items-center gap-3 rounded-xl border border-blue-500 bg-blue-50/50 p-3 dark:border-blue-500 dark:bg-blue-500/10">
-            <div class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-blue-500 text-xs font-bold text-white">
-              {{ selectedCustomer.name.charAt(0).toUpperCase() }}
-            </div>
-            <div class="min-w-0 flex-1">
-              <p class="text-xs font-bold text-gray-900 dark:text-white">
-                {{ selectedCustomer.name }}
-                <span v-if="selectedCustomer.store_name" class="font-normal text-gray-600 dark:text-gray-400">
-                  ({{ selectedCustomer.store_name }})
-                </span>
-              </p>
-              <p class="text-[10px] text-gray-500 dark:text-gray-400 truncate">
-                {{ selectedCustomer.kecamatan || '-' }}
-                <span v-if="selectedCustomer.phone"> · {{ selectedCustomer.phone }}</span>
-              </p>
-            </div>
+      <div class="mt-4 space-y-3 pb-8 md:hidden">
+        <!-- Tanggal transaksi -->
+        <div class="space-y-3 rounded-3xl bg-white p-4 text-xs shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none">
+          <label class="block">
+            <span class="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">Tanggal transaksi</span>
             <button
               type="button"
+              @click="showDatePicker = true"
+              class="flex w-full items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-left text-xs font-semibold text-slate-900 outline-none transition focus:border-blue-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+            >
+              <span class="flex min-w-0 items-center gap-2">
+                <svg class="h-4 w-4 shrink-0 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span class="truncate">{{ formatDateDisplay(transactionDate) }}</span>
+              </span>
+              <svg class="h-4 w-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </label>
+        </div>
+
+        <!-- Customer -->
+        <div class="space-y-3 rounded-3xl bg-white p-4 text-xs shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none">
+          <h2 class="text-xs font-extrabold text-slate-900 dark:text-white">Customer</h2>
+
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              @click="showCustomerPicker = true"
+              class="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-left transition active:scale-[0.99] focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800"
+            >
+              <span
+                class="min-w-0 truncate"
+                :class="selectedCustomer ? 'font-bold text-slate-900 dark:text-white' : 'text-slate-400 dark:text-slate-500'"
+              >
+                {{ selectedCustomer ? selectedCustomer.name : 'Pilih customer' }}
+              </span>
+              <svg class="h-4 w-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 6l6 6-6 6" />
+              </svg>
+            </button>
+            <button
+              v-if="selectedCustomer"
+              type="button"
+              aria-label="Hapus customer"
               @click="selectedCustomerId = ''"
-              class="flex-shrink-0 rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-error-600 dark:hover:bg-white/[0.03] dark:hover:text-error-500"
+              class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-500 transition active:scale-95 hover:bg-rose-50 hover:text-rose-600 dark:bg-slate-700 dark:text-slate-300 dark:hover:bg-rose-500/10 dark:hover:text-rose-400"
             >
               <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -108,138 +73,116 @@
             </button>
           </div>
 
-          <p v-if="!selectedCustomerId && customersStore.customers.length > 0" class="mt-2 text-xs text-error-500 dark:text-error-400">
-            Customer harus dipilih
+          <p class="rounded-xl bg-slate-50 p-2.5 text-[11px] text-slate-600 dark:bg-slate-700/40 dark:text-slate-300">
+            {{ customerInfoText }}
           </p>
-          <p v-if="customersStore.customers.length === 0" class="mt-2 text-xs text-warning-600 dark:text-warning-400">
+
+          <p v-if="customersStore.customers.length === 0" class="text-[11px] text-warning-600 dark:text-warning-400">
             Belum ada customer.
-            <button
-              type="button"
-              @click="router.push('/customers/add')"
-              class="underline hover:no-underline"
-            >
-              Tambah baru
-            </button>
+            <button type="button" @click="router.push('/customers/add')" class="underline hover:no-underline">Tambah baru</button>
           </p>
         </div>
 
-        <!-- 2. Card Rincian Item -->
-        <div class="rounded-2xl border border-gray-200 bg-white p-3.5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-          <div class="mb-3 flex items-center justify-between border-b border-gray-200 pb-2 dark:border-gray-700">
-            <div class="flex items-center gap-1.5">
-              <svg class="h-3.5 w-3.5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-              </svg>
-              <span class="text-[11px] font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">Rincian Item</span>
-              <span class="rounded-md bg-gray-100 px-1.5 py-0.5 text-[10px] text-gray-600 dark:bg-gray-800 dark:text-gray-400">
-                {{ cartItems.length }} item
-              </span>
-            </div>
+        <!-- Keranjang -->
+        <div class="space-y-3 rounded-3xl bg-white p-4 text-xs shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-xs font-extrabold text-slate-900 dark:text-white">
+              Keranjang <span class="font-semibold text-slate-400 dark:text-slate-500">· {{ cartItems.length }} item</span>
+            </h2>
             <button
               type="button"
               @click="showProductPicker = true"
-              class="flex items-center gap-1 rounded-lg border border-blue-500/20 bg-blue-500/10 px-2.5 py-1 text-xs font-bold text-blue-500 hover:bg-blue-500/20"
+              class="shrink-0 rounded-xl bg-blue-600 px-3 py-2 text-[11px] font-bold text-white transition active:scale-95 hover:bg-blue-500"
             >
-              <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-              </svg>
-              Tambah Produk
+              + Tambah Produk
             </button>
           </div>
 
-          <!-- Empty State -->
-          <div v-if="cartItems.length === 0" class="rounded-xl border border-dashed border-gray-300 bg-gray-50 p-6 text-center dark:border-gray-700 dark:bg-gray-800">
-            <p class="text-xs font-medium text-gray-500 dark:text-gray-400">Keranjang masih kosong</p>
-            <p class="text-[10px] text-gray-400 dark:text-gray-500">Klik "Tambah Produk" untuk memilih barang</p>
-          </div>
+          <p v-if="cartItems.length === 0" class="rounded-xl bg-slate-50 p-3 text-center text-[11px] text-slate-500 dark:bg-slate-700/40 dark:text-slate-400">
+            Keranjang kosong. Ketuk Tambah Produk.
+          </p>
 
-          <!-- Cart Items -->
-          <div v-else class="space-y-2.5">
-            <div
-              v-for="(item, index) in cartItems"
-              :key="item.product_id"
-              class="rounded-xl border border-gray-200 bg-gray-50 p-3 dark:border-gray-700 dark:bg-gray-800"
-            >
-              <div class="mb-2.5 flex items-start justify-between">
-                <div class="flex-1 min-w-0">
-                  <h4 class="text-xs font-bold leading-snug text-gray-900 dark:text-white">{{ item.name }}</h4>
-                  <span class="text-[10px] text-gray-500 dark:text-gray-400">Stok: {{ item.stock }}</span>
-                </div>
+          <div v-else class="divide-y divide-slate-100 dark:divide-slate-700">
+            <div v-for="item in cartItems" :key="item.product_id" class="py-3">
+              <div class="flex items-start justify-between gap-2">
+                <span class="min-w-0">
+                  <span class="block font-bold leading-snug text-slate-900 dark:text-white">{{ item.name }}</span>
+                  <span
+                    class="mt-0.5 block text-[10px]"
+                    :class="item.quantity > item.stock ? 'font-bold text-rose-600 dark:text-rose-400' : 'text-slate-500 dark:text-slate-400'"
+                  >
+                    stok {{ item.stock }}<template v-if="item.quantity > item.stock">, kurang {{ item.quantity - item.stock }}</template>
+                  </span>
+                </span>
                 <button
                   type="button"
                   @click="removeFromCart(item.product_id)"
-                  class="flex-shrink-0 p-1 text-gray-400 hover:text-error-500"
+                  class="shrink-0 rounded-lg bg-rose-50 px-2 py-1 text-[10px] font-bold text-rose-600 transition active:scale-95 dark:bg-rose-500/10 dark:text-rose-400"
                 >
-                  <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                  </svg>
+                  Hapus
                 </button>
               </div>
 
-              <div class="grid grid-cols-2 gap-2 border-t border-gray-200 pt-2 dark:border-gray-700">
-                <div>
-                  <label class="mb-0.5 block text-[10px] text-gray-500 dark:text-gray-400">Harga Jual (Rp)</label>
+              <div class="mt-2 grid grid-cols-[auto_1fr] items-center gap-3">
+                <div class="flex items-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800">
+                  <button
+                    type="button"
+                    @click="decrementQuantity(item)"
+                    class="px-3 py-2 text-base font-extrabold text-slate-600 transition active:bg-slate-200 dark:text-slate-300 dark:active:bg-slate-700"
+                  >
+                    −
+                  </button>
+                  <input
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    :value="getQtyDisplay(item)"
+                    @input="updateQuantity(item, ($event.target as HTMLInputElement).value)"
+                    @blur="validateQuantity(item)"
+                    class="w-12 bg-transparent py-2 text-center font-bold text-slate-900 outline-none dark:text-white"
+                  />
+                  <button
+                    type="button"
+                    @click="incrementQuantity(item)"
+                    class="px-3 py-2 text-base font-extrabold text-slate-600 transition active:bg-slate-200 dark:text-slate-300 dark:active:bg-slate-700"
+                  >
+                    +
+                  </button>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] text-slate-500 dark:text-slate-400">× Rp</span>
                   <input
                     type="text"
                     inputmode="numeric"
                     :value="formatNumber(item.price)"
                     @input="updatePrice(item, ($event.target as HTMLInputElement).value)"
-                    class="w-full rounded-lg border border-gray-300 bg-white px-2 py-1 text-xs text-gray-900 focus:border-blue-500 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                    class="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-right font-bold text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                   />
-                  <div v-if="item.priceLabel || item.priceOverridden" class="mt-0.5 flex items-center gap-1">
-                    <span
-                      v-if="item.priceLabel"
-                      class="inline-flex items-center rounded bg-emerald-100 px-1.5 py-px text-[9px] font-semibold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300"
-                    >{{ item.priceLabel }}</span>
-                    <button
-                      v-if="item.priceOverridden"
-                      type="button"
-                      @click="resetItemPrice(item)"
-                      class="text-[9px] font-medium text-brand-600 underline decoration-dotted underline-offset-2 dark:text-brand-400"
-                      title="Kembalikan ke harga otomatis"
-                    >↺ reset harga</button>
-                  </div>
-                </div>
-
-                <div>
-                  <label class="mb-0.5 block text-[10px] text-gray-500 dark:text-gray-400">Jumlah (Qty)</label>
-                  <div class="flex items-center justify-between rounded-lg border border-gray-300 bg-white p-0.5 dark:border-gray-700 dark:bg-gray-900">
-                    <button
-                      type="button"
-                      @click="decrementQuantity(item)"
-                      class="flex h-6 w-6 items-center justify-center rounded text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
-                    >
-                      -
-                    </button>
-                    <input
-                      type="text"
-                      inputmode="numeric"
-                      autocomplete="off"
-                      :value="getQtyDisplay(item)"
-                      @input="updateQuantity(item, ($event.target as HTMLInputElement).value)"
-                      @blur="validateQuantity(item)"
-                      class="w-12 bg-transparent text-center text-xs font-bold text-gray-900 focus:outline-none dark:text-white [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                    />
-                    <button
-                      type="button"
-                      @click="incrementQuantity(item)"
-                      class="flex h-6 w-6 items-center justify-center rounded text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
-                    >
-                      +
-                    </button>
-                  </div>
                 </div>
               </div>
 
-              <div class="mt-2 flex items-center justify-between border-t border-gray-200 pt-2 text-xs dark:border-gray-700">
-                <span class="text-[10px] text-gray-500 dark:text-gray-400">Subtotal Item</span>
-                <span class="font-extrabold text-gray-900 dark:text-white">{{ formatCurrency(item.subtotal) }}</span>
+              <div v-if="item.priceLabel || item.priceOverridden" class="mt-1.5 flex items-center justify-end gap-1">
+                <span
+                  v-if="item.priceLabel"
+                  class="inline-flex items-center rounded-full bg-emerald-100 px-1.5 py-px text-[9px] font-semibold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300"
+                >{{ item.priceLabel }}</span>
+                <button
+                  v-if="item.priceOverridden"
+                  type="button"
+                  @click="resetItemPrice(item)"
+                  class="text-[9px] font-medium text-brand-600 underline decoration-dotted underline-offset-2 dark:text-brand-400"
+                  title="Kembalikan ke harga otomatis"
+                >↺ reset harga</button>
               </div>
+
+              <p class="mt-1.5 text-right text-[11px] text-slate-500 dark:text-slate-400">
+                Subtotal <b class="text-slate-900 dark:text-white">{{ formatCurrency(item.subtotal) }}</b>
+              </p>
             </div>
           </div>
 
           <!-- Return Items -->
-          <div v-if="returnItems.length > 0" class="mt-3 space-y-2 rounded-lg border border-error-200 bg-error-50 p-3 dark:border-error-500/30 dark:bg-error-500/10">
+          <div v-if="returnItems.length > 0" class="space-y-2 rounded-xl border border-error-200 bg-error-50 p-3 dark:border-error-500/30 dark:bg-error-500/10">
             <div class="flex items-center justify-between">
               <h4 class="flex items-center gap-1.5 text-xs font-semibold text-error-700 dark:text-error-400">
                 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -273,7 +216,7 @@
             v-if="selectedCustomerId && returnItems.length === 0"
             type="button"
             @click="showReturnPicker = true"
-            class="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-error-500 bg-transparent py-2 text-xs font-medium text-error-600 hover:bg-error-50 dark:text-error-400 dark:hover:bg-error-500/15"
+            class="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-error-400 bg-transparent py-2.5 text-xs font-bold text-error-600 transition active:scale-[0.99] hover:bg-error-50 dark:border-error-500/50 dark:text-error-400 dark:hover:bg-error-500/15"
           >
             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
@@ -282,124 +225,180 @@
           </button>
         </div>
 
-        <!-- 3. Card Metode Bayar & Diskon -->
-        <div class="rounded-2xl border border-gray-200 bg-white p-3.5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-          <div class="mb-3 flex items-center justify-between border-b border-gray-200 pb-2 dark:border-gray-700">
-            <span class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
-              <svg class="h-3.5 w-3.5 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-              </svg>
-              Ringkasan & Pembayaran
+        <!-- Ringkasan Pembayaran -->
+        <div class="space-y-3 rounded-3xl bg-white p-4 text-xs shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none">
+          <h2 class="text-xs font-extrabold text-slate-900 dark:text-white">Ringkasan Pembayaran</h2>
+
+          <label class="block">
+            <span class="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">Diskon (Rp, opsional)</span>
+            <input
+              :value="discountInput ? formatNumber(parseInt(discountInput)) : ''"
+              @input="discountInput = ($event.target as HTMLInputElement).value.replace(/\D/g, '')"
+              type="text"
+              inputmode="numeric"
+              placeholder="0"
+              class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 font-semibold text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+            />
+          </label>
+
+          <div>
+            <span class="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">Status pembayaran</span>
+            <div class="grid grid-cols-3 gap-2">
+              <button
+                type="button"
+                @click="mobileStatus = 'lunas'"
+                :class="[
+                  'rounded-xl border py-2 text-center text-[11px] font-semibold transition active:scale-95',
+                  mobileStatus === 'lunas'
+                    ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300'
+                    : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                ]"
+              >
+                Lunas
+              </button>
+              <button
+                type="button"
+                @click="mobileStatus = 'tempo'"
+                :class="[
+                  'rounded-xl border py-2 text-center text-[11px] font-semibold transition active:scale-95',
+                  mobileStatus === 'tempo'
+                    ? 'border-amber-500 bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300'
+                    : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                ]"
+              >
+                Tempo
+              </button>
+              <button
+                type="button"
+                @click="mobileStatus = 'dp'"
+                :class="[
+                  'rounded-xl border py-2 text-center text-[11px] font-semibold transition active:scale-95',
+                  mobileStatus === 'dp'
+                    ? 'border-violet-500 bg-violet-50 text-violet-700 dark:bg-violet-500/10 dark:text-violet-300'
+                    : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                ]"
+              >
+                DP
+              </button>
+            </div>
+          </div>
+
+          <label v-if="mobileStatus === 'dp'" class="block">
+            <span class="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">Jumlah DP (Rp)</span>
+            <input
+              v-model="mobileDpInput"
+              type="text"
+              inputmode="numeric"
+              placeholder="Nominal DP dibayar sekarang"
+              class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 font-semibold text-slate-900 outline-none placeholder:text-slate-400 focus:border-violet-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+            />
+          </label>
+
+          <div v-if="mobileStatus !== 'tempo'">
+            <span class="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+              Metode pembayaran{{ mobileStatus === 'dp' ? ' DP' : '' }}
             </span>
-          </div>
-
-          <div class="mb-3 grid grid-cols-3 gap-2">
-            <button
-              type="button"
-              @click="payment = { amount: netTotal, payment_method: 'tunai' }"
-              :class="[
-                'rounded-xl border p-2 text-center text-xs font-bold transition',
-                payment?.payment_method === 'tunai'
-                  ? 'border-blue-500 bg-blue-500 text-white shadow-sm'
-                  : 'border-gray-300 bg-gray-50 text-gray-700 hover:border-gray-400 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300'
-              ]"
-            >
-              Tunai (Lunas)
-            </button>
-            <button
-              type="button"
-              @click="payment = { amount: 0, payment_method: 'tempo' }"
-              :class="[
-                'rounded-xl border p-2 text-center text-xs font-semibold transition',
-                payment?.payment_method === 'tempo'
-                  ? 'border-amber-500 bg-amber-500 text-white shadow-sm'
-                  : 'border-gray-300 bg-gray-50 text-gray-700 hover:border-gray-400 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300'
-              ]"
-            >
-              Hutang / Tempo
-            </button>
-            <button
-              type="button"
-              @click="showPaymentModal = true"
-              :class="[
-                'rounded-xl border p-2 text-center text-xs font-semibold transition',
-                payment && payment.payment_method !== 'tunai' && payment.payment_method !== 'tempo' && payment.amount > 0 && payment.amount < netTotal
-                  ? 'border-purple-500 bg-purple-500 text-white shadow-sm'
-                  : 'border-gray-300 bg-gray-50 text-gray-700 hover:border-gray-400 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300'
-              ]"
-            >
-              DP / Cicilan
-            </button>
-          </div>
-
-          <div class="space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-medium text-gray-500 dark:text-gray-400">Potongan / Diskon</span>
-              <div class="relative w-36">
-                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] text-gray-500">Rp</span>
-                <input
-                  :value="discountInput ? formatNumber(parseInt(discountInput)) : ''"
-                  @input="discountInput = ($event.target as HTMLInputElement).value.replace(/\D/g, '')"
-                  type="text"
-                  inputmode="numeric"
-                  placeholder="0"
-                  class="w-full rounded-xl border border-gray-300 bg-gray-50 py-1.5 pl-8 pr-2.5 text-right text-xs text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:placeholder-gray-500"
-                />
-              </div>
-            </div>
-
-            <div v-if="payment && payment.amount > 0" class="flex items-center justify-between">
-              <span class="text-[11px] font-medium text-gray-500 dark:text-gray-400">Uang Diterima (Bayar)</span>
-              <div class="relative w-36">
-                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] text-gray-500">Rp</span>
-                <input
-                  :value="formatNumber(payment.amount)"
-                  type="text"
-                  inputmode="numeric"
-                  disabled
-                  class="w-full rounded-xl border border-emerald-500/40 bg-emerald-50 py-1.5 pl-8 pr-2.5 text-right text-xs font-bold text-emerald-600 dark:border-emerald-500/40 dark:bg-emerald-500/10 dark:text-emerald-400"
-                />
-              </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                @click="mobileMethod = 'tunai'"
+                :class="[
+                  'rounded-xl border py-2 text-center text-[11px] font-semibold transition active:scale-95',
+                  mobileMethod === 'tunai'
+                    ? 'border-blue-500 bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300'
+                    : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                ]"
+              >
+                Cash
+              </button>
+              <button
+                type="button"
+                @click="mobileMethod = 'transfer'"
+                :class="[
+                  'rounded-xl border py-2 text-center text-[11px] font-semibold transition active:scale-95',
+                  mobileMethod === 'transfer'
+                    ? 'border-blue-500 bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300'
+                    : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                ]"
+              >
+                Transfer
+              </button>
             </div>
           </div>
 
-          <!-- Checkbox Barang Sudah Dikirim -->
-          <div class="mt-3 pt-3 border-t border-gray-200 dark:border-gray-800">
-            <label class="flex items-center gap-2.5 cursor-pointer">
-              <input
-                v-model="isDelivered"
-                type="checkbox"
-                class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-2 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800"
-              />
-              <div>
-                <span class="text-xs font-semibold text-gray-900 dark:text-white">
-                  Barang Sudah Dikirim
-                </span>
-                <p class="text-[10px] text-gray-500 dark:text-gray-400">
-                  Centang jika pesanan sudah dikirim/diserahkan
-                </p>
-              </div>
-            </label>
-          </div>
-        </div>
-      </div>
+          <label v-if="mobileStatus !== 'tempo' && mobileMethod === 'tunai'" class="block">
+            <span class="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">Uang diterima (Rp, opsional)</span>
+            <input
+              v-model="mobileReceivedInput"
+              type="text"
+              inputmode="numeric"
+              placeholder="0"
+              class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 font-semibold text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+            />
+            <span
+              v-if="mobileReceivedInput !== ''"
+              class="mt-1 block text-[11px] font-semibold"
+              :class="mobileChange >= 0 ? 'text-slate-600 dark:text-slate-300' : 'text-rose-600 dark:text-rose-400'"
+            >
+              {{ mobileChange >= 0 ? 'Kembalian' : 'Kurang' }}: {{ formatCurrency(Math.abs(mobileChange)) }}
+            </span>
+          </label>
 
-      <!-- Sticky Bottom Bar Mobile -->
-      <div class="fixed bottom-0 left-0 right-0 z-40 flex items-center justify-between gap-3 border-t border-gray-200 bg-white/95 p-3.5 backdrop-blur-md md:hidden dark:border-gray-800 dark:bg-gray-900/95">
-        <div>
-          <span class="block text-[10px] font-medium text-gray-500 dark:text-gray-400">Total Bersih</span>
-          <span class="text-xl font-black leading-none text-gray-900 dark:text-white">{{ formatCurrency(netTotal) }}</span>
+          <div class="space-y-1 border-t border-slate-100 pt-3 text-[11px] dark:border-slate-700">
+            <div class="flex justify-between text-slate-500 dark:text-slate-400">
+              <span>Barang ({{ totalQty }} pcs)</span>
+              <span class="font-semibold text-slate-700 dark:text-slate-200">{{ formatCurrency(subtotal) }}</span>
+            </div>
+            <div v-if="discount > 0" class="flex justify-between text-slate-500 dark:text-slate-400">
+              <span>Diskon</span>
+              <span class="font-semibold text-slate-700 dark:text-slate-200">- {{ formatCurrency(discount) }}</span>
+            </div>
+            <div v-if="totalReturnAmount > 0" class="flex justify-between text-slate-500 dark:text-slate-400">
+              <span>Retur</span>
+              <span class="font-semibold text-slate-700 dark:text-slate-200">- {{ formatCurrency(totalReturnAmount) }}</span>
+            </div>
+            <div class="flex justify-between border-t border-slate-200 pt-1.5 text-sm font-extrabold text-slate-900 dark:border-slate-700 dark:text-white">
+              <span>Total</span>
+              <span>{{ formatCurrency(netTotal) }}</span>
+            </div>
+            <div class="flex justify-between text-slate-500 dark:text-slate-400">
+              <span>Pembayaran</span>
+              <span class="font-semibold text-slate-700 dark:text-slate-200">{{ mobilePaymentLabel }}</span>
+            </div>
+            <div v-if="mobileStatus === 'dp'" class="flex justify-between text-slate-500 dark:text-slate-400">
+              <span>DP dibayar sekarang</span>
+              <span class="font-semibold text-slate-700 dark:text-slate-200">{{ formatCurrency(mobilePaidNow) }}</span>
+            </div>
+            <div v-if="mobileDebt > 0" class="flex justify-between text-slate-500 dark:text-slate-400">
+              <span>Sisa piutang</span>
+              <span class="font-bold text-amber-700 dark:text-amber-400">{{ formatCurrency(mobileDebt) }}</span>
+            </div>
+          </div>
+
+          <p
+            v-if="mobileWarnings.length > 0"
+            class="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[11px] font-semibold text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"
+          >
+            {{ mobileWarnings.join(' · ') }}
+          </p>
+
+          <label class="flex cursor-pointer items-center gap-2.5 border-t border-slate-100 pt-3 dark:border-slate-700">
+            <input
+              v-model="isDelivered"
+              type="checkbox"
+              class="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-2 focus:ring-blue-500 dark:border-slate-600 dark:bg-slate-700"
+            />
+            <span class="text-[11px] font-semibold text-slate-700 dark:text-slate-300">Barang sudah dikirim</span>
+          </label>
+
+          <button
+            type="submit"
+            :disabled="isSubmitting || !selectedCustomerId || cartItems.length === 0 || mobileWarnings.length > 0"
+            class="w-full rounded-2xl bg-blue-600 py-3 text-xs font-bold text-white transition active:scale-95 hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {{ isSubmitting ? 'Menyimpan...' : 'Simpan Transaksi' }}
+          </button>
         </div>
-        <button
-          type="submit"
-          :disabled="isSubmitting || !selectedCustomerId || cartItems.length === 0"
-          class="flex max-w-[200px] flex-1 items-center justify-center gap-2 rounded-2xl bg-blue-600 px-5 py-3 text-xs font-extrabold text-white shadow-xl shadow-blue-600/30 hover:bg-blue-500 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-500"
-        >
-          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <span>{{ isSubmitting ? 'Menyimpan...' : 'Simpan Transaksi' }}</span>
-        </button>
       </div>
 
       <!-- Desktop Layout -->
@@ -823,7 +822,7 @@ import { ref, reactive, computed, onMounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
-import MobilePageHeader from '@/components/common/MobilePageHeader.vue'
+import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
 import ComponentCard from '@/components/common/ComponentCard.vue'
 import ProductPickerModal from '@/components/common/ProductPickerModal.vue'
 import PaymentModal from '@/components/common/PaymentModal.vue'
@@ -833,6 +832,7 @@ import DatePickerModal from '@/components/common/DatePickerModal.vue'
 import { useProductsStore } from '@/stores/products'
 import { useCustomersStore } from '@/stores/customers'
 import { useTransactionsStore } from '@/stores/transactions'
+import { useStoreSettingsStore } from '@/stores/storeSettings'
 import { useReturnsStore } from '@/stores/returns'
 import { usePriceMatrixStore, type PriceSource } from '@/stores/priceMatrix'
 import { useToast } from '@/composables/useToast'
@@ -843,6 +843,7 @@ const route = useRoute()
 const productsStore = useProductsStore()
 const customersStore = useCustomersStore()
 const transactionsStore = useTransactionsStore()
+const settingsStore = useStoreSettingsStore()
 const returnsStore = useReturnsStore()
 const priceMatrixStore = usePriceMatrixStore()
 const toast = useToast()
@@ -913,6 +914,123 @@ interface Payment {
 }
 
 const payment = ref<Payment | null>(null)
+
+// ============================================================
+// Mobile POS (layout baru) — status & metode pembayaran
+// ============================================================
+type MobileStatus = 'lunas' | 'tempo' | 'dp'
+const mobileStatus = ref<MobileStatus>('lunas')
+const mobileMethod = ref<'tunai' | 'transfer'>('tunai')
+const mobileDpInput = ref('')
+const mobileReceivedInput = ref('')
+const customerDebt = ref(0)
+
+const isMobileViewport = () =>
+  typeof window !== 'undefined' && !window.matchMedia('(min-width: 768px)').matches
+
+const totalQty = computed(() =>
+  cartItems.reduce((sum, item) => sum + (item.quantity || 0), 0)
+)
+
+const mobileDp = computed(() => parseInt(mobileDpInput.value.replace(/\D/g, '')) || 0)
+
+const mobilePaidNow = computed(() => {
+  if (mobileStatus.value === 'lunas') return netTotal.value
+  if (mobileStatus.value === 'dp') return Math.min(mobileDp.value, netTotal.value)
+  return 0
+})
+
+const mobileDebt = computed(() => Math.max(netTotal.value - mobilePaidNow.value, 0))
+const mobileReceived = computed(
+  () => parseInt(mobileReceivedInput.value.replace(/\D/g, '')) || 0
+)
+const mobileChange = computed(() => mobileReceived.value - mobilePaidNow.value)
+const mobileMethodLabel = computed(() =>
+  mobileMethod.value === 'transfer' ? 'Transfer' : 'Tunai'
+)
+
+const mobilePaymentLabel = computed(() => {
+  if (mobileStatus.value === 'tempo') return 'Tempo'
+  if (mobileStatus.value === 'dp') return `DP (${mobileMethodLabel.value})`
+  return mobileMethodLabel.value
+})
+
+const effectiveCreditLimit = computed(() => {
+  const own = selectedCustomer.value?.credit_limit || 0
+  return own || settingsStore.settings.default_credit_limit || 0
+})
+
+const mobileWarnings = computed<string[]>(() => {
+  const out: string[] = []
+  cartItems.forEach((item) => {
+    if (item.quantity > item.stock) out.push(`Stok ${item.name} hanya ${item.stock}`)
+  })
+  if (discount.value > subtotal.value) out.push('Diskon melebihi total barang')
+  if (mobileStatus.value === 'dp') {
+    if (mobileDp.value <= 0) out.push('Isi jumlah DP')
+    else if (mobileDp.value >= netTotal.value) {
+      out.push('DP harus lebih kecil dari total (pilih Lunas bila dibayar penuh)')
+    }
+  }
+  if (
+    mobileStatus.value === 'lunas' &&
+    mobileMethod.value === 'tunai' &&
+    mobileReceivedInput.value !== '' &&
+    mobileReceived.value < mobilePaidNow.value
+  ) {
+    out.push('Uang diterima kurang dari yang harus dibayar')
+  }
+  if (mobileDebt.value > 0 && selectedCustomer.value) {
+    const limit = effectiveCreditLimit.value
+    if (limit > 0 && customerDebt.value + mobileDebt.value > limit) {
+      out.push('Melebihi limit kredit customer')
+    }
+  }
+  return out
+})
+
+const customerInfoText = computed(() => {
+  if (!selectedCustomer.value) return 'Pilih customer untuk melihat piutang & limit kredit.'
+  const debt = formatCurrency(customerDebt.value)
+  const limit = effectiveCreditLimit.value
+  return limit > 0
+    ? `Piutang tempo ${debt} · sisa limit ${formatCurrency(Math.max(0, limit - customerDebt.value))}`
+    : `Piutang tempo ${debt} · tanpa limit kredit`
+})
+
+const refreshCustomerDebt = async (customerId: string) => {
+  if (!customerId) {
+    customerDebt.value = 0
+    return
+  }
+  try {
+    const txs = await transactionsStore.getTransactionsByCustomer(customerId)
+    customerDebt.value = txs
+      .filter((t) => t.status !== 'batal')
+      .reduce((sum, t) => sum + (t.remaining_amount || 0), 0)
+  } catch (error) {
+    console.warn('Gagal memuat piutang customer:', error)
+    customerDebt.value = 0
+  }
+}
+
+watch(selectedCustomerId, (id) => {
+  refreshCustomerDebt(id)
+})
+
+/** Nilai pembayaran efektif: layout mobile vs modal desktop. */
+const resolveEffectivePayment = () => {
+  if (!isMobileViewport()) {
+    return {
+      amount: payment.value?.amount || 0,
+      payment_method: payment.value?.payment_method || 'tunai',
+    }
+  }
+  return {
+    amount: mobilePaidNow.value,
+    payment_method: mobileStatus.value === 'tempo' ? 'tempo' : mobileMethod.value,
+  }
+}
 
 interface CartItem {
   product_id: string
@@ -1035,22 +1153,6 @@ watch(discount, (newDiscount) => {
   }
 })
 
-const formatDate = (date: Date) =>
-  date.toLocaleDateString('id-ID', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  })
-
-const formatDateShort = (date: Date) =>
-  date.toLocaleDateString('id-ID', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  })
-
 const resetForm = async () => {
   if (await confirm('Reset data transaksi ini?')) {
     selectedCustomerId.value = ''
@@ -1059,6 +1161,10 @@ const resetForm = async () => {
     notes.value = ''
     payment.value = null
     returnItems.value = []
+    mobileStatus.value = 'lunas'
+    mobileMethod.value = 'tunai'
+    mobileDpInput.value = ''
+    mobileReceivedInput.value = ''
     isDelivered.value = false // Reset checkbox
     transactionDate.value = formatDateTimeLocal(new Date())
   }
@@ -1225,8 +1331,16 @@ const handleSubmit = async () => {
     return
   }
 
+  // Mobile POS: status/metode/DP/uang diterima dari layout mobile
+  if (isMobileViewport() && mobileWarnings.value.length > 0) {
+    toast.error('Gagal!', mobileWarnings.value[0])
+    return
+  }
+
+  const effectivePayment = resolveEffectivePayment()
+
   // P1 FIX: Validasi limit kredit di frontend (jika ada sisa pembayaran)
-  const remaining = Math.max(netTotal.value - (payment.value?.amount || 0), 0)
+  const remaining = Math.max(netTotal.value - (effectivePayment.amount || 0), 0)
   if (selectedCustomer.value && remaining > 0) {
     try {
       // Ambil total hutang customer saat ini
@@ -1284,8 +1398,8 @@ const handleSubmit = async () => {
     const transactionId = await transactionsStore.createTransaction({
       customer_id: selectedCustomer?.id || undefined,
       customer_name: selectedCustomer?.name,
-      payment_method: payment.value?.payment_method || 'tunai',
-      paid_amount: payment.value?.amount || 0,
+      payment_method: effectivePayment.payment_method,
+      paid_amount: effectivePayment.amount,
       discount: discount.value,
       return_amount: totalReturnAmount.value,
       notes: notes.value.trim() || undefined,
@@ -1345,8 +1459,12 @@ onMounted(async () => {
     console.error('Error loading data:', error)
     toast.error('Gagal!', 'Gagal memuat data produk/customer')
   }
+  // Pengaturan toko: untuk limit kredit default & info customer
+  if (!settingsStore.loaded) await settingsStore.fetchSettings()
   // Matriks harga: muat tanpa memblokir — fallback price_sell bila gagal
   await priceMatrixStore.load()
   if (priceMatrixStore.loaded && cartItems.length) repriceAllItems()
+  // Piutang customer awal (dari query ?customer=)
+  if (selectedCustomerId.value) await refreshCustomerDebt(selectedCustomerId.value)
 })
 </script>

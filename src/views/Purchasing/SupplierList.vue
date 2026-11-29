@@ -3,19 +3,17 @@
     <PageBreadcrumb pageTitle="Supplier" class="hidden md:block" />
 
     <!-- Mobile Header -->
-    <MobilePageHeader title="Supplier" subtitle="Master Pemasok">
+    <MobileScreenHeader title="Supplier" :subtitle="`${store.suppliers.length} pemasok terdaftar`">
       <template #actions>
         <router-link
           v-can="'purchasing.write'"
           to="/purchasing/suppliers/add"
-          class="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-600 text-white hover:bg-blue-500"
+          class="shrink-0 rounded-2xl bg-blue-600 px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-blue-500 active:scale-95"
         >
-          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-          </svg>
+          + Tambah
         </router-link>
       </template>
-    </MobilePageHeader>
+    </MobileScreenHeader>
 
     <!-- Desktop Header -->
     <div class="mb-4 hidden items-center justify-between md:flex">
@@ -126,41 +124,36 @@
           <div
             v-for="s in store.suppliers"
             :key="s.id"
-            class="rounded-xl border border-gray-200 bg-white p-3 shadow-sm dark:border-gray-800 dark:bg-gray-900"
+            class="rounded-2xl bg-white p-3.5 shadow-[0_8px_24px_rgba(112,125,170,0.16)] transition active:scale-[0.99] dark:bg-slate-800 dark:shadow-none"
           >
-            <div class="flex items-start justify-between">
-              <div class="flex-1 min-w-0">
-                <p class="text-xs font-bold text-gray-900 dark:text-white">{{ s.name }}</p>
-                <p v-if="s.contact_person" class="text-[10px] text-gray-500 dark:text-gray-400">{{ s.contact_person }}</p>
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <p class="truncate text-sm font-bold text-slate-900 dark:text-white">{{ s.name }}</p>
+                <p v-if="s.contact_person" class="mt-0.5 truncate text-[11px] text-slate-500 dark:text-slate-400">{{ s.contact_person }}</p>
               </div>
-              <span class="rounded-lg px-2 py-0.5 text-[9px] font-bold uppercase" :class="getTypeBadge(s.supplier_type)">
+              <span class="shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase" :class="getTypeBadge(s.supplier_type)">
                 {{ s.supplier_type }}
               </span>
             </div>
-            <div class="mt-2 space-y-0.5 text-[10px] text-gray-500 dark:text-gray-400">
-              <p v-if="s.phone">{{ s.phone }}</p>
-              <p>{{ s.payment_term === 'tunai' ? 'Tunai' : s.payment_term + ' Hari' }}</p>
-            </div>
-            <div class="mt-2 flex items-center justify-between border-t border-gray-200 pt-2 dark:border-gray-700">
-              <span class="rounded-lg px-2 py-0.5 text-[9px] font-bold uppercase" :class="s.is_active ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400' : 'bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400'">
+            <p class="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+              <template v-if="s.phone">{{ s.phone }} · </template>{{ s.payment_term === 'tunai' ? 'Tunai' : s.payment_term + ' hari' }}
+            </p>
+            <div class="mt-2.5 flex items-center justify-between border-t border-slate-100 pt-2.5 dark:border-slate-700">
+              <span class="rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase" :class="s.is_active ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400' : 'bg-slate-100 text-slate-500 dark:bg-slate-700 dark:text-slate-300'">
                 {{ s.is_active ? 'Aktif' : 'Nonaktif' }}
               </span>
-              <div class="flex gap-1">
+              <div class="flex gap-1.5">
                 <router-link
                   :to="`/purchasing/suppliers/${s.id}/edit`"
-                  class="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-800"
+                  class="rounded-xl bg-blue-50 px-3 py-1.5 text-[11px] font-bold text-blue-600 active:scale-95 dark:bg-blue-500/15 dark:text-blue-400"
                 >
-                  <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                  </svg>
+                  Edit
                 </router-link>
                 <button
                   @click="handleDelete(s)"
-                  class="rounded-lg p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10"
+                  class="rounded-xl bg-rose-50 px-3 py-1.5 text-[11px] font-bold text-rose-600 active:scale-95 dark:bg-rose-500/15 dark:text-rose-400"
                 >
-                  <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                  </svg>
+                  Hapus
                 </button>
               </div>
             </div>
@@ -177,7 +170,7 @@ import { useToast } from '@/composables/useToast'
 import { ref, onMounted } from 'vue'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
-import MobilePageHeader from '@/components/common/MobilePageHeader.vue'
+import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
 import { usePurchasingStore } from '@/stores/purchasing'
 
 const { confirm } = useConfirm()

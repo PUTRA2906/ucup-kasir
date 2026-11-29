@@ -3,19 +3,17 @@
     <PageBreadcrumb pageTitle="Goods Receipt" class="hidden md:block" />
 
     <!-- Mobile Header -->
-    <MobilePageHeader title="Goods Receipt" subtitle="Penerimaan Barang">
+    <MobileScreenHeader title="Terima Barang" :subtitle="`${store.goodsReceipts.length} penerimaan`">
       <template #actions>
         <button
           v-can="'purchasing.write'"
           @click="$router.push('/purchasing/grns/add')"
-          class="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-600 text-white hover:bg-blue-500"
+          class="shrink-0 rounded-2xl bg-blue-600 px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-blue-500 active:scale-95"
         >
-          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-          </svg>
+          + Terima
         </button>
       </template>
-    </MobilePageHeader>
+    </MobileScreenHeader>
 
     <!-- Desktop Header -->
     <div class="mb-4 hidden items-center justify-between md:flex">
@@ -43,8 +41,20 @@
         <p class="text-sm text-red-600 dark:text-red-400">{{ store.error }}</p>
       </div>
 
-      <!-- Empty -->
-      <div v-if="!store.error && store.goodsReceipts.length === 0" class="rounded-2xl border border-gray-200 bg-white p-8 text-center dark:border-gray-800 dark:bg-gray-900">
+      <!-- Empty: mobile -->
+      <div v-if="!store.error && store.goodsReceipts.length === 0" class="rounded-3xl border border-dashed border-slate-300 bg-white py-10 text-center text-xs text-slate-400 md:hidden dark:border-slate-600 dark:bg-slate-800">
+        <p>Belum ada penerimaan barang.</p>
+        <button
+          v-can="'purchasing.write'"
+          @click="$router.push('/purchasing/grns/add')"
+          class="mt-3 rounded-full bg-blue-600 px-3.5 py-1.5 text-[11px] font-bold text-white"
+        >
+          Terima barang pertama
+        </button>
+      </div>
+
+      <!-- Empty: desktop -->
+      <div v-if="!store.error && store.goodsReceipts.length === 0" class="hidden rounded-2xl border border-gray-200 bg-white p-8 text-center md:block dark:border-gray-800 dark:bg-gray-900">
         <div class="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-500/10">
           <svg class="h-7 w-7 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
@@ -95,21 +105,21 @@
           <div
             v-for="g in store.goodsReceipts"
             :key="g.id"
-            class="rounded-xl border border-gray-200 bg-white p-3 shadow-sm dark:border-gray-800 dark:bg-gray-900"
+            class="rounded-2xl bg-white p-3.5 shadow-[0_8px_24px_rgba(112,125,170,0.16)] transition active:scale-[0.99] dark:bg-slate-800 dark:shadow-none"
             @click="$router.push(`/purchasing/grns/${g.id}`)"
           >
-            <div class="flex items-start justify-between">
-              <div class="flex-1 min-w-0">
-                <p class="font-mono text-xs font-bold text-blue-600 dark:text-blue-400">{{ g.grn_number }}</p>
-                <p class="text-xs font-semibold text-gray-900 dark:text-white">{{ g.supplier_name || 'Tanpa supplier' }}</p>
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <p class="font-mono text-xs font-extrabold text-blue-600 dark:text-blue-400">{{ g.grn_number }}</p>
+                <p class="mt-0.5 truncate text-sm font-bold text-slate-900 dark:text-white">{{ g.supplier_name || 'Tanpa supplier' }}</p>
               </div>
-              <span class="rounded-lg px-2 py-0.5 text-[9px] font-bold uppercase" :class="g.status === 'completed' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400' : 'bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400'">
+              <span class="shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase" :class="g.status === 'completed' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400' : 'bg-slate-100 text-slate-500 dark:bg-slate-700 dark:text-slate-300'">
                 {{ g.status === 'completed' ? 'Selesai' : g.status }}
               </span>
             </div>
-            <div class="mt-2 flex items-center justify-between border-t border-gray-200 pt-2 dark:border-gray-700">
-              <span class="text-[10px] text-gray-500 dark:text-gray-400">{{ formatDate(g.receipt_date) }}</span>
-              <span class="text-xs font-bold text-gray-900 dark:text-white">{{ formatRupiah(g.total) }}</span>
+            <div class="mt-2.5 flex items-center justify-between border-t border-slate-100 pt-2.5 dark:border-slate-700">
+              <span class="text-[11px] text-slate-500 dark:text-slate-400">{{ formatDate(g.receipt_date) }}</span>
+              <span class="text-xs font-extrabold text-slate-900 dark:text-white">{{ formatRupiah(g.total) }}</span>
             </div>
           </div>
         </div>
@@ -122,7 +132,7 @@
 import { onMounted } from 'vue'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
-import MobilePageHeader from '@/components/common/MobilePageHeader.vue'
+import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
 import { usePurchasingStore } from '@/stores/purchasing'
 
 const store = usePurchasingStore()

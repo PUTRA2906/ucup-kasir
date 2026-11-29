@@ -3,18 +3,18 @@
     <PageBreadcrumb pageTitle="Detail Karyawan" class="hidden md:block" />
 
     <!-- Mobile Header -->
-    <MobilePageHeader title="Detail Karyawan" :subtitle="data?.employee_code || ''">
+    <MobileScreenHeader title="Detail Karyawan" :subtitle="data?.employee_code || ''" class="mb-4">
       <template #actions>
         <button
           @click="$router.push(`/hr/employees/edit/${route.params.id}`)"
-          class="flex h-8 w-8 items-center justify-center rounded-xl border border-gray-300 bg-white text-gray-500 transition hover:bg-gray-50 active:scale-95 dark:border-gray-800 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700"
+          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 transition active:scale-95 dark:bg-blue-500/15 dark:text-blue-400"
         >
           <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
           </svg>
         </button>
       </template>
-    </MobilePageHeader>
+    </MobileScreenHeader>
 
     <!-- Loading -->
     <div v-if="loading" class="flex items-center justify-center py-20">
@@ -27,7 +27,7 @@
 
     <template v-else>
       <!-- Profile Card -->
-      <div class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
+      <div class="overflow-hidden rounded-3xl bg-white shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none md:rounded-2xl md:border md:border-gray-200 md:shadow-sm md:dark:border-gray-800 md:dark:bg-gray-900">
         <div class="bg-gradient-to-r from-blue-500 to-purple-600 p-4 md:p-6">
           <div class="flex items-center gap-4">
             <div class="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-full bg-white/20 text-xl font-bold text-white">
@@ -59,16 +59,16 @@
 
       <!-- Tabs -->
       <div class="mt-4">
-        <div class="flex gap-1 rounded-xl border border-gray-200 bg-gray-100 p-1 dark:border-gray-700 dark:bg-gray-800">
+        <div class="flex gap-2 md:gap-1 md:rounded-xl md:border md:border-gray-200 md:bg-gray-100 md:p-1 md:dark:border-gray-700 md:dark:bg-gray-800">
           <button
             v-for="tab in tabs"
             :key="tab.key"
             @click="activeTab = tab.key"
             :class="[
-              'flex-1 rounded-lg px-3 py-2 text-[10px] font-bold transition',
+              'shrink-0 rounded-full border px-3.5 py-1.5 text-[11px] font-bold transition md:flex-1 md:rounded-lg md:border-0 md:px-3 md:py-2 md:text-[10px]',
               activeTab === tab.key
-                ? 'bg-white text-gray-900 shadow-sm dark:bg-gray-700 dark:text-white'
-                : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200',
+                ? 'border-blue-600 bg-blue-600 text-white md:border-transparent md:bg-white md:text-gray-900 md:shadow-sm md:dark:bg-gray-700 md:dark:text-white'
+                : 'border-slate-200 bg-white text-slate-600 md:border-transparent md:bg-transparent md:text-gray-500 md:hover:text-gray-700 md:dark:bg-transparent md:dark:text-gray-400 md:dark:hover:text-gray-200',
             ]"
           >
             {{ tab.label }}
@@ -78,8 +78,8 @@
 
       <!-- Tab: Info Pribadi -->
       <div v-if="activeTab === 'info'" class="mt-4 space-y-4">
-        <div class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-          <h3 class="mb-3 text-sm font-bold text-gray-900 dark:text-white">Data Pribadi</h3>
+        <div class="rounded-3xl bg-white p-4 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none md:rounded-2xl md:border md:border-gray-200 md:shadow-sm md:dark:border-gray-800 md:dark:bg-gray-900">
+          <h3 class="mb-3 text-sm font-bold text-slate-900 dark:text-white md:text-gray-900">Data Pribadi</h3>
           <div class="grid grid-cols-2 gap-3 text-xs">
             <div>
               <p class="text-[10px] text-gray-500 dark:text-gray-400">Jenis Kelamin</p>
@@ -112,8 +112,8 @@
           </div>
         </div>
 
-        <div class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-          <h3 class="mb-3 text-sm font-bold text-gray-900 dark:text-white">Info Bank</h3>
+        <div class="rounded-3xl bg-white p-4 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none md:rounded-2xl md:border md:border-gray-200 md:shadow-sm md:dark:border-gray-800 md:dark:bg-gray-900">
+          <h3 class="mb-3 text-sm font-bold text-slate-900 dark:text-white md:text-gray-900">Info Bank</h3>
           <div class="grid grid-cols-2 gap-3 text-xs">
             <div>
               <p class="text-[10px] text-gray-500 dark:text-gray-400">Bank</p>
@@ -140,14 +140,14 @@
         <div class="flex items-center gap-2">
           <input v-model="attFilterMonth" type="month" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs dark:border-gray-700 dark:bg-gray-800 dark:text-white" />
         </div>
-        <div v-if="filteredAttendance.length === 0" class="rounded-2xl border border-gray-200 bg-white p-6 text-center dark:border-gray-800 dark:bg-gray-900">
+        <div v-if="filteredAttendance.length === 0" class="rounded-3xl border border-dashed border-slate-300 bg-white py-10 text-center text-xs text-slate-400 dark:border-slate-600 dark:bg-slate-800 md:rounded-2xl md:border-solid md:border-gray-200 md:bg-white md:p-6 md:dark:border-gray-800 md:dark:bg-gray-900">
           <p class="text-xs text-gray-500">Belum ada data absensi.</p>
         </div>
         <div v-else class="space-y-2">
           <div
             v-for="att in filteredAttendance"
             :key="att.id"
-            class="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-3 dark:border-gray-800 dark:bg-gray-900"
+            class="flex items-center gap-3 rounded-2xl bg-white p-3.5 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none md:rounded-xl md:border md:border-gray-200 md:shadow-none md:dark:border-gray-800 md:dark:bg-gray-900"
           >
             <div class="flex-1">
               <p class="text-xs font-medium text-gray-900 dark:text-white">{{ att.attendance_date }}</p>
@@ -162,7 +162,7 @@
 
       <!-- Tab: Riwayat Payroll -->
       <div v-if="activeTab === 'payroll'" class="mt-4 space-y-3">
-        <div v-if="employeePayrolls.length === 0" class="rounded-2xl border border-gray-200 bg-white p-6 text-center dark:border-gray-800 dark:bg-gray-900">
+        <div v-if="employeePayrolls.length === 0" class="rounded-3xl border border-dashed border-slate-300 bg-white py-10 text-center text-xs text-slate-400 dark:border-slate-600 dark:bg-slate-800 md:rounded-2xl md:border-solid md:border-gray-200 md:bg-white md:p-6 md:dark:border-gray-800 md:dark:bg-gray-900">
           <p class="text-xs text-gray-500">Belum ada riwayat payroll.</p>
         </div>
         <div v-else class="space-y-2">
@@ -170,7 +170,7 @@
             v-for="p in employeePayrolls"
             :key="p.id"
             @click="router.push(`/hr/payroll/print/${p.id}`)"
-            class="cursor-pointer rounded-xl border border-gray-200 bg-white p-3 hover:border-blue-300 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-blue-500/50"
+            class="cursor-pointer rounded-2xl bg-white p-3.5 shadow-[0_8px_24px_rgba(112,125,170,0.16)] transition active:scale-[0.99] dark:bg-slate-800 dark:shadow-none md:rounded-xl md:border md:border-gray-200 md:shadow-none md:hover:border-blue-300 md:dark:border-gray-800 md:dark:bg-gray-900 md:dark:hover:border-blue-500/50"
           >
             <div class="flex items-center justify-between">
               <div>
@@ -220,7 +220,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
-import MobilePageHeader from '@/components/common/MobilePageHeader.vue'
+import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
 import { useHrStore } from '@/stores/hr'
 import { useConfirm } from '@/composables/useConfirm'
 import { useToast } from '@/composables/useToast'

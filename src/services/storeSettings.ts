@@ -1,4 +1,6 @@
 import { supabase } from '@/lib/supabase'
+import { requireCurrentStoreId } from '@/lib/currentStore'
+import { dataUrlToBlob } from '@/lib/image'
 import type { StoreSettings, StoreSettingsUpdate } from '@/types/database'
 
 // ============================================================
@@ -25,6 +27,16 @@ const DEFAULT_SETTINGS: Omit<StoreSettings, 'id' | 'created_at' | 'updated_at'> 
   receipt_footer: 'Terima kasih atas kunjungan Anda',
   default_credit_limit: 0,
   loading_rate_per_sack: 0,
+  logo_url: '',
+  npwp: '',
+  city: '',
+  open_days: ['sen', 'sel', 'rab', 'kam', 'jum', 'sab'],
+  open_time: '07:00',
+  close_time: '21:00',
+  bank_name: '',
+  bank_number: '',
+  bank_holder: '',
+  show_on_receipt: true,
 }
 
 /** Baris `stores` -> bentuk `StoreSettings` (nama kolom lama). */
@@ -42,6 +54,16 @@ function fromStoreRow(r: any): StoreSettings {
     loading_rate_per_sack: Number(r.loading_rate_per_sack ?? 0),
     currency: r.currency ?? 'IDR',
     receipt_footer: r.receipt_footer ?? undefined,
+    logo_url: r.logo_url ?? '',
+    npwp: r.npwp ?? '',
+    city: r.city ?? '',
+    open_days: Array.isArray(r.open_days) ? (r.open_days as string[]) : DEFAULT_SETTINGS.open_days,
+    open_time: r.open_time ?? DEFAULT_SETTINGS.open_time,
+    close_time: r.close_time ?? DEFAULT_SETTINGS.close_time,
+    bank_name: r.bank_name ?? '',
+    bank_number: r.bank_number ?? '',
+    bank_holder: r.bank_holder ?? '',
+    show_on_receipt: r.show_on_receipt == null ? true : !!r.show_on_receipt,
     created_at: r.created_at,
     updated_at: r.updated_at,
   }
@@ -61,6 +83,16 @@ function toStorePatch(updates: StoreSettingsUpdate): Record<string, unknown> {
   if (updates.loading_rate_per_sack !== undefined) patch.loading_rate_per_sack = updates.loading_rate_per_sack
   if (updates.currency !== undefined) patch.currency = updates.currency
   if (updates.receipt_footer !== undefined) patch.receipt_footer = updates.receipt_footer
+  if (updates.logo_url !== undefined) patch.logo_url = updates.logo_url
+  if (updates.npwp !== undefined) patch.npwp = updates.npwp
+  if (updates.city !== undefined) patch.city = updates.city
+  if (updates.open_days !== undefined) patch.open_days = updates.open_days
+  if (updates.open_time !== undefined) patch.open_time = updates.open_time
+  if (updates.close_time !== undefined) patch.close_time = updates.close_time
+  if (updates.bank_name !== undefined) patch.bank_name = updates.bank_name
+  if (updates.bank_number !== undefined) patch.bank_number = updates.bank_number
+  if (updates.bank_holder !== undefined) patch.bank_holder = updates.bank_holder
+  if (updates.show_on_receipt !== undefined) patch.show_on_receipt = updates.show_on_receipt
   return patch
 }
 
@@ -114,5 +146,30 @@ export const storeSettingsService = {
 
     if (error) throw error
     return fromStoreRow(data)
+  },
+
+  /**
+   * Unggah logo toko ke bucket `store-assets` lalu simpan URL-nya ke baris toko.
+   *
+   * Policy storage mewajibkan folder pertama = `current_store_id()` dan
+   * permission `settings.write` — keduanya sudah dipenuhi pemanggil dari layar
+   * Info Toko yang dijaga rute `settings.read`.
+   */
+  async uploadLogo(dataUrl: string): Promise<string> {
+    const storeId = await requireCurrentStoreId()
+    if (!storeId) throw new Error('Toko tidak ditemukan untuk akun ini')
+
+    const blob = dataUrlToBlob(dataUrl)
+    const path = `${storeId}/logo-${Date.now()}.jpg`
+
+    const { error: uploadError } = await supabase.storage
+      .from('store-assets')
+      .upload(path, blob, { upsert: true, contentType: 'image/jpeg' })
+    if (uploadError) throw uploadError
+
+    const { data } = supabase.storage.from('store-assets').getPublicUrl(path)
+    const logoUrl = data.publicUrl
+    await this.updateSettings({ logo_url: logoUrl })
+    return logoUrl
   },
 }

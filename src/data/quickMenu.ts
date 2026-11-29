@@ -34,9 +34,9 @@ export const DEFAULT_QUICK_MENU: QuickMenuItem[] = [
   },
   {
     id: 'categories',
-    to: '/categories',
+    to: '/products/settings',
     label: 'Kategori',
-    description: 'Kelola kategori & pengelompokan produk',
+    description: 'Kelola kategori di Pengaturan Produk',
     iconClass: 'border-cyan-500/20 bg-cyan-500/10 text-cyan-500',
     iconPath: 'M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z',
   },

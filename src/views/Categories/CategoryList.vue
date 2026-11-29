@@ -3,154 +3,99 @@
     <PageBreadcrumb pageTitle="Daftar Kategori" class="hidden md:block" />
 
     <!-- Mobile Header -->
-    <MobilePageHeader title="Daftar Kategori" :subtitle="categoriesStore.categories.length + ' Kategori'">
+    <MobileScreenHeader title="Daftar Kategori" :subtitle="categoriesStore.categories.length + ' Kategori'">
       <template #actions>
         <button
           v-can="'product.write'"
           @click="addCategory"
-          class="flex h-8 w-8 items-center justify-center rounded-xl border border-brand-500 bg-brand-500 text-white transition hover:bg-brand-600 active:scale-95"
+          class="shrink-0 rounded-2xl bg-blue-600 px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-blue-500 active:scale-95"
         >
-          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-          </svg>
+          + Tambah
         </button>
       </template>
-    </MobilePageHeader>
+    </MobileScreenHeader>
 
     <!-- Mobile View: Search & Cards -->
-      <div class="md:hidden space-y-3 pb-28">
+      <div class="mt-4 space-y-2.5 pb-28 md:hidden">
 
         <!-- Search Bar -->
-        <div class="bg-white border border-gray-200 rounded-2xl shadow-sm dark:bg-white/[0.03] dark:border-gray-800">
-          <div class="relative">
-            <svg class="absolute left-4 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-gray-400 dark:text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-            <input
-              v-model="searchQuery"
-              type="text"
-              placeholder="Cari nama kategori..."
-              class="w-full bg-transparent pl-11 pr-4 py-3 text-sm text-gray-900 placeholder-gray-400 focus:outline-none dark:text-white dark:placeholder-gray-500"
-            />
-          </div>
+        <div class="relative">
+          <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            v-model="searchQuery"
+            type="search"
+            placeholder="Cari nama kategori..."
+            class="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-3.5 text-xs text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+          />
         </div>
 
         <!-- Summary Stats -->
-        <div class="bg-white border border-gray-200 rounded-2xl p-3 shadow-sm dark:bg-white/[0.03] dark:border-gray-800">
-          <div class="grid grid-cols-2 gap-3">
-            <div class="text-center">
-              <div class="text-xs text-gray-500 dark:text-gray-400 mb-1">Total Kategori</div>
-              <div class="text-2xl font-extrabold text-gray-900 dark:text-white">{{ filteredCategories.length }}</div>
-            </div>
-            <div class="text-center border-l border-gray-200 dark:border-gray-800">
-              <div class="text-xs text-gray-500 dark:text-gray-400 mb-1">Total Produk</div>
-              <div class="text-2xl font-extrabold text-gray-900 dark:text-white">{{ totalProducts }}</div>
-            </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="rounded-2xl bg-white p-3.5 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none">
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Total Kategori</p>
+            <p class="mt-0.5 text-lg font-extrabold text-slate-900 dark:text-white">{{ filteredCategories.length }}</p>
+          </div>
+          <div class="rounded-2xl bg-white p-3.5 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none">
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Total Produk</p>
+            <p class="mt-0.5 text-lg font-extrabold text-slate-900 dark:text-white">{{ totalProducts }}</p>
           </div>
         </div>
 
         <!-- Empty state -->
         <div
           v-if="paginatedCategories.length === 0"
-          class="rounded-2xl border border-dashed border-gray-300 bg-white p-12 text-center dark:border-gray-700 dark:bg-white/[0.03]"
+          class="rounded-3xl border border-dashed border-slate-300 bg-white py-10 text-center text-xs text-slate-400 dark:border-slate-600 dark:bg-slate-800"
         >
-          <div class="mx-auto h-16 w-16 rounded-full bg-gray-100 flex items-center justify-center dark:bg-gray-800">
-            <svg class="h-8 w-8 text-gray-400 dark:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
-            </svg>
-          </div>
-          <p class="mt-4 text-sm font-medium text-gray-900 dark:text-white">
-            {{ searchQuery ? 'Kategori tidak ditemukan' : 'Belum ada kategori' }}
-          </p>
-          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-            {{ searchQuery ? 'Coba kata kunci lain' : 'Tambahkan kategori pertama Anda' }}
+          <p>{{ searchQuery ? 'Kategori tidak ditemukan.' : 'Belum ada kategori.' }}</p>
+          <p class="mt-1">
+            {{ searchQuery ? 'Coba kata kunci lain.' : 'Tambahkan kategori pertama Anda.' }}
           </p>
         </div>
 
         <!-- Category cards -->
-        <div v-else class="space-y-3">
+        <div v-else class="space-y-2.5">
           <div
             v-for="category in paginatedCategories"
             :key="category.id"
-            class="rounded-2xl border border-gray-200 bg-white shadow-sm transition-all dark:bg-white/[0.03] dark:border-gray-800"
+            class="rounded-2xl bg-white p-3.5 shadow-[0_8px_24px_rgba(112,125,170,0.16)] transition active:scale-[0.99] dark:bg-slate-800 dark:shadow-none"
           >
-            <!-- Category Info -->
-            <div class="p-4">
-              <!-- Header: Icon + Nama -->
-              <div class="flex items-start gap-3 mb-3">
-                <!-- Category Icon -->
-                <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-brand-500/10 border border-brand-500/20">
-                  <svg class="h-6 w-6 text-brand-600 dark:text-brand-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
-                  </svg>
-                </div>
+            <div class="flex items-center justify-between gap-3">
+              <button type="button" class="min-w-0 flex-1 text-left" @click="viewCategory(category)">
+                <span class="block truncate text-sm font-extrabold text-slate-900 dark:text-white">{{ category.name }}</span>
+                <span class="mt-0.5 block truncate text-[11px] text-slate-500 dark:text-slate-400">
+                  {{ category.productCount }} produk
+                  <template v-if="category.description"> · {{ category.description }}</template>
+                </span>
+              </button>
 
-                <!-- Content -->
-                <div class="flex-1 min-w-0">
-                  <h3 class="text-sm font-bold text-gray-900 dark:text-white leading-tight mb-1">
-                    {{ category.name }}
-                  </h3>
-                  <p v-if="category.description" class="text-xs text-gray-500 dark:text-gray-400 line-clamp-2 leading-relaxed">
-                    {{ category.description }}
-                  </p>
-                  <p v-else class="text-xs italic text-gray-400 dark:text-gray-500">
-                    Tidak ada deskripsi
-                  </p>
-                </div>
+              <div class="flex shrink-0 items-center gap-1.5">
+                <button
+                  v-can="'product.write'"
+                  type="button"
+                  @click="editCategory(category)"
+                  class="rounded-xl bg-blue-50 px-3 py-1.5 text-[11px] font-bold text-blue-600 active:scale-95 dark:bg-blue-500/15 dark:text-blue-400"
+                >
+                  Edit
+                </button>
+                <button
+                  v-can="'product.write'"
+                  type="button"
+                  @click="deleteCategory(category)"
+                  class="rounded-xl bg-rose-50 px-3 py-1.5 text-[11px] font-bold text-rose-600 active:scale-95 dark:bg-rose-500/15 dark:text-rose-400"
+                >
+                  Hapus
+                </button>
               </div>
-
-              <!-- Product Count -->
-              <div class="rounded-xl bg-emerald-50 px-3 py-2 text-center dark:bg-emerald-500/10 border border-emerald-500/20">
-                <div class="flex items-center justify-center gap-1.5">
-                  <svg class="h-4 w-4 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                  </svg>
-                  <span class="text-sm font-bold text-emerald-700 dark:text-emerald-300">
-                    {{ category.productCount }} produk
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Action Buttons -->
-            <div class="border-t border-gray-100 dark:border-gray-800 grid grid-cols-3 divide-x divide-gray-100 dark:divide-gray-800">
-              <button
-                @click="viewCategory(category)"
-                class="flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium text-gray-600 hover:bg-gray-50 active:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-900/50 dark:active:bg-gray-900 transition-colors"
-              >
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                </svg>
-                Detail
-              </button>
-              <button
-                v-can="'product.write'"
-                @click="editCategory(category)"
-                class="flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium text-gray-600 hover:bg-gray-50 active:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-900/50 dark:active:bg-gray-900 transition-colors"
-              >
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                </svg>
-                Edit
-              </button>
-              <button
-                v-can="'product.write'"
-                @click="deleteCategory(category)"
-                class="flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium text-error-600 hover:bg-error-50 active:bg-error-100 dark:text-error-500 dark:hover:bg-error-500/10 dark:active:bg-error-500/20 transition-colors"
-              >
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                </svg>
-                Hapus
-              </button>
             </div>
           </div>
         </div>
 
         <!-- Pagination -->
-        <div v-if="filteredCategories.length > 0" class="flex items-center justify-between rounded-xl border border-gray-200 bg-white px-4 py-3 dark:border-gray-800 dark:bg-white/[0.03]">
-          <div class="text-xs text-gray-600 dark:text-gray-400">
+        <div v-if="filteredCategories.length > 0" class="flex items-center justify-between rounded-2xl bg-white px-3.5 py-2.5 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none">
+          <div class="text-[11px] text-slate-500 dark:text-slate-400">
             {{ paginationInfo }}
           </div>
           <div class="flex items-center gap-2">
@@ -158,27 +103,27 @@
               @click="previousPage"
               :disabled="currentPage === 1"
               :class="[
-                'flex h-8 w-8 items-center justify-center rounded-lg border transition active:scale-95',
+                'flex h-8 w-8 items-center justify-center rounded-xl border transition active:scale-95',
                 currentPage === 1
-                  ? 'border-gray-200 bg-gray-100 text-gray-400 dark:border-gray-800 dark:bg-gray-800'
-                  : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
+                  ? 'border-slate-200 bg-slate-100 text-slate-400 dark:border-slate-700 dark:bg-slate-900'
+                  : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
               ]"
             >
               <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
               </svg>
             </button>
-            <span class="text-sm font-medium text-gray-900 dark:text-white">
+            <span class="text-xs font-bold text-slate-900 dark:text-white">
               {{ currentPage }} / {{ totalPages }}
             </span>
             <button
               @click="nextPage"
               :disabled="currentPage === totalPages"
               :class="[
-                'flex h-8 w-8 items-center justify-center rounded-lg border transition active:scale-95',
+                'flex h-8 w-8 items-center justify-center rounded-xl border transition active:scale-95',
                 currentPage === totalPages
-                  ? 'border-gray-200 bg-gray-100 text-gray-400 dark:border-gray-800 dark:bg-gray-800'
-                  : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
+                  ? 'border-slate-200 bg-slate-100 text-slate-400 dark:border-slate-700 dark:bg-slate-900'
+                  : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
               ]"
             >
               <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -377,7 +322,7 @@ import { useRouter } from 'vue-router'
 import DataTable from '@/components/tables/DataTable.vue'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
-import MobilePageHeader from '@/components/common/MobilePageHeader.vue'
+import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
 import ImportCsvModal from '@/components/common/ImportCsvModal.vue'
 import { useCategoriesStore } from '@/stores/categories'

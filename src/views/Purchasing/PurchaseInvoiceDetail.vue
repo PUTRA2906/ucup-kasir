@@ -3,7 +3,7 @@
     <PageBreadcrumb pageTitle="Detail Faktur Pembelian" class="hidden md:block" />
 
     <!-- Mobile Header -->
-    <MobilePageHeader :title="pi?.pi_number || 'Detail Faktur'" subtitle="Faktur Pembelian" @back="$router.back()" />
+    <MobileScreenHeader class="mb-4" :title="pi?.pi_number || 'Detail Faktur'" subtitle="Faktur Pembelian" @back="$router.back()" />
 
     <div v-if="loading" class="flex items-center justify-center py-20">
       <div class="text-center">
@@ -167,7 +167,7 @@ import AdminLayout from '@/components/layout/AdminLayout.vue'
 import CurrencyInput from '@/components/common/CurrencyInput.vue'
 import SelectField from '@/components/common/SelectField.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
-import MobilePageHeader from '@/components/common/MobilePageHeader.vue'
+import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
 import { usePurchasingStore } from '@/stores/purchasing'
 import type { PurchaseInvoice } from '@/types/database'
 

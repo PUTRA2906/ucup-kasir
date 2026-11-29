@@ -21,20 +21,20 @@
           leave-from-class="translate-y-0 opacity-100 sm:scale-100"
           leave-to-class="translate-y-full opacity-0 sm:translate-y-0 sm:scale-95"
         >
-          <div v-if="modelValue" class="w-full rounded-t-2xl bg-white shadow-xl sm:max-w-2xl sm:rounded-2xl dark:bg-gray-900">
+          <div v-if="modelValue" class="w-full rounded-t-3xl bg-white shadow-xl dark:bg-slate-800 sm:max-w-2xl sm:rounded-2xl sm:dark:bg-gray-900">
             <!-- Header -->
-            <div class="flex items-center justify-between border-b border-gray-200 p-4 sm:p-6 dark:border-white/[0.08]">
+            <div class="flex items-center justify-between border-b border-slate-100 p-4 dark:border-slate-700/60 sm:border-gray-200 sm:p-6 sm:dark:border-white/[0.08]">
               <div>
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                <h3 class="text-base font-extrabold text-slate-900 dark:text-white sm:text-lg sm:font-semibold sm:text-gray-900">
                   Penyesuaian Stok
                 </h3>
-                <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+                <p class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 sm:text-xs sm:text-gray-500 sm:dark:text-gray-400">
                   Tambah, kurangi, atau koreksi stok produk
                 </p>
               </div>
               <button
                 @click="close"
-                class="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-500 dark:hover:bg-white/[0.05]"
+                class="rounded-xl bg-slate-100 p-2 text-slate-500 active:scale-95 dark:bg-slate-700 dark:text-slate-300 sm:rounded-lg sm:bg-transparent sm:text-gray-400 sm:hover:bg-gray-100 sm:hover:text-gray-500 sm:dark:bg-transparent sm:dark:hover:bg-white/[0.05]"
               >
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
@@ -44,6 +44,7 @@
 
             <!-- Body -->
             <div class="max-h-[70vh] overflow-y-auto p-4 sm:p-6">
+              <!-- mobile form token overrides applied below -->
               <form @submit.prevent="handleSubmit" class="space-y-4 sm:space-y-6">
             <!-- Pilih Produk -->
             <div v-if="!product">
@@ -53,7 +54,7 @@
               <button
                 type="button"
                 @click="showProductPicker = true"
-                class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-left hover:border-brand-500 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 dark:border-white/[0.08] dark:bg-white/[0.05] dark:text-white"
+                class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-left text-xs text-slate-900 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white sm:rounded-lg sm:border-gray-300 sm:py-2 sm:text-sm sm:hover:border-brand-500 sm:focus:ring-1 sm:focus:ring-brand-500 sm:dark:border-white/[0.08] sm:dark:bg-white/[0.05]"
               >
                 <span v-if="selectedProduct" class="text-gray-900 dark:text-white">
                   {{ selectedProduct.name }} (Stok: {{ selectedProduct.stock }})
@@ -63,7 +64,7 @@
             </div>
 
             <!-- Info Produk (jika product prop ada) -->
-            <div v-else class="rounded-lg bg-gray-50 p-4 dark:bg-white/[0.03]">
+            <div v-else class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-700/40 sm:rounded-lg sm:bg-gray-50 sm:dark:bg-white/[0.03]">
               <div class="flex items-center justify-between">
                 <div>
                   <p class="font-medium text-gray-900 dark:text-white">{{ product.name }}</p>
@@ -71,7 +72,7 @@
                 </div>
                 <div class="text-right">
                   <p class="text-sm text-gray-600 dark:text-gray-400">Stok Saat Ini</p>
-                  <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ product.stock }}</p>
+                  <p class="text-2xl font-extrabold text-slate-900 dark:text-white sm:font-bold sm:text-gray-900">{{ product.stock }}</p>
                 </div>
               </div>
             </div>
@@ -140,7 +141,7 @@
                 type="number"
                 min="1"
                 required
-                class="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 dark:border-white/[0.08] dark:bg-white/[0.05] dark:text-white"
+                class="mt-1 block w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-900 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white sm:rounded-lg sm:border-gray-300 sm:py-2 sm:text-sm sm:focus:ring-1 sm:focus:ring-brand-500 sm:dark:border-white/[0.08] sm:dark:bg-white/[0.05]"
               />
             </div>
 
@@ -154,9 +155,9 @@
                 type="number"
                 min="0"
                 required
-                class="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 dark:border-white/[0.08] dark:bg-white/[0.05] dark:text-white"
+                class="mt-1 block w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-900 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white sm:rounded-lg sm:border-gray-300 sm:py-2 sm:text-sm sm:focus:ring-1 sm:focus:ring-brand-500 sm:dark:border-white/[0.08] sm:dark:bg-white/[0.05]"
               />
-              <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+              <p class="mt-1 text-xs text-slate-500 dark:text-slate-400 sm:text-sm sm:text-gray-600 sm:dark:text-gray-400">
                 Stok saat ini: {{ currentStock }}
               </p>
             </div>
@@ -240,11 +241,11 @@
         </div>
 
         <!-- Footer -->
-        <div class="flex gap-3 border-t border-gray-200 p-4 sm:p-6 dark:border-white/[0.08]">
+        <div class="flex gap-3 border-t border-slate-100 p-4 dark:border-slate-700/60 sm:border-gray-200 sm:p-6 sm:dark:border-white/[0.08]">
           <button
             type="button"
             @click="close"
-            class="flex-1 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-white/[0.08] dark:text-gray-300 dark:hover:bg-white/[0.05]"
+            class="flex-1 rounded-2xl bg-slate-100 px-4 py-2.5 text-xs font-bold text-slate-600 active:scale-95 dark:bg-slate-700 dark:text-slate-300 sm:rounded-lg sm:bg-transparent sm:text-sm sm:font-medium sm:text-gray-700 sm:ring-1 sm:ring-gray-300 sm:hover:bg-gray-50 sm:dark:bg-transparent sm:dark:ring-white/[0.08] sm:dark:text-gray-300"
           >
             Batal
           </button>
@@ -253,10 +254,10 @@
             @click="handleSubmit"
             :disabled="!isFormValid || loading"
             :class="[
-              'flex-1 rounded-lg px-4 py-2.5 text-sm font-medium text-white transition-all',
+              'flex-1 rounded-2xl px-4 py-2.5 text-xs font-bold text-white transition-all active:scale-95 sm:rounded-lg sm:text-sm sm:font-medium',
               isFormValid && !loading
-                ? 'bg-brand-600 hover:bg-brand-700 active:scale-95'
-                : 'bg-gray-300 cursor-not-allowed dark:bg-gray-700'
+                ? 'bg-blue-600 hover:bg-blue-500 sm:bg-brand-600 sm:hover:bg-brand-700'
+                : 'bg-slate-200 text-slate-400 cursor-not-allowed dark:bg-slate-700 dark:text-slate-500 sm:bg-gray-300 sm:text-white sm:dark:bg-gray-700'
             ]"
           >
             <span v-if="loading" class="flex items-center justify-center gap-2">

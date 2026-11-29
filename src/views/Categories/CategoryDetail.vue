@@ -2,7 +2,7 @@
   <AdminLayout>
     <PageBreadcrumb pageTitle="Detail Kategori" class="hidden md:block" />
 
-    <MobilePageHeader title="Detail Kategori" />
+    <MobileScreenHeader title="Detail Kategori" />
 
     <div v-if="loading" class="flex items-center justify-center py-12">
       <div class="text-center">
@@ -14,9 +14,70 @@
       </div>
     </div>
 
-    <div v-else-if="category" class="space-y-6">
-      <!-- Info Card -->
-      <ComponentCard title="Informasi Kategori" desc="Detail lengkap kategori">
+    <div v-else-if="category" class="space-y-3 md:space-y-6">
+      <!-- Mobile Detail -->
+      <div class="space-y-3 md:hidden">
+        <!-- Identitas Kategori -->
+        <div class="rounded-3xl bg-white p-4 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <h2 class="break-words text-sm font-extrabold text-slate-900 dark:text-white">{{ category.name }}</h2>
+              <p class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                {{ category.description || 'Tidak ada deskripsi' }}
+              </p>
+            </div>
+            <span class="shrink-0 rounded-md bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400">
+              {{ productCount }} produk
+            </span>
+          </div>
+        </div>
+
+        <!-- Informasi Kategori -->
+        <div class="rounded-3xl bg-white p-4 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none">
+          <h2 class="text-xs font-extrabold text-slate-900 dark:text-white">Informasi Kategori</h2>
+          <div class="mt-1 divide-y divide-slate-100 text-xs dark:divide-slate-700/60">
+            <div class="flex items-start justify-between gap-3 py-2.5">
+              <span class="text-slate-500 dark:text-slate-400">Nama Kategori</span>
+              <span class="text-right font-bold text-slate-900 dark:text-white">{{ category.name }}</span>
+            </div>
+            <div class="flex items-start justify-between gap-3 py-2.5">
+              <span class="text-slate-500 dark:text-slate-400">Jumlah Produk</span>
+              <span class="text-right font-bold text-slate-900 dark:text-white">{{ productCount }} produk</span>
+            </div>
+            <div v-if="category.description" class="flex items-start justify-between gap-3 py-2.5">
+              <span class="shrink-0 text-slate-500 dark:text-slate-400">Deskripsi</span>
+              <span class="text-right font-bold text-slate-900 dark:text-white">{{ category.description }}</span>
+            </div>
+            <div class="flex items-start justify-between gap-3 py-2.5">
+              <span class="text-slate-500 dark:text-slate-400">Dibuat</span>
+              <span class="text-right font-bold text-slate-900 dark:text-white">{{ formatDate(category.created_at) }}</span>
+            </div>
+            <div class="flex items-start justify-between gap-3 py-2.5">
+              <span class="text-slate-500 dark:text-slate-400">Diupdate</span>
+              <span class="text-right font-bold text-slate-900 dark:text-white">{{ formatDate(category.updated_at) }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions Mobile -->
+        <div class="flex flex-col gap-2.5 pb-4 pt-1">
+          <button
+            @click="router.push(`/categories/edit/${categoryId}`)"
+            class="w-full rounded-2xl bg-blue-600 py-3 text-xs font-bold text-white transition hover:bg-blue-500 active:scale-95"
+          >
+            Edit Kategori
+          </button>
+          <button
+            @click="showDeleteDialog = true"
+            class="w-full rounded-2xl border border-rose-200 py-3 text-xs font-bold text-rose-600 active:scale-95 dark:border-rose-500/30 dark:text-rose-400"
+          >
+            Hapus Kategori
+          </button>
+        </div>
+      </div>
+
+      <!-- Info Card (Desktop) -->
+      <ComponentCard class="hidden md:block" title="Informasi Kategori" desc="Detail lengkap kategori">
         <div class="space-y-6">
           <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
             <div>
@@ -106,7 +167,7 @@ import { ref, onMounted, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
-import MobilePageHeader from '@/components/common/MobilePageHeader.vue'
+import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
 import ComponentCard from '@/components/common/ComponentCard.vue'
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
 import { useCategoriesStore } from '@/stores/categories'

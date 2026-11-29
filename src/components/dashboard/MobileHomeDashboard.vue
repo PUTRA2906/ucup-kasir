@@ -1,13 +1,57 @@
 <template>
-  <div class="space-y-4">
+  <!-- -mx-4 membatalkan p-4 milik AdminLayout, px-5 memberi gutter 20px
+       seperti referensi; header & slider memakai -mx-5 agar mentok tepi layar. -->
+  <div class="-mx-4 space-y-4 px-5">
+    <!-- Sticky header: muncul saat header biru tergulir keluar layar -->
+    <div
+      class="fixed inset-x-0 top-0 z-40 transition-transform duration-300 ease-out"
+      :class="showStickyHeader ? 'translate-y-0' : '-translate-y-full'"
+      :aria-hidden="!showStickyHeader"
+    >
+      <div
+        class="border-b border-white/40 bg-white/70 px-5 pb-3 pt-3 text-slate-900 shadow-sm backdrop-blur-xl backdrop-saturate-150 dark:border-slate-700/50 dark:bg-slate-900/70 dark:text-white"
+        style="padding-top: calc(0.75rem + env(safe-area-inset-top))"
+      >
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-[10px] font-medium leading-tight text-slate-500 dark:text-slate-400">Selamat Datang,</p>
+            <h1 class="truncate text-sm font-extrabold tracking-tight">
+              {{ displayName.toUpperCase() }}
+            </h1>
+          </div>
+          <router-link
+            to="/notifications"
+            aria-label="Notifikasi"
+            class="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-white/80 text-slate-700 active:scale-95 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+            </svg>
+            <span
+              v-if="unreadCount > 0"
+              class="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white ring-2 ring-white dark:ring-slate-900"
+            >
+              {{ unreadCount > 9 ? '9+' : unreadCount }}
+            </span>
+          </router-link>
+        </div>
+      </div>
+    </div>
+
     <!-- Header -->
     <header
-      class="-mx-8 -mt-4 px-8 pb-[150px] pt-5 text-white"
-      style="background-image: radial-gradient(circle at 100% 0, transparent 60px, rgba(255,255,255,.09) 61px, rgba(255,255,255,.09) 90px, transparent 91px, transparent 120px, rgba(255,255,255,.06) 121px, rgba(255,255,255,.06) 150px, transparent 151px), radial-gradient(circle at 0 100%, rgba(255,255,255,.10) 80px, transparent 81px), radial-gradient(rgba(255,255,255,.18) 1.2px, transparent 1.6px), linear-gradient(135deg, #1e40af, #2563eb); background-size: 100% 100%, 100% 100%, 16px 16px, 100% 100%;"
+      ref="headerRef"
+      class="relative isolate -mx-5 -mt-4 overflow-hidden bg-gradient-to-br from-blue-800 to-blue-600 px-5 pb-[255px] pt-5 text-white"
     >
-      <div class="flex items-center justify-between">
+      <!-- Efek kaca: bulatan warna yang diburamkan + lapisan kaca -->
+      <span aria-hidden="true" class="pointer-events-none absolute -left-10 -top-12 -z-10 h-40 w-40 rounded-full bg-sky-300/60 blur-2xl"></span>
+      <span aria-hidden="true" class="pointer-events-none absolute -right-8 top-4 -z-10 h-36 w-36 rounded-full bg-indigo-400/90 blur-2xl"></span>
+      <span aria-hidden="true" class="pointer-events-none absolute bottom-0 left-1/3 -z-10 h-28 w-28 rounded-full bg-cyan-300/70 blur-2xl"></span>
+      <span aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 border-b border-white/30 bg-gradient-to-br from-white/20 via-white/5 to-transparent backdrop-blur-xl"></span>
+      <div ref="headerTextRef" class="flex items-center justify-between">
         <div>
-          <p class="text-[11px] font-medium text-blue-100">Selamat Datang,</p>
+          <p class="text-[11px] font-medium text-white">Selamat Datang,</p>
           <h1 class="text-xl font-extrabold tracking-tight">{{ displayName.toUpperCase() }}</h1>
         </div>
         <router-link
@@ -30,14 +74,14 @@
     </header>
 
     <!-- Saldo Kas & Bank -->
-    <section class="relative" style="margin-top: -100px">
+    <section class="relative" style="margin-top: -235px">
       <div
         ref="carouselContainer"
-        class="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth"
+        class="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-10 overflow-x-auto px-5 pb-4 scroll-smooth"
         @scroll="handleScroll"
       >
         <!-- Kas Utama -->
-        <div class="relative w-full shrink-0 snap-center overflow-hidden rounded-3xl border border-white/30 bg-gradient-to-br from-blue-600 via-blue-600 to-indigo-700 p-5 text-white shadow-lg">
+        <div class="relative w-full shrink-0 snap-center overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-blue-600 to-indigo-700 p-4 text-white shadow-[0_10px_16px_-8px_rgba(15,23,42,0.35)]">
           <span class="pointer-events-none absolute -bottom-12 -left-8 h-32 w-32 rounded-full bg-white/10"></span>
           <div class="relative flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
@@ -67,12 +111,12 @@
             </button>
           </div>
 
-          <div v-if="loadingAccounts" class="relative mt-3 h-9 w-40 animate-pulse rounded-lg bg-white/20"></div>
-          <div v-else class="relative mt-3 text-[32px] font-extrabold leading-tight tracking-tight">
+          <div v-if="loadingAccounts" class="relative mt-2 h-9 w-40 animate-pulse rounded-lg bg-white/20"></div>
+          <div v-else class="relative mt-2 text-[28px] font-extrabold leading-tight tracking-tight">
             {{ rp(cashBalance) }}
           </div>
 
-          <div class="relative mt-4 flex items-center justify-between gap-2 border-t border-white/20 pt-3">
+          <div class="relative mt-3 flex items-center justify-between gap-2 border-t border-white/20 pt-3">
             <div class="flex min-w-0 items-center gap-1.5 text-xs">
               <span class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-400/30 text-emerald-200">
                 <svg class="h-2.5 w-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
@@ -92,7 +136,7 @@
         </div>
 
         <!-- Bank Utama -->
-        <div class="relative w-full shrink-0 snap-center overflow-hidden rounded-3xl border border-white/30 bg-gradient-to-br from-purple-600 via-purple-600 to-violet-800 p-5 text-white shadow-lg">
+        <div class="relative w-full shrink-0 snap-center overflow-hidden rounded-3xl bg-gradient-to-br from-purple-600 via-purple-600 to-violet-800 p-4 text-white shadow-[0_10px_16px_-8px_rgba(15,23,42,0.35)]">
           <span class="pointer-events-none absolute -bottom-12 -left-8 h-32 w-32 rounded-full bg-white/10"></span>
           <div class="relative flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
@@ -121,12 +165,12 @@
             </button>
           </div>
 
-          <div v-if="loadingAccounts" class="relative mt-3 h-9 w-40 animate-pulse rounded-lg bg-white/20"></div>
-          <div v-else class="relative mt-3 text-[32px] font-extrabold leading-tight tracking-tight">
+          <div v-if="loadingAccounts" class="relative mt-2 h-9 w-40 animate-pulse rounded-lg bg-white/20"></div>
+          <div v-else class="relative mt-2 text-[28px] font-extrabold leading-tight tracking-tight">
             {{ rp(bankBalance) }}
           </div>
 
-          <div class="relative mt-4 flex items-center justify-between gap-2 border-t border-white/20 pt-3">
+          <div class="relative mt-3 flex items-center justify-between gap-2 border-t border-white/20 pt-3">
             <div class="flex min-w-0 items-center gap-1.5 text-xs">
               <span class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-400/30 text-emerald-200">
                 <svg class="h-2.5 w-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
@@ -146,13 +190,13 @@
         </div>
       </div>
 
-      <div class="mt-3 flex justify-center gap-1.5">
+      <div class="flex justify-center gap-1.5">
         <button
           v-for="idx in 2"
           :key="idx"
           type="button"
           class="h-1.5 rounded-full transition-all"
-          :class="currentCardIndex === idx - 1 ? 'w-5 bg-blue-600' : 'w-1.5 bg-slate-300 dark:bg-slate-600'"
+          :class="currentCardIndex === idx - 1 ? 'w-5 bg-white' : 'w-1.5 bg-white/40'"
           :aria-label="idx === 1 ? 'Saldo Kas' : 'Saldo Bank'"
           @click="scrollToCard(idx - 1)"
         />
@@ -160,7 +204,7 @@
     </section>
 
     <!-- Aksi Cepat -->
-    <section class="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800">
+    <section class="relative rounded-3xl bg-white px-2 py-3 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800">
       <div class="grid grid-cols-4 gap-x-1 gap-y-2 text-center">
         <button
           v-for="action in actions"
@@ -169,7 +213,7 @@
           class="flex flex-col items-center gap-2 rounded-2xl py-1.5 transition active:scale-95"
           @click="router.push(action.to)"
         >
-          <span class="relative flex h-16 w-16 items-center justify-center rounded-3xl bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400">
+          <span class="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400">
             <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path :d="action.icon" />
             </svg>
@@ -180,16 +224,36 @@
               {{ pendingShipmentsCount > 9 ? '9+' : pendingShipmentsCount }}
             </span>
           </span>
-          <span class="text-xs font-bold leading-tight text-slate-700 dark:text-slate-200">
+          <span class="text-[11px] font-semibold leading-tight text-slate-700 dark:text-slate-200">
             {{ action.label }}
           </span>
         </button>
       </div>
     </section>
 
-    <!-- Omzet + Laba -->
-    <section class="grid grid-cols-12 gap-3">
-      <div class="col-span-7 flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800">
+    <!-- Laba Diterima + Laba Tertahan + Omzet Mingguan -->
+    <section class="grid grid-cols-2 gap-3">
+      <div class="rounded-3xl bg-white p-4 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800">
+        <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Laba Diterima</span>
+        <div class="mt-1 text-base font-extrabold leading-tight tracking-tight text-slate-900 dark:text-white">
+          {{ rp(realizedProfit) }}
+        </div>
+        <div class="mt-1.5 inline-block rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+          Margin {{ marginPct }}%
+        </div>
+      </div>
+
+      <div class="rounded-3xl bg-white p-4 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800">
+        <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Laba Tertahan</span>
+        <div class="mt-1 text-base font-extrabold leading-tight tracking-tight text-slate-900 dark:text-white">
+          {{ rp(unrealizedProfit) }}
+        </div>
+        <div class="mt-1.5 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
+          Ditahan {{ withheldPct }}%
+        </div>
+      </div>
+
+      <div class="col-span-2 flex flex-col justify-between rounded-3xl bg-white p-4 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800">
         <div>
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-slate-600 dark:text-slate-300">Omzet Mingguan</span>
@@ -204,7 +268,7 @@
             {{ selectedDay.tx }} transaksi selesai
           </div>
         </div>
-        <div class="mt-4 flex h-24 items-end justify-between gap-1">
+        <div class="mt-4 flex h-24 items-end justify-between gap-2.5">
           <button
             v-for="(day, i) in weekly"
             :key="day.key"
@@ -226,31 +290,10 @@
           </button>
         </div>
       </div>
-
-      <div class="col-span-5 flex flex-col gap-3">
-        <div class="flex-1 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800">
-          <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Laba Diterima</span>
-          <div class="mt-1 text-sm font-extrabold leading-tight tracking-tight text-slate-900 dark:text-white">
-            {{ rp(realizedProfit) }}
-          </div>
-          <div class="mt-1.5 inline-block rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
-            Margin {{ marginPct }}%
-          </div>
-        </div>
-        <div class="flex-1 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800">
-          <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Laba Tertahan</span>
-          <div class="mt-1 text-sm font-extrabold leading-tight tracking-tight text-slate-900 dark:text-white">
-            {{ rp(unrealizedProfit) }}
-          </div>
-          <div class="mt-1.5 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
-            Ditahan {{ withheldPct }}%
-          </div>
-        </div>
-      </div>
     </section>
 
     <!-- Omzet Hari Ini -->
-    <section class="space-y-3 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800">
+    <section class="space-y-3">
       <div class="flex items-center justify-between gap-2">
         <div>
           <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Omzet Hari Ini</h2>
@@ -279,12 +322,12 @@
         Belum ada transaksi hari ini.
       </div>
 
-      <div v-else class="space-y-2.5">
+      <div v-else class="space-y-3">
         <button
           v-for="tx in todayTransactions.slice(0, 4)"
           :key="tx.id"
           type="button"
-          class="flex w-full items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3 text-left transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-700/30 dark:hover:bg-slate-700/60"
+          class="flex w-full items-center justify-between gap-3 rounded-2xl bg-white p-3.5 text-left shadow-[0_8px_24px_rgba(112,125,170,0.16)] transition active:scale-[0.99] dark:bg-slate-800"
           @click="router.push(`/transactions/${tx.id}`)"
         >
           <div class="min-w-0 flex-1">
@@ -321,7 +364,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { usePermission } from '@/composables/usePermission'
 import { localDateStr, localDateFromIso, localTodayStr, localDateOffsetStr } from '@/utils/date'
@@ -360,21 +403,59 @@ const formatCurrency = (value: number) =>
 
 const rp = (value: number) => (props.hidden ? 'Rp ••••••' : formatCurrency(value))
 
+/* ---------- Sticky header ---------- */
+// Muncul saat header biru (yang berisi sapaan) sudah keluar dari viewport,
+// hilang lagi saat pengguna scroll balik ke atas.
+const headerRef = ref<HTMLElement | null>(null)
+const headerTextRef = ref<HTMLElement | null>(null)
+const showStickyHeader = ref(false)
+
+const onWindowScroll = () => {
+  const header = headerRef.value
+  if (!header) return
+  // Tampilkan ketika tepi bawah area teks sapaan (bukan padding dekoratif
+  // pb-[255px] yang menopang kartu saldo) sudah melewati atas layar.
+  const textBlock = headerTextRef.value
+  const threshold = textBlock
+    ? textBlock.getBoundingClientRect().bottom
+    : header.getBoundingClientRect().bottom
+  showStickyHeader.value = threshold <= 0
+}
+
+onMounted(() => {
+  window.addEventListener('scroll', onWindowScroll, { passive: true })
+  onWindowScroll()
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', onWindowScroll)
+})
+
 /* ---------- Saldo slider ---------- */
 const carouselContainer = ref<HTMLElement | null>(null)
 const currentCardIndex = ref(0)
 
+// Lebar satu kartu + jarak antar kartu (gap-10 = 40px). Container punya
+// padding samping px-5, jadi offsetWidth tidak bisa dipakai langsung.
+const cardStep = () => {
+  const container = carouselContainer.value
+  const card = container?.firstElementChild as HTMLElement | null
+  if (!container || !card) return 0
+  return card.offsetWidth + 40
+}
+
 const handleScroll = () => {
   if (!carouselContainer.value) return
-  const scrollLeft = carouselContainer.value.scrollLeft
-  const cardWidth = carouselContainer.value.offsetWidth
-  currentCardIndex.value = Math.round(scrollLeft / cardWidth)
+  const step = cardStep()
+  if (!step) return
+  currentCardIndex.value = Math.round(carouselContainer.value.scrollLeft / step)
 }
 
 const scrollToCard = (index: number) => {
   if (!carouselContainer.value) return
-  const cardWidth = carouselContainer.value.offsetWidth
-  carouselContainer.value.scrollTo({ left: index * cardWidth, behavior: 'smooth' })
+  const step = cardStep()
+  if (!step) return
+  carouselContainer.value.scrollTo({ left: index * step, behavior: 'smooth' })
 }
 
 /* ---------- Transaksi ---------- */

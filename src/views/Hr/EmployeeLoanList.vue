@@ -3,18 +3,16 @@
     <PageBreadcrumb pageTitle="Kasbon Karyawan" class="hidden md:block" />
 
     <!-- Mobile Header -->
-    <MobilePageHeader title="Kasbon Karyawan" subtitle="Pinjaman & Pemotongan Gaji">
+    <MobileScreenHeader title="Kasbon Karyawan" subtitle="Pinjaman & pemotongan gaji" class="mb-4">
       <template #actions>
         <button
           @click="openForm()"
-          class="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm transition hover:bg-blue-500 active:scale-95"
+          class="shrink-0 rounded-2xl bg-blue-600 px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-blue-500 active:scale-95"
         >
-          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-          </svg>
+          + Kasbon
         </button>
       </template>
-    </MobilePageHeader>
+    </MobileScreenHeader>
 
     <!-- Desktop Header -->
     <div class="mb-4 hidden items-center justify-between md:flex">
@@ -123,14 +121,14 @@
     <div class="mb-3 md:hidden">
       <button
         @click="showMobileFilter = !showMobileFilter"
-        class="flex w-full items-center justify-between rounded-xl border border-gray-300 bg-white px-4 py-3 text-xs text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+        class="flex w-full items-center justify-between rounded-2xl bg-white px-4 py-3 text-xs font-bold text-slate-700 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:text-slate-200 dark:shadow-none"
       >
         <span class="flex items-center gap-2">
           <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
           </svg>
           Filter
-          <span v-if="activeFilterCount > 0" class="rounded-full bg-blue-500 px-1.5 py-0.5 text-[9px] text-white">{{ activeFilterCount }}</span>
+          <span v-if="activeFilterCount > 0" class="rounded-full bg-blue-600 px-1.5 py-0.5 text-[9px] text-white">{{ activeFilterCount }}</span>
         </span>
         <svg class="h-4 w-4 transition" :class="showMobileFilter && 'rotate-180'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
@@ -144,7 +142,7 @@
         leave-from-class="opacity-100 translate-y-0"
         leave-to-class="opacity-0 -translate-y-2"
       >
-        <div v-if="showMobileFilter" class="mt-2 space-y-2 rounded-xl border border-gray-300 bg-white p-3 dark:border-gray-700 dark:bg-gray-800">
+        <div v-if="showMobileFilter" class="mt-2 space-y-2 rounded-2xl bg-white p-3 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none">
           <div class="relative">
             <svg class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -153,7 +151,7 @@
               v-model="searchQuery"
               type="text"
               placeholder="Cari nama karyawan..."
-              class="w-full rounded-xl border border-gray-300 bg-gray-50 py-2.5 pl-10 pr-4 text-xs text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-500"
+              class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-xs text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 dark:border-slate-700 dark:bg-slate-700 dark:text-white"
             />
           </div>
           <SelectField
@@ -166,7 +164,7 @@
             ]"
             title="Pilih Status"
             placeholder="Semua Status"
-            button-class="flex w-full items-center justify-between rounded-xl border border-gray-300 bg-gray-50 px-3 py-2 text-xs text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+            button-class="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-700 dark:text-white"
           />
         </div>
       </transition>
@@ -177,8 +175,19 @@
       <div class="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-blue-500 border-t-transparent"></div>
     </div>
 
-    <!-- Empty State -->
-    <div v-else-if="filteredLoans.length === 0" class="py-20 text-center">
+    <!-- Empty State: mobile -->
+    <div v-else-if="filteredLoans.length === 0" class="rounded-3xl border border-dashed border-slate-300 bg-white py-10 text-center text-xs text-slate-400 md:hidden dark:border-slate-600 dark:bg-slate-800">
+      <p>Tidak ada kasbon ditemukan</p>
+      <button
+        @click="openForm()"
+        class="mt-3 rounded-full bg-blue-600 px-3.5 py-1.5 text-[11px] font-bold text-white"
+      >
+        + Tambah Kasbon
+      </button>
+    </div>
+
+    <!-- Empty State: desktop -->
+    <div v-else-if="filteredLoans.length === 0" class="hidden py-20 text-center md:block">
       <svg class="mx-auto mb-4 h-16 w-16 text-gray-300 dark:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
       </svg>
@@ -242,44 +251,44 @@
     </div>
 
     <!-- Mobile Card Grid -->
-    <div v-if="filteredLoans.length > 0" class="grid grid-cols-1 gap-3 md:hidden">
+    <div v-if="filteredLoans.length > 0" class="grid grid-cols-1 gap-2.5 md:hidden">
       <div
         v-for="loan in filteredLoans"
         :key="loan.id"
-        class="cursor-pointer rounded-2xl border border-gray-200 bg-white p-3.5 shadow-sm transition hover:border-blue-300 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-blue-500/50"
+        class="rounded-2xl bg-white p-3.5 shadow-[0_8px_24px_rgba(112,125,170,0.16)] transition active:scale-[0.99] dark:bg-slate-800 dark:shadow-none"
       >
-        <div class="flex items-start justify-between">
-          <div class="flex-1">
-            <p class="text-sm font-semibold text-gray-900 dark:text-white">{{ loan.employee?.name || '-' }}</p>
-            <p class="text-[10px] text-gray-500 dark:text-gray-400">{{ formatDate(loan.loan_date) }}</p>
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <p class="truncate text-sm font-bold text-slate-900 dark:text-white">{{ loan.employee?.name || '-' }}</p>
+            <p class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">{{ formatDate(loan.loan_date) }}</p>
           </div>
-          <span class="rounded-lg px-2 py-0.5 text-[9px] font-bold uppercase" :class="getStatusBadge(loan.status)">
+          <span class="shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase" :class="getStatusBadge(loan.status)">
             {{ getStatusLabel(loan.status) }}
           </span>
         </div>
-        <div class="mt-2 grid grid-cols-2 gap-2">
+        <div class="mt-2.5 grid grid-cols-2 divide-x divide-slate-100 rounded-2xl bg-slate-50 py-2 text-center dark:divide-slate-700 dark:bg-slate-700/40">
           <div>
-            <p class="text-[9px] text-gray-500 dark:text-gray-400">Jumlah Kasbon</p>
-            <p class="text-xs font-bold text-gray-900 dark:text-white">{{ formatCurrency(loan.amount) }}</p>
+            <p class="text-[10px] font-medium text-slate-500 dark:text-slate-400">Jumlah Kasbon</p>
+            <p class="mt-0.5 text-xs font-extrabold text-slate-900 dark:text-white">{{ formatCurrency(loan.amount) }}</p>
           </div>
           <div>
-            <p class="text-[9px] text-gray-500 dark:text-gray-400">Sisa</p>
-            <p class="text-xs font-bold text-gray-900 dark:text-white">{{ formatCurrency(loan.remaining_amount) }}</p>
+            <p class="text-[10px] font-medium text-slate-500 dark:text-slate-400">Sisa</p>
+            <p class="mt-0.5 text-xs font-extrabold text-rose-600 dark:text-rose-400">{{ formatCurrency(loan.remaining_amount) }}</p>
           </div>
         </div>
-        <div v-if="loan.description" class="mt-2 text-[10px] text-gray-600 dark:text-gray-400">
+        <div v-if="loan.description" class="mt-2 text-[11px] italic text-slate-500 dark:text-slate-400">
           {{ loan.description }}
         </div>
-        <div v-if="loan.status === 'active'" class="mt-2 flex gap-2">
+        <div v-if="loan.status === 'active'" class="mt-2.5 flex gap-1.5 border-t border-slate-100 pt-2.5 dark:border-slate-700">
           <button
             @click.stop="editLoan(loan)"
-            class="flex-1 rounded-lg border border-gray-300 px-2.5 py-1 text-[9px] font-medium text-gray-600 hover:bg-gray-100 dark:border-gray-600 dark:text-gray-400 dark:hover:bg-gray-800"
+            class="flex-1 rounded-xl bg-blue-50 px-3 py-1.5 text-[11px] font-bold text-blue-600 active:scale-95 dark:bg-blue-500/15 dark:text-blue-400"
           >
             Edit
           </button>
           <button
             @click.stop="handleDelete(loan.id)"
-            class="flex-1 rounded-lg border border-red-300 px-2.5 py-1 text-[9px] font-medium text-red-600 hover:bg-red-50 dark:border-red-500/30 dark:text-red-400 dark:hover:bg-red-500/10"
+            class="flex-1 rounded-xl bg-rose-50 px-3 py-1.5 text-[11px] font-bold text-rose-600 active:scale-95 dark:bg-rose-500/15 dark:text-rose-400"
           >
             Hapus
           </button>
@@ -295,7 +304,7 @@ import { useToast } from '@/composables/useToast'
 import { ref, reactive, computed, onMounted } from 'vue'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
-import MobilePageHeader from '@/components/common/MobilePageHeader.vue'
+import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
 import SelectField from '@/components/common/SelectField.vue'
 import DateField from '@/components/common/DateField.vue'
 import CurrencyInput from '@/components/common/CurrencyInput.vue'

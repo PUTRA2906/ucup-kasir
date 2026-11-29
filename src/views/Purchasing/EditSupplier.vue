@@ -3,7 +3,7 @@
     <PageBreadcrumb pageTitle="Edit Supplier" class="hidden md:block" />
 
     <!-- Mobile Header -->
-    <MobilePageHeader 
+    <MobileScreenHeader class="mb-4" 
       title="Edit Supplier" 
       subtitle="Ubah Data Pemasok" 
      
@@ -188,7 +188,7 @@ import AdminLayout from '@/components/layout/AdminLayout.vue'
 import CurrencyInput from '@/components/common/CurrencyInput.vue'
 import SelectField from '@/components/common/SelectField.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
-import MobilePageHeader from '@/components/common/MobilePageHeader.vue'
+import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
 import { usePurchasingStore } from '@/stores/purchasing'
 import { useToast } from '@/composables/useToast'
 import type { SupplierUpdate } from '@/types/database'

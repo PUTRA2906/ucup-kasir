@@ -1,0 +1,12 @@
+import { chromium } from 'playwright'
+const browser = await chromium.launch()
+const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })
+await page.goto('file:///home/putra/ucup-kasir/erp_mobile_dashboard_penjualan%20(40).html')
+await page.waitForTimeout(2000)
+await page.evaluate(() => window.setNav('keuangan-ringkasan'))
+await page.waitForTimeout(1200)
+await page.screenshot({ path: '/tmp/ref-keuangan-ringkasan.png', fullPage: true })
+await page.evaluate(() => window.setNav('keuangan'))
+await page.waitForTimeout(600)
+await page.screenshot({ path: '/tmp/ref-keuangan.png', fullPage: true })
+await browser.close()

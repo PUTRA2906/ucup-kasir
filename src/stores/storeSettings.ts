@@ -32,6 +32,11 @@ export const useStoreSettingsStore = defineStore('storeSettings', () => {
   const storeAddress = computed(() => settings.value.store_address || '')
   const storePhone = computed(() => settings.value.store_phone || '')
   const storeEmail = computed(() => settings.value.store_email || '')
+  const storeLogo = computed(() => settings.value.logo_url || '')
+  const storeAddressLine = computed(() => {
+    const parts = [settings.value.store_address, settings.value.city].filter(Boolean)
+    return parts.join(', ')
+  })
   const taxEnabled = computed(() => settings.value.tax_enabled || false)
   const taxRate = computed(() => settings.value.tax_rate || 0)
   const receiptFooter = computed(() => settings.value.receipt_footer || 'Terima kasih atas kunjungan Anda')
@@ -74,6 +79,22 @@ export const useStoreSettingsStore = defineStore('storeSettings', () => {
     }
   }
 
+  /** Unggah logo ke bucket `store-assets`; URL publik langsung disimpan ke toko. */
+  async function uploadLogo(dataUrl: string): Promise<string> {
+    loading.value = true
+    error.value = null
+    try {
+      const url = await storeSettingsServiceAdapter.uploadLogo(dataUrl)
+      settings.value = { ...settings.value, logo_url: url }
+      return url
+    } catch (e: any) {
+      error.value = e.message
+      throw e
+    } finally {
+      loading.value = false
+    }
+  }
+
   return {
     settings,
     loading,
@@ -84,6 +105,8 @@ export const useStoreSettingsStore = defineStore('storeSettings', () => {
     storeAddress,
     storePhone,
     storeEmail,
+    storeLogo,
+    storeAddressLine,
     taxEnabled,
     taxRate,
     receiptFooter,
@@ -91,5 +114,6 @@ export const useStoreSettingsStore = defineStore('storeSettings', () => {
     loadingRatePerSack,
     fetchSettings,
     updateSettings,
+    uploadLogo,
   }
 })

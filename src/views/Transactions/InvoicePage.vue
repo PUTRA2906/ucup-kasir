@@ -57,15 +57,23 @@
             <p class="text-base font-bold leading-tight">INVOICE:</p>
             <p class="text-base font-bold leading-tight">{{ transaction.transaction_number }}</p>
             <div class="mt-6">
+              <img
+                v-if="showStoreOnReceipt && storeLogo"
+                :src="storeLogo"
+                alt="Logo toko"
+                class="mb-2 h-14 w-14 rounded-lg object-cover"
+              />
               <p class="text-[22px] font-bold leading-none" style="color: #0d86ff">
                 {{ storeName }}
               </p>
-              <p v-if="storeDescription" class="mt-1.5 text-sm text-gray-600 dark:text-gray-400">
-                {{ storeDescription }}
-              </p>
-              <p class="mt-2 text-sm">{{ storeAddress }}</p>
-              <p class="text-sm">Email: {{ storeEmail }}</p>
-              <p class="text-sm">Phone: {{ storePhone }}</p>
+              <template v-if="showStoreOnReceipt">
+                <p v-if="storeDescription" class="mt-1.5 text-sm text-gray-600 dark:text-gray-400">
+                  {{ storeDescription }}
+                </p>
+                <p v-if="storeAddress" class="mt-2 text-sm">{{ storeAddress }}</p>
+                <p v-if="storeEmail" class="text-sm">Email: {{ storeEmail }}</p>
+                <p v-if="storePhone" class="text-sm">Phone: {{ storePhone }}</p>
+              </template>
             </div>
           </div>
 
@@ -214,6 +222,12 @@
           </div>
         </div>
 
+        <!-- Rekening untuk pembayaran (hanya bila belum lunas) -->
+        <div v-if="showBankInfo" class="mt-4 rounded-lg border border-gray-300 bg-gray-50 px-4 py-3 text-xs">
+          <p class="font-semibold uppercase tracking-wide text-gray-500">Pembayaran via transfer</p>
+          <p class="mt-1 text-sm font-semibold">{{ storeBankLine }}</p>
+        </div>
+
         <!-- Footer -->
         <div class="mt-10 text-xs text-gray-500">
           <p>Invoice ini sah dan diproses oleh komputer</p>
@@ -248,9 +262,20 @@ const loading = ref(true)
 
 const storeName = computed(() => settingsStore.storeName)
 const storeDescription = computed(() => settingsStore.storeSubtitle)
-const storeAddress = computed(() => settingsStore.storeAddress)
+const storeAddress = computed(() => settingsStore.storeAddressLine)
 const storeEmail = computed(() => settingsStore.storeEmail)
 const storePhone = computed(() => settingsStore.storePhone)
+const storeLogo = computed(() => settingsStore.storeLogo)
+const showStoreOnReceipt = computed(() => settingsStore.settings.show_on_receipt !== false)
+const storeBankLine = computed(() => {
+  const s = settingsStore.settings
+  if (!s.bank_number) return ''
+  const bank = [s.bank_name, s.bank_number].filter(Boolean).join(' ')
+  return s.bank_holder ? `${bank} a.n. ${s.bank_holder}` : bank
+})
+const showBankInfo = computed(
+  () => showStoreOnReceipt.value && !!storeBankLine.value && transaction.value?.payment_status !== 'lunas'
+)
 
 const shippingCost = computed(() => transaction.value?.shipping_cost || 0)
 

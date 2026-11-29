@@ -3,19 +3,36 @@
     <PageBreadcrumb pageTitle="Daftar Karyawan" class="hidden md:block" />
 
     <!-- Mobile Header -->
-    <MobilePageHeader title="Karyawan" subtitle="Manajemen data karyawan">
+    <MobileScreenHeader title="Karyawan" :subtitle="`${employeeStats.total} karyawan · ${employeeStats.aktif} aktif`">
       <template #actions>
         <button
           v-can="'hr.write'"
           @click="$router.push('/hr/employees/add')"
-          class="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm transition hover:bg-blue-500 active:scale-95"
+          class="shrink-0 rounded-2xl bg-blue-600 px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-blue-500 active:scale-95"
         >
-          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-          </svg>
+          + Tambah
         </button>
       </template>
-    </MobilePageHeader>
+    </MobileScreenHeader>
+
+    <!-- Mobile: Ringkasan karyawan -->
+    <section class="mt-4 rounded-3xl bg-blue-600 p-4 text-white shadow-md md:hidden">
+      <div class="flex items-center justify-between">
+        <p class="text-[11px] font-medium text-blue-100">Total karyawan</p>
+        <span class="rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-bold">{{ employeeStats.total }} orang</span>
+      </div>
+      <p class="mt-2 text-2xl font-extrabold leading-none tracking-tight">{{ employeeStats.aktif }} aktif</p>
+      <div class="mt-4 grid grid-cols-2 gap-1.5 text-[11px]">
+        <div class="rounded-2xl bg-white/15 px-2.5 py-2">
+          <p class="text-blue-100">Cuti</p>
+          <p class="mt-0.5 font-extrabold">{{ employeeStats.cuti }}</p>
+        </div>
+        <div class="rounded-2xl bg-white/15 px-2.5 py-2">
+          <p class="text-blue-100">Nonaktif / keluar</p>
+          <p class="mt-0.5 font-extrabold">{{ employeeStats.inactive }}</p>
+        </div>
+      </div>
+    </section>
 
     <!-- Search + Filter Desktop -->
     <div class="mb-4 hidden flex-wrap items-center gap-3 md:flex">
@@ -66,23 +83,46 @@
       </button>
     </div>
 
-    <!-- Mobile Filter Dropdown -->
-    <div class="mb-3 md:hidden">
-      <button
-        @click="showMobileFilter = !showMobileFilter"
-        class="flex w-full items-center justify-between rounded-xl border border-gray-300 bg-white px-4 py-3 text-xs text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
-      >
-        <span class="flex items-center gap-2">
-          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+    <!-- Mobile Search + Filter -->
+    <div class="mt-4 space-y-2.5 md:hidden">
+      <div class="flex items-center gap-2">
+        <div class="relative min-w-0 flex-1">
+          <svg
+            class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="m21 21-4.3-4.3" />
           </svg>
+          <input
+            v-model="searchQuery"
+            type="search"
+            placeholder="Cari nama atau kode karyawan"
+            class="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-3.5 text-xs text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+          />
+        </div>
+        <button
+          @click="showMobileFilter = !showMobileFilter"
+          class="relative shrink-0 rounded-2xl border px-3.5 py-[11px] text-xs font-bold transition active:scale-95"
+          :class="showMobileFilter || activeFilterCount > 0
+            ? 'border-blue-600 bg-blue-600 text-white'
+            : 'border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'"
+        >
           Filter
-          <span v-if="activeFilterCount > 0" class="rounded-full bg-blue-500 px-1.5 py-0.5 text-[9px] text-white">{{ activeFilterCount }}</span>
-        </span>
-        <svg class="h-4 w-4 transition" :class="showMobileFilter && 'rotate-180'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-        </svg>
-      </button>
+          <span
+            v-if="activeFilterCount > 0"
+            class="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white"
+          >
+            {{ activeFilterCount }}
+          </span>
+        </button>
+      </div>
+
       <transition
         enter-active-class="transition-all duration-200 ease-out"
         enter-from-class="opacity-0 -translate-y-2"
@@ -91,18 +131,7 @@
         leave-from-class="opacity-100 translate-y-0"
         leave-to-class="opacity-0 -translate-y-2"
       >
-        <div v-if="showMobileFilter" class="mt-2 space-y-2 rounded-xl border border-gray-300 bg-white p-3 dark:border-gray-700 dark:bg-gray-800">
-          <div class="relative">
-            <svg class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-            <input
-              v-model="searchQuery"
-              type="text"
-              placeholder="Cari nama atau kode..."
-              class="w-full rounded-xl border border-gray-300 bg-gray-50 py-2.5 pl-10 pr-4 text-xs text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-500"
-            />
-          </div>
+        <div v-if="showMobileFilter" class="space-y-2 rounded-2xl bg-white p-3 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none">
           <SelectField
             v-model="filterPosition"
             :options="[
@@ -112,7 +141,7 @@
             ]"
             title="Pilih Jabatan"
             placeholder="Semua Jabatan"
-            button-class="flex w-full items-center justify-between rounded-xl border border-gray-300 bg-gray-50 px-3 py-2 text-xs text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+            button-class="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 dark:border-slate-600 dark:bg-slate-700 dark:text-white"
           />
           <SelectField
             v-model="filterStatus"
@@ -125,7 +154,7 @@
             ]"
             title="Pilih Status"
             placeholder="Semua Status"
-            button-class="flex w-full items-center justify-between rounded-xl border border-gray-300 bg-gray-50 px-3 py-2 text-xs text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+            button-class="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 dark:border-slate-600 dark:bg-slate-700 dark:text-white"
           />
         </div>
       </transition>
@@ -137,7 +166,19 @@
     </div>
 
     <!-- Empty State -->
-    <div v-else-if="filteredEmployees.length === 0" class="py-20 text-center">
+    <div v-else-if="filteredEmployees.length === 0" class="mt-4 rounded-3xl border border-dashed border-slate-300 bg-white py-10 text-center text-xs text-slate-400 md:hidden dark:border-slate-600 dark:bg-slate-800">
+      <p>Belum ada karyawan.</p>
+      <button
+        v-can="'hr.write'"
+        @click="openAddPage"
+        class="mt-3 rounded-full bg-blue-600 px-3.5 py-1.5 text-[11px] font-bold text-white"
+      >
+        Tambah karyawan pertama
+      </button>
+    </div>
+
+    <!-- Empty State Desktop -->
+    <div v-else-if="filteredEmployees.length === 0" class="hidden py-20 text-center md:block">
       <svg class="mx-auto mb-4 h-16 w-16 text-gray-300 dark:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
       </svg>
@@ -198,40 +239,30 @@
     </div>
 
     <!-- Mobile Card Grid -->
-    <div v-if="filteredEmployees.length > 0" class="grid grid-cols-1 gap-3 md:hidden">
+    <div v-if="filteredEmployees.length > 0" class="mt-2.5 space-y-2.5 md:hidden">
       <div
         v-for="emp in filteredEmployees"
         :key="emp.id"
         @click="router.push(`/hr/employees/${emp.id}`)"
-        class="cursor-pointer rounded-2xl border border-gray-200 bg-white p-3.5 shadow-sm transition hover:border-blue-300 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-blue-500/50"
+        class="flex cursor-pointer items-center gap-3 rounded-2xl bg-white p-3.5 shadow-[0_8px_24px_rgba(112,125,170,0.16)] transition active:scale-[0.99] dark:bg-slate-800 dark:shadow-none"
       >
-        <div class="flex items-center gap-3">
-          <div class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-blue-500/10 text-sm font-bold text-blue-600 dark:text-blue-400">
-            {{ getInitial(emp.name) }}
-          </div>
-          <div class="flex-1 min-w-0">
-            <p class="truncate text-sm font-semibold text-gray-900 dark:text-white">{{ emp.name }}</p>
-            <p class="text-[10px] text-gray-500 dark:text-gray-400">{{ emp.employee_code || '-' }}</p>
-          </div>
-          <span class="rounded-lg px-2 py-0.5 text-[9px] font-bold uppercase" :class="getStatusBadge(emp.status)">
-            {{ emp.status }}
-          </span>
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-50 text-sm font-extrabold text-blue-600 dark:bg-blue-500/15 dark:text-blue-400">
+          {{ getInitial(emp.name) }}
         </div>
-        <div class="mt-2 flex items-center gap-2 text-[10px] text-gray-500 dark:text-gray-400">
-          <span class="flex items-center gap-1">
-            <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2v-7a2 2 0 00-2-2H5a2 2 0 00-2 2v7a2 2 0 002 2z" />
-            </svg>
-            <span v-if="emp.position" class="capitalize">{{ emp.position }}</span>
-            <span v-else>-</span>
-          </span>
-          <span v-if="emp.phone" class="flex items-center gap-1">
-            <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-            </svg>
-            {{ emp.phone }}
-          </span>
+        <div class="min-w-0 flex-1">
+          <p class="truncate text-sm font-bold text-slate-900 dark:text-white">{{ emp.name }}</p>
+          <p class="mt-0.5 truncate text-[11px] text-slate-500 dark:text-slate-400">
+            {{ emp.employee_code || 'Tanpa kode' }}
+            <template v-if="emp.position"> · {{ emp.position }}</template>
+            <template v-if="emp.phone"> · {{ emp.phone }}</template>
+          </p>
         </div>
+        <span
+          class="shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold capitalize"
+          :class="getStatusBadge(emp.status)"
+        >
+          {{ emp.status }}
+        </span>
       </div>
     </div>
   </AdminLayout>
@@ -242,7 +273,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
-import MobilePageHeader from '@/components/common/MobilePageHeader.vue'
+import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
 import SelectField from '@/components/common/SelectField.vue'
 import { useHrStore } from '@/stores/hr'
 
@@ -277,6 +308,13 @@ const filteredEmployees = computed(() => {
     list = list.filter((e) => e.status === filterStatus.value)
   }
   return list
+})
+
+const employeeStats = computed(() => {
+  const list = store.employees
+  const aktif = list.filter((e) => e.status === 'aktif').length
+  const cuti = list.filter((e) => e.status === 'cuti').length
+  return { total: list.length, aktif, cuti, inactive: list.length - aktif - cuti }
 })
 
 const getInitial = (name: string) => (name || '?').charAt(0).toUpperCase()

@@ -2,12 +2,12 @@
   <AdminLayout>
     <PageBreadcrumb pageTitle="Stok Gudang" class="hidden md:block" />
     <div class="space-y-6">
-      <!-- ===== MOBILE: Header & Tombol Aksi ===== -->
-      <MobilePageHeader title="Stok Gudang">
+      <!-- ===== MOBILE: Header ===== -->
+      <MobileScreenHeader title="Gudang" :subtitle="`${stats.totalProducts} produk · ${stats.lowStock} menipis`">
         <template #actions>
           <button
             @click="openOpnameModal"
-            class="flex h-8 w-8 items-center justify-center rounded-xl border border-brand-600 bg-white text-brand-600 shadow-sm transition active:scale-95 dark:bg-gray-900"
+            class="flex h-[42px] w-[42px] items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-600 shadow-[0_2px_10px_rgba(112,125,170,0.16)] transition active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:shadow-none"
             aria-label="Stock Opname"
           >
             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -15,63 +15,85 @@
             </svg>
           </button>
           <button
+            v-can="'stock.write'"
             @click="openAdjustmentModal"
-            class="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-600 text-white shadow-md transition active:scale-95"
-            aria-label="Penyesuaian Stok"
+            class="shrink-0 rounded-2xl bg-blue-600 px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-blue-500 active:scale-95"
           >
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-            </svg>
+            + Sesuaikan
           </button>
         </template>
-      </MobilePageHeader>
+      </MobileScreenHeader>
 
-      <!-- ===== MOBILE: Metrics Strip ===== -->
-      <div
-        class="flex items-center justify-between divide-x divide-gray-200 rounded-2xl border border-gray-200 bg-white p-3 text-center md:hidden dark:divide-gray-800 dark:border-gray-800 dark:bg-white/[0.03]"
-      >
-        <div class="flex-1 px-1">
-          <span class="block text-[10px] font-medium text-gray-500 dark:text-gray-400">Total Jenis</span>
-          <span class="mt-0.5 block text-sm font-extrabold text-gray-900 dark:text-white">{{ stats.totalProducts }}</span>
+      <!-- ===== MOBILE: Ringkasan persediaan ===== -->
+      <section class="mt-4 rounded-3xl bg-blue-600 p-4 text-white shadow-md md:hidden">
+        <div class="flex items-center justify-between">
+          <p class="text-[11px] font-medium text-blue-100">Total nilai persediaan</p>
+          <span class="rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-bold">{{ stats.totalStock }} pcs</span>
         </div>
-        <div class="flex-1 px-1">
-          <span class="block text-[10px] font-medium text-gray-500 dark:text-gray-400">Total Fisik</span>
-          <span class="mt-0.5 block text-sm font-extrabold text-success-500">{{ stats.totalStock }}</span>
+        <p class="mt-2 text-2xl font-extrabold leading-none tracking-tight">{{ formatRupiahShort(stats.inventoryValue) }}</p>
+        <div class="mt-4 grid grid-cols-2 gap-1.5 text-[11px]">
+          <div class="rounded-2xl bg-white/15 px-2.5 py-2">
+            <p class="text-blue-100">Menipis / habis</p>
+            <p class="mt-0.5 font-extrabold">{{ stats.lowStock }} / {{ stats.outOfStock }}</p>
+          </div>
+          <div class="rounded-2xl bg-white/15 px-2.5 py-2">
+            <p class="text-blue-100">Jenis produk</p>
+            <p class="mt-0.5 font-extrabold">{{ stats.totalProducts }}</p>
+          </div>
         </div>
-        <div class="flex-1 px-1">
-          <span class="block text-[10px] font-medium text-warning-500">Menipis</span>
-          <span class="mt-0.5 block text-sm font-extrabold text-warning-500">{{ stats.lowStock }}</span>
-        </div>
-        <div class="flex-1 px-1">
-          <span class="block text-[10px] font-medium text-gray-500 dark:text-gray-400">Habis</span>
-          <span class="mt-0.5 block text-sm font-extrabold text-gray-900 dark:text-white">{{ stats.outOfStock }}</span>
-        </div>
-      </div>
+      </section>
+
+      <!-- ===== MOBILE: Menu modul gudang ===== -->
+      <section class="mt-3 grid grid-cols-2 gap-3 md:hidden">
+        <button
+          v-for="menu in mobileMenus"
+          :key="menu.title"
+          @click="handleMobileMenu(menu)"
+          class="rounded-3xl bg-white p-3.5 text-left shadow-[0_8px_24px_rgba(112,125,170,0.16)] transition active:scale-95 dark:bg-slate-800 dark:shadow-none"
+        >
+          <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path :d="menu.icon" />
+            </svg>
+          </span>
+          <p class="mt-2.5 text-sm font-bold text-slate-900 dark:text-white">{{ menu.title }}</p>
+          <p class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">{{ menu.desc }}</p>
+        </button>
+      </section>
 
       <!-- ===== MOBILE: Search & Filter Chips ===== -->
-      <div class="space-y-2.5 md:hidden">
+      <div class="mt-4 space-y-2.5 md:hidden">
         <div class="relative">
-          <svg class="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          <svg
+            class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="m21 21-4.3-4.3" />
           </svg>
           <input
             v-model="mobileSearch"
-            type="text"
-            placeholder="Cari nama produk, SKU..."
-            class="w-full rounded-2xl border border-gray-200 bg-white pl-10 pr-4 py-2.5 text-xs text-gray-900 placeholder-gray-400 focus:border-brand-500 focus:outline-none dark:border-gray-800 dark:bg-white/[0.03] dark:text-white"
+            type="search"
+            placeholder="Cari nama produk atau SKU"
+            class="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-3.5 text-xs text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
           />
         </div>
 
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs">
+        <div class="no-scrollbar flex items-center gap-2 overflow-x-auto">
           <button
             v-for="chip in mobileFilterChips"
             :key="chip.value"
             @click="mobileFilter = chip.value"
-            class="whitespace-nowrap rounded-xl px-3.5 py-1.5 font-semibold transition"
+            class="shrink-0 rounded-full border px-3.5 py-1.5 text-[11px] font-bold transition"
             :class="
               mobileFilter === chip.value
-                ? 'bg-brand-600 text-white shadow-sm'
-                : 'border border-gray-200 bg-white text-gray-500 dark:border-gray-800 dark:bg-white/[0.03] dark:text-gray-400'
+                ? 'border-blue-600 bg-blue-600 text-white'
+                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
             "
           >
             {{ chip.label }} ({{ chip.count }})
@@ -143,45 +165,35 @@
       </div>
 
       <!-- ===== MOBILE: List Produk ===== -->
-      <div class="space-y-2.5 md:hidden">
+      <div class="mt-2.5 space-y-2.5 md:hidden">
         <div
           v-if="mobileFilteredProducts.length === 0"
-          class="rounded-2xl border border-dashed border-gray-300 bg-white p-6 text-center dark:border-gray-700 dark:bg-white/[0.03]"
+          class="rounded-3xl border border-dashed border-slate-300 bg-white py-10 text-center text-xs text-slate-400 dark:border-slate-600 dark:bg-slate-800"
         >
-          <p class="text-sm text-gray-500 dark:text-gray-400">Tidak ada produk yang cocok.</p>
+          Tidak ada produk yang cocok.
         </div>
 
         <div
           v-for="product in mobileFilteredProducts.slice((mobilePage - 1) * 8, mobilePage * 8)"
           :key="product.id"
           @click="router.push(`/stock/${product.id}`)"
-          class="relative flex cursor-pointer items-center justify-between rounded-2xl border border-gray-200 bg-white p-3.5 transition active:scale-[0.99] dark:border-gray-800 dark:bg-white/[0.03]"
-          :class="
-            product.stock === 0
-              ? 'border-error-500/30'
-              : product.stock <= (product.minimum_stock || 10)
-                ? 'border-warning-500/30'
-                : ''
-          "
+          class="flex cursor-pointer items-center justify-between gap-3 rounded-2xl bg-white p-3.5 shadow-[0_8px_24px_rgba(112,125,170,0.16)] transition active:scale-[0.99] dark:bg-slate-800 dark:shadow-none"
         >
-          <div class="max-w-[62%] space-y-0.5">
-            <h2 class="text-xs font-bold leading-snug text-gray-900 dark:text-white">
+          <div class="min-w-0 flex-1">
+            <h2 class="truncate text-sm font-bold text-slate-900 dark:text-white">
               {{ product.name }}
             </h2>
-            <p class="text-[10px] text-gray-500 dark:text-gray-400">
-              {{ product.category?.name || '-' }} • SKU: {{ product.sku || '-' }}
+            <p class="mt-0.5 truncate text-[11px] text-slate-500 dark:text-slate-400">
+              {{ product.category?.name || 'Tanpa kategori' }} · {{ product.sku || 'Tanpa SKU' }}
             </p>
           </div>
-          <div class="flex items-center gap-1.5">
+          <div class="flex shrink-0 items-center gap-1.5">
             <div class="text-right">
-              <span
-                class="block text-xs font-bold"
-                :class="stockTextClass(product)"
-              >
-                {{ product.stock }} Pcs
+              <span class="block text-xs font-extrabold" :class="stockTextClass(product)">
+                {{ product.stock }} {{ product.unit || 'pcs' }}
               </span>
               <span
-                class="mt-0.5 inline-block rounded border px-1.5 py-0.5 text-[9px] font-medium"
+                class="mt-0.5 inline-block rounded-md border px-1.5 py-0.5 text-[10px] font-bold"
                 :class="stockBadgeClass(product)"
               >
                 {{ stockBadgeLabel(product) }}
@@ -190,7 +202,7 @@
             <button
               type="button"
               @click.stop="openProductMenu(product)"
-              class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl text-gray-400 transition active:bg-gray-100 dark:text-gray-500 dark:active:bg-white/[0.06]"
+              class="-mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-700 dark:hover:text-slate-300"
               aria-label="Aksi stok"
             >
               <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
@@ -204,16 +216,16 @@
       <!-- ===== MOBILE: Paginasi ===== -->
       <div
         v-if="mobileFilteredProducts.length > 8"
-        class="flex items-center justify-between pt-1 text-xs md:hidden"
+        class="mt-2.5 flex items-center justify-between rounded-2xl bg-white p-3 shadow-[0_8px_24px_rgba(112,125,170,0.16)] text-xs md:hidden dark:bg-slate-800 dark:shadow-none"
       >
-        <span class="text-[11px] text-gray-500 dark:text-gray-400">
-          Hal. <span class="font-bold text-gray-900 dark:text-white">{{ mobilePage }}</span> dari {{ mobileTotalPages }}
+        <span class="text-[11px] text-slate-500 dark:text-slate-400">
+          Hal. <span class="font-bold text-slate-900 dark:text-white">{{ mobilePage }}</span> dari {{ mobileTotalPages }}
         </span>
-        <div class="flex gap-1.5">
+        <div class="flex gap-2">
           <button
             :disabled="mobilePage <= 1"
             :class="mobilePage <= 1 ? 'cursor-not-allowed opacity-40' : ''"
-            class="rounded-xl border border-gray-300 bg-white px-3 py-1.5 text-gray-600 transition active:scale-95 dark:border-gray-800 dark:bg-white/[0.03] dark:text-gray-400"
+            class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 font-bold text-slate-600 transition active:scale-95 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
             @click="mobilePage--"
           >
             « Prev
@@ -221,7 +233,7 @@
           <button
             :disabled="mobilePage >= mobileTotalPages"
             :class="mobilePage >= mobileTotalPages ? 'cursor-not-allowed opacity-40' : ''"
-            class="rounded-xl border border-gray-300 bg-white px-3 py-1.5 text-gray-600 transition active:scale-95 dark:border-gray-800 dark:bg-white/[0.03] dark:text-gray-400"
+            class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 font-bold text-slate-600 transition active:scale-95 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
             @click="mobilePage++"
           >
             Next »
@@ -499,7 +511,7 @@ import { useRouter } from 'vue-router'
 import DataTable from '@/components/tables/DataTable.vue'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
-import MobilePageHeader from '@/components/common/MobilePageHeader.vue'
+import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
 import StockAdjustmentModal from './StockAdjustmentModal.vue'
 import StockOpnameModal from './StockOpnameModal.vue'
 import { useProductsStore } from '@/stores/products'
@@ -554,13 +566,59 @@ const categoryOptions = computed(() => [
   }))
 ])
 
+const mobileMenus = [
+  {
+    to: '/stock/movements',
+    title: 'Riwayat Mutasi',
+    desc: 'Keluar-masuk stok',
+    icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z',
+  },
+  {
+    action: 'opname',
+    title: 'Stock Opname',
+    desc: 'Hitung fisik stok',
+    icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4',
+  },
+  {
+    action: 'adjust',
+    title: 'Penyesuaian',
+    desc: 'Koreksi stok manual',
+    icon: 'M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z',
+  },
+  {
+    to: '/notifications',
+    title: 'Notifikasi Stok',
+    desc: 'Produk menipis & habis',
+    icon: 'M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0a3 3 0 11-6 0',
+  },
+]
+
+const handleMobileMenu = (menu: { to?: string; action?: string }) => {
+  if (menu.to) {
+    router.push(menu.to)
+  } else if (menu.action === 'opname') {
+    openOpnameModal()
+  } else if (menu.action === 'adjust') {
+    openAdjustmentModal()
+  }
+}
+
+const formatRupiahShort = (value: number) => {
+  const n = Number(value || 0)
+  if (n >= 1_000_000_000) return `Rp ${(n / 1_000_000_000).toFixed(1)} M`
+  if (n >= 1_000_000) return `Rp ${(n / 1_000_000).toFixed(1)} Jt`
+  if (n >= 1_000) return `Rp ${Math.round(n / 1_000)} Rb`
+  return `Rp ${Math.round(n)}`
+}
+
 const stats = computed(() => {
   const products = productsStore.products
   return {
     totalProducts: products.length,
     totalStock: products.reduce((sum, p) => sum + (p.stock || 0), 0),
     lowStock: products.filter(p => p.stock > 0 && p.stock <= (p.minimum_stock || 10)).length,
-    outOfStock: products.filter(p => p.stock === 0).length
+    outOfStock: products.filter(p => p.stock === 0).length,
+    inventoryValue: products.reduce((sum, p) => sum + (p.stock || 0) * Number(p.price_buy || 0), 0),
   }
 })
 

@@ -3,7 +3,7 @@
     <PageBreadcrumb pageTitle="Detail Goods Receipt" class="hidden md:block" />
 
     <!-- Mobile Header -->
-    <MobilePageHeader :title="grn?.grn_number || 'Detail GRN'" subtitle="Penerimaan Barang" @back="$router.back()" />
+    <MobileScreenHeader class="mb-4" :title="grn?.grn_number || 'Detail GRN'" subtitle="Penerimaan Barang" @back="$router.back()" />
 
     <!-- Loading -->
     <div v-if="loading" class="flex items-center justify-center py-20">
@@ -58,12 +58,12 @@
         </div>
         <!-- Mobile -->
         <div class="space-y-2 md:hidden">
-          <div v-for="it in grn.items" :key="it.id" class="rounded-xl border border-gray-200 p-3 dark:border-gray-700">
+          <div v-for="it in grn.items" :key="it.id" class="rounded-2xl bg-slate-50 p-3 dark:bg-slate-700/40">
             <div class="flex justify-between gap-2">
-              <p class="text-xs font-semibold text-gray-900 dark:text-white">{{ it.product_name }}</p>
-              <p class="text-xs font-bold text-gray-900 dark:text-white">{{ formatRupiah(it.subtotal) }}</p>
+              <p class="text-xs font-bold text-slate-900 dark:text-white">{{ it.product_name }}</p>
+              <p class="text-xs font-extrabold text-slate-900 dark:text-white">{{ formatRupiah(it.subtotal) }}</p>
             </div>
-            <p class="mt-1 text-[10px] text-gray-500 dark:text-gray-400">
+            <p class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
               Terima {{ it.quantity_received }}<span v-if="it.quantity_rejected"> · rusak {{ it.quantity_rejected }}</span> x {{ formatRupiah(it.price) }}
             </p>
           </div>
@@ -103,7 +103,7 @@ import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
-import MobilePageHeader from '@/components/common/MobilePageHeader.vue'
+import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
 import { usePurchasingStore } from '@/stores/purchasing'
 import type { GoodsReceipt } from '@/types/database'
 

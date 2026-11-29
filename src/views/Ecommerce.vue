@@ -1,7 +1,7 @@
 <template>
   <admin-layout>
     <PageBreadcrumb pageTitle="Dashboard" class="hidden md:block" />
-    <div class="space-y-6 px-4 md:px-0">
+    <div class="space-y-6">
       <!-- Mobile Dashboard -->
       <div class="md:hidden">
         <MobileHomeDashboard

@@ -3,14 +3,14 @@
     <PageBreadcrumb pageTitle="Kendaraan" class="hidden md:block" />
 
     <!-- Mobile Header -->
-    <MobilePageHeader title="Kendaraan" subtitle="Kelola armada">
+    <MobileScreenHeader title="Kendaraan" subtitle="Kelola armada">
       <template #actions>
         v-can="'shipping.write'"
-        <button @click="openForm()" class="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm hover:bg-blue-500 active:scale-95">
+        <button @click="openForm()" class="flex h-9 w-9 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-[0_2px_10px_rgba(112,125,170,0.16)] transition hover:bg-blue-500 active:scale-95 dark:shadow-none">
           <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
         </button>
       </template>
-    </MobilePageHeader>
+    </MobileScreenHeader>
 
     <!-- Desktop Header -->
     <div class="mb-4 hidden items-center justify-between md:flex">
@@ -89,8 +89,8 @@
       <div class="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-blue-500 border-t-transparent"></div>
     </div>
 
-    <div v-else-if="store.vehicles.length === 0" class="rounded-2xl border border-gray-200 bg-white p-10 text-center dark:border-gray-800 dark:bg-gray-900">
-      <p class="text-sm text-gray-500 dark:text-gray-400">Belum ada kendaraan.</p>
+    <div v-else-if="store.vehicles.length === 0" class="rounded-3xl border border-dashed border-slate-300 bg-white py-10 text-center text-xs text-slate-400 dark:border-slate-600 dark:bg-slate-800">
+      Belum ada kendaraan.
     </div>
 
     <!-- Desktop Table -->
@@ -123,20 +123,20 @@
     </div>
 
     <!-- Mobile Cards -->
-    <div v-else class="grid grid-cols-1 gap-3 md:hidden">
-      <div v-for="v in store.vehicles" :key="v.id" class="rounded-2xl border border-gray-200 bg-white p-3.5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-sm font-semibold text-gray-900 dark:text-white">{{ v.plate_number }}</p>
-            <p class="text-[10px] text-gray-500 dark:text-gray-400">{{ v.vehicle_type }}{{ v.brand ? ' · ' + v.brand : '' }}</p>
+    <div v-else class="grid grid-cols-1 gap-2.5 md:hidden">
+      <div v-for="v in store.vehicles" :key="v.id" class="rounded-2xl bg-white p-3.5 shadow-[0_8px_24px_rgba(112,125,170,0.16)] transition active:scale-[0.99] dark:bg-slate-800 dark:shadow-none">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <p class="truncate text-sm font-bold text-slate-900 dark:text-white">{{ v.plate_number }}</p>
+            <p class="mt-0.5 truncate text-[11px] text-slate-500 dark:text-slate-400">{{ v.vehicle_type }}{{ v.brand ? ' · ' + v.brand : '' }}</p>
           </div>
-          <span class="rounded-lg px-2 py-0.5 text-[9px] font-bold uppercase" :class="getStatusBadge(v.status)">{{ v.status }}</span>
+          <span class="shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold" :class="getStatusBadge(v.status)">{{ v.status }}</span>
         </div>
-        <div class="mt-1 flex items-center justify-between">
-          <p class="text-[10px] text-gray-500 dark:text-gray-400">{{ formatNumber(v.capacity_kg) }} kg</p>
+        <div class="mt-2 flex items-center justify-between border-t border-slate-100 pt-2.5 dark:border-slate-700">
+          <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">{{ formatNumber(v.capacity_kg) }} kg</p>
           <div class="flex gap-2">
-            <button @click="editVehicle(v)" class="rounded-lg border border-gray-300 px-2.5 py-1 text-[9px] font-medium text-gray-600 hover:bg-gray-100 dark:border-gray-600 dark:text-gray-400 dark:hover:bg-gray-800">Edit</button>
-            <button @click="handleDelete(v.id)" class="rounded-lg border border-red-300 px-2.5 py-1 text-[9px] font-medium text-red-600 hover:bg-red-50 dark:border-red-500/30 dark:text-red-400 dark:hover:bg-red-500/10">Hapus</button>
+            <button @click="editVehicle(v)" class="rounded-xl bg-blue-50 px-3 py-1.5 text-[11px] font-bold text-blue-600 active:scale-95 dark:bg-blue-500/15 dark:text-blue-400">Edit</button>
+            <button @click="handleDelete(v.id)" class="rounded-2xl border border-rose-200 px-3 py-1.5 text-[11px] font-bold text-rose-600 active:scale-95 dark:border-rose-500/30 dark:text-rose-400">Hapus</button>
           </div>
         </div>
       </div>
@@ -150,7 +150,7 @@ import { useToast } from '@/composables/useToast'
 import { ref, reactive, onMounted, computed } from 'vue'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
-import MobilePageHeader from '@/components/common/MobilePageHeader.vue'
+import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
 import SelectField from '@/components/common/SelectField.vue'
 import { useShippingStore } from '@/stores/shipping'
 

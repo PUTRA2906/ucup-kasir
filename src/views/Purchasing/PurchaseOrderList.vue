@@ -3,19 +3,17 @@
     <PageBreadcrumb pageTitle="Purchase Order" class="hidden md:block" />
 
     <!-- Mobile Header -->
-    <MobilePageHeader title="Purchase Order" subtitle="Pesanan Pembelian">
+    <MobileScreenHeader title="Purchase Order" :subtitle="`${filteredPOs.length} pesanan pembelian`">
       <template #actions>
         <button
           v-can="'purchasing.write'"
           @click="$router.push('/purchasing/pos/add')"
-          class="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-600 text-white hover:bg-blue-500"
+          class="shrink-0 rounded-2xl bg-blue-600 px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-blue-500 active:scale-95"
         >
-          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-          </svg>
+          + PO
         </button>
       </template>
-    </MobilePageHeader>
+    </MobileScreenHeader>
 
     <!-- Desktop Header -->
     <div class="mb-4 hidden items-center justify-between md:flex">
@@ -43,8 +41,20 @@
         <p class="text-sm text-red-600 dark:text-red-400">{{ store.error }}</p>
       </div>
 
-      <!-- Empty -->
-      <div v-if="!store.error && store.purchaseOrders.length === 0" class="rounded-2xl border border-gray-200 bg-white p-8 text-center dark:border-gray-800 dark:bg-gray-900">
+      <!-- Empty: mobile -->
+      <div v-if="!store.error && store.purchaseOrders.length === 0" class="rounded-3xl border border-dashed border-slate-300 bg-white py-10 text-center text-xs text-slate-400 md:hidden dark:border-slate-600 dark:bg-slate-800">
+        <p>Belum ada Purchase Order.</p>
+        <button
+          v-can="'purchasing.write'"
+          @click="$router.push('/purchasing/pos/add')"
+          class="mt-3 rounded-full bg-blue-600 px-3.5 py-1.5 text-[11px] font-bold text-white"
+        >
+          Buat PO pertama
+        </button>
+      </div>
+
+      <!-- Empty: desktop -->
+      <div v-if="!store.error && store.purchaseOrders.length === 0" class="hidden rounded-2xl border border-gray-200 bg-white p-8 text-center md:block dark:border-gray-800 dark:bg-gray-900">
         <div class="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-500/10">
           <svg class="h-7 w-7 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -63,16 +73,16 @@
       <!-- PO List -->
       <div v-else-if="store.purchaseOrders.length > 0" class="space-y-3">
         <!-- Filter Chips -->
-        <div class="flex items-center gap-2 overflow-x-auto pb-1">
+        <div class="-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1">
           <button
             v-for="opt in statusOptions"
             :key="opt.value"
             @click="statusFilter = opt.value"
             :class="[
-              'flex-shrink-0 rounded-lg border px-3 py-1.5 text-[11px] font-medium transition-colors',
+              'shrink-0 rounded-full border px-3.5 py-1.5 text-[11px] font-bold transition',
               statusFilter === opt.value
-                ? 'border-blue-500 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400'
-                : 'border-gray-300 bg-white text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300'
+                ? 'border-blue-600 bg-blue-600 text-white'
+                : 'border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
             ]"
           >
             {{ opt.label }}
@@ -153,21 +163,21 @@
           <div
             v-for="po in filteredPOs"
             :key="po.id"
-            class="rounded-xl border border-gray-200 bg-white p-3 shadow-sm dark:border-gray-800 dark:bg-gray-900"
+            class="rounded-2xl bg-white p-3.5 shadow-[0_8px_24px_rgba(112,125,170,0.16)] transition active:scale-[0.99] dark:bg-slate-800 dark:shadow-none"
             @click="$router.push(`/purchasing/pos/${po.id}`)"
           >
-            <div class="flex items-start justify-between">
-              <div class="flex-1 min-w-0">
-                <p class="font-mono text-xs font-bold text-blue-600 dark:text-blue-400">{{ po.po_number }}</p>
-                <p class="text-xs font-semibold text-gray-900 dark:text-white">{{ po.supplier_name || 'Tanpa supplier' }}</p>
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <p class="font-mono text-xs font-extrabold text-blue-600 dark:text-blue-400">{{ po.po_number }}</p>
+                <p class="mt-0.5 truncate text-sm font-bold text-slate-900 dark:text-white">{{ po.supplier_name || 'Tanpa supplier' }}</p>
               </div>
-              <span class="rounded-lg px-2 py-0.5 text-[9px] font-bold uppercase" :class="getStatusBadge(po.status)">
+              <span class="shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase" :class="getStatusBadge(po.status)">
                 {{ getStatusLabel(po.status) }}
               </span>
             </div>
-            <div class="mt-2 flex items-center justify-between border-t border-gray-200 pt-2 dark:border-gray-700">
-              <span class="text-[10px] text-gray-500 dark:text-gray-400">{{ formatDate(po.po_date) }}</span>
-              <span class="text-xs font-bold text-gray-900 dark:text-white">{{ formatRupiah(po.total) }}</span>
+            <div class="mt-2.5 flex items-center justify-between border-t border-slate-100 pt-2.5 dark:border-slate-700">
+              <span class="text-[11px] text-slate-500 dark:text-slate-400">{{ formatDate(po.po_date) }}</span>
+              <span class="text-xs font-extrabold text-slate-900 dark:text-white">{{ formatRupiah(po.total) }}</span>
             </div>
           </div>
         </div>
@@ -182,7 +192,7 @@ import { useToast } from '@/composables/useToast'
 import { ref, computed, onMounted } from 'vue'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
-import MobilePageHeader from '@/components/common/MobilePageHeader.vue'
+import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
 import { usePurchasingStore } from '@/stores/purchasing'
 import type { PurchaseOrder } from '@/types/database'
 

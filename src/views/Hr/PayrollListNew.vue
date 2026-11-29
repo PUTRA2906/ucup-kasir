@@ -3,16 +3,16 @@
     <PageBreadcrumb pageTitle="Slip Gaji" class="hidden md:block" />
 
     <!-- Mobile Header -->
-    <MobilePageHeader title="Slip Gaji" :subtitle="`${filteredPayrolls.length} slip gaji`">
+    <MobileScreenHeader title="Slip Gaji" :subtitle="`${filteredPayrolls.length} slip gaji`" class="mb-4">
       <template #actions>
         <button
           @click="showCreateForm = true"
-          class="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm hover:bg-blue-500 active:scale-95"
+          class="shrink-0 rounded-2xl bg-blue-600 px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-blue-500 active:scale-95"
         >
-          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
+          + Slip
         </button>
       </template>
-    </MobilePageHeader>
+    </MobileScreenHeader>
 
     <!-- Desktop Header -->
     <div class="mb-4 hidden items-center justify-between md:flex">
@@ -33,7 +33,7 @@
           v-model="filterSearch"
           type="text"
           placeholder="Cari karyawan atau kode..."
-          class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:placeholder-gray-500"
+          class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white md:border-gray-300 md:bg-white md:py-2 md:text-gray-900 md:placeholder-gray-400 md:focus:ring-2 md:focus:ring-blue-200 md:dark:border-gray-700 md:dark:bg-gray-900 md:dark:text-white md:dark:placeholder-gray-500"
         />
       </div>
       <div>
@@ -42,7 +42,7 @@
           v-model:end="filterEndDate"
           title="Filter Periode"
           placeholder="Semua periode"
-          button-class="flex w-full items-center justify-between rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+          button-class="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white md:border-gray-300 md:bg-white md:py-2 md:text-gray-900 md:dark:border-gray-700 md:dark:bg-gray-900 md:dark:text-white"
         />
       </div>
     </div>
@@ -52,8 +52,14 @@
       <div class="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-blue-500 border-t-transparent"></div>
     </div>
 
-    <!-- Empty State -->
-    <div v-else-if="filteredPayrolls.length === 0" class="rounded-2xl border border-gray-200 bg-white p-10 text-center dark:border-gray-800 dark:bg-gray-900">
+    <!-- Empty State: mobile -->
+    <div v-else-if="filteredPayrolls.length === 0" class="rounded-3xl border border-dashed border-slate-300 bg-white py-10 text-center text-xs text-slate-400 md:hidden dark:border-slate-600 dark:bg-slate-800">
+      <p>Belum ada slip gaji.</p>
+      <button @click="showCreateForm = true" class="mt-3 rounded-full bg-blue-600 px-3.5 py-1.5 text-[11px] font-bold text-white">+ Buat Slip Gaji</button>
+    </div>
+
+    <!-- Empty State: desktop -->
+    <div v-else-if="filteredPayrolls.length === 0" class="hidden rounded-2xl border border-gray-200 bg-white p-10 text-center md:block dark:border-gray-800 dark:bg-gray-900">
       <p class="text-sm text-gray-500 dark:text-gray-400">Belum ada slip gaji.</p>
       <button @click="showCreateForm = true" class="mt-3 rounded-xl bg-blue-600 px-4 py-2 text-xs font-medium text-white hover:bg-blue-500">+ Buat Slip Gaji</button>
     </div>
@@ -121,24 +127,24 @@
     </div>
 
     <!-- Mobile Cards -->
-    <div v-if="filteredPayrolls.length > 0" class="space-y-3 pb-4 md:hidden">
+    <div v-if="filteredPayrolls.length > 0" class="space-y-2.5 pb-4 md:hidden">
       <div
         v-for="p in filteredPayrolls"
         :key="p.id"
-        class="rounded-2xl border border-gray-200 bg-white p-3.5 shadow-sm dark:border-gray-800 dark:bg-gray-900"
+        class="rounded-2xl bg-white p-3.5 shadow-[0_8px_24px_rgba(112,125,170,0.16)] transition active:scale-[0.99] dark:bg-slate-800 dark:shadow-none"
       >
-        <div class="flex items-start justify-between">
-          <div class="flex-1 min-w-0">
-            <p class="text-xs font-bold text-blue-600 dark:text-blue-400">{{ p.period_code }}</p>
-            <p class="text-[10px] text-gray-500 dark:text-gray-400">{{ p.employee?.name || '-' }}</p>
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <p class="font-mono text-[11px] font-extrabold text-blue-600 dark:text-blue-400">{{ p.period_code }}</p>
+            <p class="mt-0.5 truncate text-sm font-bold text-slate-900 dark:text-white">{{ p.employee?.name || '-' }}</p>
           </div>
-          <div class="flex items-center gap-2 flex-shrink-0">
-            <span class="rounded-full px-2 py-0.5 text-[10px] font-medium" :class="getStatusBadge(p.status)">
+          <div class="flex flex-shrink-0 items-center gap-1.5">
+            <span class="rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase" :class="getStatusBadge(p.status)">
               {{ p.status === 'paid' ? 'Dibayar' : 'Draft' }}
             </span>
             <button
               @click="toggleExpand(p.id)"
-              class="rounded-lg p-1 text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
+              class="rounded-lg p-1 text-slate-400 active:scale-95 dark:text-slate-500"
             >
               <svg
                 class="h-4 w-4 transition-transform"
@@ -154,41 +160,39 @@
         </div>
 
         <!-- Collapsed View -->
-        <div v-if="!expandedCards.includes(p.id)" class="mt-2">
-          <div class="flex items-center justify-between">
-            <p class="text-[10px] text-gray-500 dark:text-gray-400">{{ formatDate(p.period_start) }} - {{ formatDate(p.period_end) }}</p>
-            <p class="text-sm font-bold text-gray-900 dark:text-white">{{ formatCurrency(p.total_net) }}</p>
-          </div>
+        <div v-if="!expandedCards.includes(p.id)" class="mt-2.5 flex items-center justify-between border-t border-slate-100 pt-2.5 dark:border-slate-700">
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">{{ formatDate(p.period_start) }} - {{ formatDate(p.period_end) }}</p>
+          <p class="text-sm font-extrabold text-slate-900 dark:text-white">{{ formatCurrency(p.total_net) }}</p>
         </div>
 
         <!-- Expanded View -->
-        <div v-else class="mt-2 space-y-2">
-          <div class="border-t border-gray-100 pt-2 dark:border-gray-800">
-            <p class="text-[10px] text-gray-500 dark:text-gray-400 mb-1">{{ formatDate(p.period_start) }} - {{ formatDate(p.period_end) }}</p>
-            <div class="grid grid-cols-2 gap-2 text-[10px]">
+        <div v-else class="mt-2.5 space-y-2.5">
+          <div class="border-t border-slate-100 pt-2.5 dark:border-slate-700">
+            <p class="mb-1.5 text-[11px] text-slate-500 dark:text-slate-400">{{ formatDate(p.period_start) }} - {{ formatDate(p.period_end) }}</p>
+            <div class="grid grid-cols-2 divide-x divide-slate-100 rounded-2xl bg-slate-50 py-2 text-center dark:divide-slate-700 dark:bg-slate-700/40">
               <div>
-                <p class="text-gray-500 dark:text-gray-400">Gaji</p>
-                <p class="font-medium text-gray-900 dark:text-white">{{ formatCurrency(p.incentive_amount) }}</p>
+                <p class="text-[10px] font-medium text-slate-500 dark:text-slate-400">Gaji</p>
+                <p class="mt-0.5 text-xs font-extrabold text-slate-900 dark:text-white">{{ formatCurrency(p.incentive_amount) }}</p>
               </div>
               <div>
-                <p class="text-gray-500 dark:text-gray-400">Pot. Kasbon</p>
-                <p class="font-medium text-red-600 dark:text-red-400">{{ formatCurrency(p.kasbon_deduction) }}</p>
+                <p class="text-[10px] font-medium text-slate-500 dark:text-slate-400">Pot. Kasbon</p>
+                <p class="mt-0.5 text-xs font-extrabold text-rose-600 dark:text-rose-400">{{ formatCurrency(p.kasbon_deduction) }}</p>
               </div>
-              <div>
-                <p class="text-gray-500 dark:text-gray-400">Gaji Bersih</p>
-                <p class="font-bold text-gray-900 dark:text-white">{{ formatCurrency(p.total_net) }}</p>
-              </div>
+            </div>
+            <div class="mt-2 flex items-center justify-between rounded-xl bg-blue-50 px-3 py-2 dark:bg-blue-500/15">
+              <span class="text-[11px] font-bold text-blue-700 dark:text-blue-300">Gaji Bersih</span>
+              <span class="text-sm font-extrabold text-blue-700 dark:text-blue-300">{{ formatCurrency(p.total_net) }}</span>
             </div>
 
             <!-- Detail Gaji -->
             <div
               v-if="p.incentive_details && p.incentive_details.length > 0"
-              class="mt-2 rounded-xl border border-gray-100 bg-gray-50 dark:border-gray-800 dark:bg-gray-800/50"
+              class="mt-2 overflow-hidden rounded-xl bg-slate-50 dark:bg-slate-700/40"
             >
-              <p class="border-b border-gray-100 px-3 py-1.5 text-[10px] font-semibold text-gray-600 dark:border-gray-800 dark:text-gray-400">
+              <p class="border-b border-slate-100 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:border-slate-700 dark:text-slate-400">
                 Detail Gaji
               </p>
-              <div class="divide-y divide-gray-100 dark:divide-gray-800">
+              <div class="divide-y divide-slate-100 dark:divide-slate-700/60">
                 <div
                   v-for="(detail, idx) in p.incentive_details"
                   :key="idx"
@@ -205,18 +209,18 @@
                         >
                           {{ detail.type === 'loader' ? 'Loader' : 'Driver' }}
                         </span>
-                        <span class="text-[10px] font-medium text-gray-700 dark:text-gray-300">
+                        <span class="text-[10px] font-semibold text-slate-700 dark:text-slate-300">
                           {{ detail.do_number }}
                         </span>
-                        <span class="text-[9px] text-gray-400 dark:text-gray-500">
+                        <span class="text-[9px] text-slate-400 dark:text-slate-500">
                           {{ formatDate(detail.date) }}
                         </span>
                       </div>
-                      <p class="mt-0.5 text-[9px] leading-relaxed text-gray-500 dark:text-gray-400">
+                      <p class="mt-0.5 text-[9px] leading-relaxed text-slate-500 dark:text-slate-400">
                         {{ detail.description }}
                       </p>
                     </div>
-                    <p class="flex-shrink-0 text-[10px] font-semibold text-gray-900 dark:text-white">
+                    <p class="flex-shrink-0 text-[10px] font-bold text-slate-900 dark:text-white">
                       {{ formatCurrency(detail.amount) }}
                     </p>
                   </div>
@@ -225,23 +229,23 @@
             </div>
           </div>
 
-          <div class="flex gap-2 border-t border-gray-100 pt-2 dark:border-gray-800">
+          <div class="flex gap-1.5 border-t border-slate-100 pt-2.5 dark:border-slate-700">
             <button
               @click="router.push(`/hr/payroll/print/${p.id}`)"
-              class="flex-1 rounded-lg bg-blue-100 px-3 py-1.5 text-[11px] font-medium text-blue-700 hover:bg-blue-200 active:scale-95 dark:bg-blue-500/20 dark:text-blue-400"
+              class="flex-1 rounded-xl bg-blue-50 px-3 py-1.5 text-[11px] font-bold text-blue-600 active:scale-95 dark:bg-blue-500/15 dark:text-blue-400"
             >
               Cetak
             </button>
             <button
               v-if="p.status === 'draft'"
               @click="handlePostJournal(p.id)"
-              class="flex-1 rounded-lg bg-emerald-100 px-3 py-1.5 text-[11px] font-medium text-emerald-700 hover:bg-emerald-200 active:scale-95 dark:bg-emerald-500/20 dark:text-emerald-400"
+              class="flex-1 rounded-xl bg-emerald-50 px-3 py-1.5 text-[11px] font-bold text-emerald-600 active:scale-95 dark:bg-emerald-500/15 dark:text-emerald-400"
             >
               Bayar & Jurnal
             </button>
             <button
               @click="handleDelete(p.id)"
-              class="flex-1 rounded-lg bg-red-100 px-3 py-1.5 text-[11px] font-medium text-red-700 hover:bg-red-200 active:scale-95 dark:bg-red-500/20 dark:text-red-400"
+              class="flex-1 rounded-xl bg-rose-50 px-3 py-1.5 text-[11px] font-bold text-rose-600 active:scale-95 dark:bg-rose-500/15 dark:text-rose-400"
             >
               Hapus
             </button>
@@ -262,7 +266,7 @@ import { useConfirm } from '@/composables/useConfirm'
 import { useToast } from '@/composables/useToast'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
-import MobilePageHeader from '@/components/common/MobilePageHeader.vue'
+import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
 import DateRangeField from '@/components/common/DateRangeField.vue'
 import CreatePayrollForm from '@/components/hr/CreatePayrollForm.vue'
 import { useHrStore } from '@/stores/hr'

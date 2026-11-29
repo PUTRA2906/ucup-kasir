@@ -37,7 +37,7 @@ import { agingReceivablesService } from './agingReceivables'
  * oleh setiap pembacaan.
  */
 const MUTATION_RE =
-  /^(create|update|delete|void|add|remove|import|save|set|post|reopen|close|generate|reclassify|bulk|allocate|deallocate|reallocate|adjust|replace|merge|mark|seedDefault)/i
+  /^(create|update|delete|void|add|remove|import|save|set|post|reopen|close|generate|reclassify|bulk|allocate|deallocate|reallocate|adjust|replace|merge|mark|seedDefault|upload)/i
 
 function withInvalidation<T extends object>(service: T, domain: string): T {
   return new Proxy(service, {

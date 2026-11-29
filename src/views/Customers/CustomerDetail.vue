@@ -2,7 +2,7 @@
   <AdminLayout>
     <PageBreadcrumb pageTitle="Detail Customer" class="hidden md:block" />
 
-    <MobilePageHeader title="Detail Customer" subtitle="Informasi lengkap customer" />
+    <MobileScreenHeader title="Detail Customer" :subtitle="customer?.name || 'Informasi lengkap customer'" />
 
     <div v-if="loading" class="flex items-center justify-center py-12">
       <div class="text-center">
@@ -16,85 +16,99 @@
 
     <div v-else-if="customer" class="space-y-6">
       <!-- Mobile View: Customer Info Cards -->
-      <div class="space-y-3 md:hidden">
+      <div class="space-y-2.5 md:hidden">
         <!-- Basic Info Card -->
-        <div class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-white/[0.03]">
-          <h3 class="mb-3 text-sm font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+        <div class="rounded-3xl bg-white p-4 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none">
+          <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">
             Informasi Dasar
           </h3>
-          <div class="space-y-3">
-            <div>
-              <label class="text-[11px] font-medium text-gray-500 dark:text-gray-400">Nama Customer</label>
-              <p class="mt-0.5 text-base font-semibold text-gray-900 dark:text-white">{{ customer.name }}</p>
+          <div class="mt-1 divide-y divide-slate-100 text-xs dark:divide-slate-700/60">
+            <div class="flex items-start justify-between gap-3 py-2.5">
+              <span class="text-slate-500 dark:text-slate-400">Nama Customer</span>
+              <span class="text-right font-bold text-slate-900 dark:text-white">{{ customer.name }}</span>
             </div>
-            <div v-if="customer.store_name">
-              <label class="text-[11px] font-medium text-gray-500 dark:text-gray-400">Nama Toko</label>
-              <p class="mt-0.5 text-sm text-gray-900 dark:text-white">{{ customer.store_name }}</p>
+            <div v-if="customer.store_name" class="flex items-start justify-between gap-3 py-2.5">
+              <span class="text-slate-500 dark:text-slate-400">Nama Toko</span>
+              <span class="text-right font-bold text-slate-900 dark:text-white">{{ customer.store_name }}</span>
             </div>
-            <div>
-              <label class="text-[11px] font-medium text-gray-500 dark:text-gray-400">Limit Kredit</label>
-              <p v-if="effectiveCreditLimit > 0" class="mt-0.5 text-sm font-semibold text-gray-900 dark:text-white">
+            <div class="flex items-start justify-between gap-3 py-2.5">
+              <span class="text-slate-500 dark:text-slate-400">Limit Kredit</span>
+              <span v-if="effectiveCreditLimit > 0" class="text-right font-bold text-slate-900 dark:text-white">
                 {{ formatCurrency(effectiveCreditLimit) }}
-                <span v-if="usesDefaultLimit" class="text-[10px] font-normal text-gray-400 dark:text-gray-500">(default)</span>
-              </p>
-              <p v-else class="mt-0.5 text-sm text-gray-400 dark:text-gray-600">Tanpa batas</p>
+                <span v-if="usesDefaultLimit" class="text-[10px] font-normal text-slate-400 dark:text-slate-500">(default)</span>
+              </span>
+              <span v-else class="text-right font-bold text-slate-400 dark:text-slate-500">Tanpa batas</span>
             </div>
           </div>
         </div>
 
         <!-- Contact Card -->
-        <div class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-white/[0.03]">
-          <h3 class="mb-3 text-sm font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+        <div class="rounded-3xl bg-white p-4 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none">
+          <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">
             Kontak
           </h3>
-          <div class="space-y-3">
-            <div v-if="customer.phone" class="flex items-center gap-2">
-              <svg class="h-4 w-4 flex-shrink-0 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-              </svg>
-              <div class="min-w-0 flex-1">
-                <label class="text-[11px] font-medium text-gray-500 dark:text-gray-400">Telepon</label>
-                <p class="mt-0.5 text-sm text-gray-900 dark:text-white">{{ customer.phone }}</p>
-              </div>
+          <div class="mt-1 divide-y divide-slate-100 text-xs dark:divide-slate-700/60">
+            <div v-if="customer.phone" class="flex items-start justify-between gap-3 py-2.5">
+              <span class="text-slate-500 dark:text-slate-400">Telepon</span>
+              <span class="text-right font-bold text-slate-900 dark:text-white">{{ customer.phone }}</span>
             </div>
-            <div v-if="customer.kecamatan" class="flex items-center gap-2">
-              <svg class="h-4 w-4 flex-shrink-0 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-              </svg>
-              <div class="min-w-0 flex-1">
-                <label class="text-[11px] font-medium text-gray-500 dark:text-gray-400">Kecamatan</label>
-                <p class="mt-0.5 text-sm text-gray-900 dark:text-white">{{ customer.kecamatan }}</p>
-              </div>
+            <div v-if="customer.kecamatan" class="flex items-start justify-between gap-3 py-2.5">
+              <span class="text-slate-500 dark:text-slate-400">Kecamatan</span>
+              <span class="text-right font-bold text-slate-900 dark:text-white">{{ customer.kecamatan }}</span>
             </div>
-            <div v-if="customer.address">
-              <label class="text-[11px] font-medium text-gray-500 dark:text-gray-400">Alamat Lengkap</label>
-              <p class="mt-0.5 text-sm text-gray-900 dark:text-white">{{ customer.address }}</p>
+            <div v-if="customer.address" class="flex items-start justify-between gap-3 py-2.5">
+              <span class="shrink-0 text-slate-500 dark:text-slate-400">Alamat Lengkap</span>
+              <span class="text-right font-bold text-slate-900 dark:text-white">{{ customer.address }}</span>
             </div>
           </div>
         </div>
 
         <!-- Notes Card (if exists) -->
-        <div v-if="customer.notes" class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-white/[0.03]">
-          <h3 class="mb-3 text-sm font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+        <div v-if="customer.notes" class="rounded-3xl bg-white p-4 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none">
+          <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">
             Catatan
           </h3>
-          <p class="text-sm text-gray-900 dark:text-white">{{ customer.notes }}</p>
+          <p class="mt-2 text-xs font-semibold text-slate-700 dark:text-slate-300">{{ customer.notes }}</p>
+        </div>
+
+        <!-- Ringkasan -->
+        <div class="rounded-3xl bg-white p-4 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none">
+          <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">
+            Ringkasan
+          </h3>
+          <div class="mt-1 divide-y divide-slate-100 text-xs dark:divide-slate-700/60">
+            <div class="flex items-start justify-between gap-3 py-2.5">
+              <span class="text-slate-500 dark:text-slate-400">Total transaksi</span>
+              <span class="text-right font-bold text-slate-900 dark:text-white">{{ filteredTransactions.length }}</span>
+            </div>
+            <div class="flex items-start justify-between gap-3 py-2.5">
+              <span class="text-slate-500 dark:text-slate-400">Total nominal</span>
+              <span class="text-right font-bold text-slate-900 dark:text-white">{{ formatCurrency(totalAmount) }}</span>
+            </div>
+            <div class="flex items-start justify-between gap-3 py-2.5">
+              <span class="text-slate-500 dark:text-slate-400">Lunas</span>
+              <span class="text-right font-bold text-emerald-600 dark:text-emerald-400">{{ paidCount }}</span>
+            </div>
+            <div class="flex items-start justify-between gap-3 py-2.5">
+              <span class="text-slate-500 dark:text-slate-400">Belum lunas</span>
+              <span class="text-right font-bold text-amber-600 dark:text-amber-400">{{ unpaidCount }}</span>
+            </div>
+          </div>
         </div>
 
         <!-- Metadata Card -->
-        <div class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-white/[0.03]">
-          <h3 class="mb-3 text-sm font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+        <div class="rounded-3xl bg-white p-4 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none">
+          <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">
             Informasi Sistem
           </h3>
-          <div class="space-y-2">
-            <div class="flex items-center justify-between text-xs">
-              <span class="text-gray-500 dark:text-gray-400">Dibuat pada</span>
-              <span class="font-medium text-gray-900 dark:text-white">{{ formatDate(customer.created_at) }}</span>
+          <div class="mt-1 divide-y divide-slate-100 text-xs dark:divide-slate-700/60">
+            <div class="flex items-start justify-between gap-3 py-2.5">
+              <span class="text-slate-500 dark:text-slate-400">Dibuat pada</span>
+              <span class="text-right font-bold text-slate-900 dark:text-white">{{ formatDate(customer.created_at) }}</span>
             </div>
-            <div class="flex items-center justify-between text-xs">
-              <span class="text-gray-500 dark:text-gray-400">Terakhir diupdate</span>
-              <span class="font-medium text-gray-900 dark:text-white">{{ formatDate(customer.updated_at) }}</span>
+            <div class="flex items-start justify-between gap-3 py-2.5">
+              <span class="text-slate-500 dark:text-slate-400">Terakhir diupdate</span>
+              <span class="text-right font-bold text-slate-900 dark:text-white">{{ formatDate(customer.updated_at) }}</span>
             </div>
           </div>
         </div>
@@ -103,7 +117,7 @@
         <div class="sticky bottom-4 z-10 flex gap-2">
           <button
             @click="router.push(`/customers/edit/${customerId}`)"
-            class="flex-1 rounded-xl border border-brand-500 bg-brand-500 px-4 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-brand-600 active:scale-95"
+            class="flex-1 rounded-2xl bg-blue-600 py-3 text-xs font-bold text-white transition hover:bg-blue-500 active:scale-95"
           >
             <div class="flex items-center justify-center gap-2">
               <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -114,7 +128,8 @@
           </button>
           <button
             @click="showDeleteDialog = true"
-            class="rounded-xl border-2 border-error-500 bg-white px-4 py-3 text-error-600 shadow-sm transition hover:bg-error-50 active:scale-95 dark:bg-gray-900 dark:text-error-500 dark:hover:bg-error-500/10"
+            class="flex items-center justify-center rounded-2xl border border-rose-200 px-3.5 py-2.5 text-xs font-bold text-rose-600 transition active:scale-95 dark:border-rose-500/30 dark:text-rose-400"
+            aria-label="Hapus customer"
           >
             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -216,11 +231,67 @@
     </div>
 
     <!-- Riwayat Transaksi -->
-    <div v-if="customer" class="mt-6 px-4 md:px-0">
+    <div v-if="customer" class="mt-6 md:px-0">
       <!-- Mobile Transaction Header -->
-      <div class="mb-4 md:hidden">
-        <h2 class="text-lg font-bold text-gray-900 dark:text-white">Riwayat Transaksi</h2>
-        <p class="text-xs text-gray-500 dark:text-gray-400">{{ filteredTransactions.length }} Transaksi</p>
+      <div class="mb-2.5 flex items-center justify-between md:hidden">
+        <div>
+          <h2 class="text-sm font-extrabold text-slate-900 dark:text-white">Riwayat Transaksi</h2>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">{{ filteredTransactions.length }} transaksi</p>
+        </div>
+        <button
+          @click="showFilterModal = true"
+          class="shrink-0 rounded-2xl border px-3.5 py-2 text-[11px] font-bold transition active:scale-95"
+          :class="hasActiveFilters
+            ? 'border-blue-600 bg-blue-600 text-white'
+            : 'border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'"
+        >
+          Filter{{ hasActiveFilters ? ' · ' + activeFilterCount : '' }}
+        </button>
+      </div>
+
+      <!-- Mobile: loading / empty / cards -->
+      <div class="space-y-2.5 md:hidden">
+        <div v-if="loadingTransactions" class="rounded-3xl bg-white py-10 text-center shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none">
+          <div class="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-blue-500 border-t-transparent"></div>
+          <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">Memuat transaksi...</p>
+        </div>
+        <div v-else-if="filteredTransactions.length === 0" class="rounded-3xl border border-dashed border-slate-300 bg-white py-10 text-center text-xs text-slate-400 dark:border-slate-600 dark:bg-slate-800">
+          {{ transactions.length === 0 ? 'Belum ada transaksi.' : 'Tidak ada transaksi yang sesuai filter.' }}
+        </div>
+        <template v-else>
+          <div
+            v-for="transaction in filteredTransactions"
+            :key="transaction.id"
+            @click="viewTransaction(transaction.id)"
+            class="rounded-2xl bg-white p-3.5 shadow-[0_8px_24px_rgba(112,125,170,0.16)] transition active:scale-[0.99] dark:bg-slate-800 dark:shadow-none"
+          >
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <p class="truncate text-sm font-bold text-slate-900 dark:text-white">
+                  {{ transaction.transaction_number }}
+                </p>
+                <p class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                  {{ formatDate(transaction.created_at) }}
+                </p>
+              </div>
+              <span class="shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold"
+                :class="getPaymentStatusClass(transaction.payment_status)"
+              >
+                {{ formatPaymentStatus(transaction.payment_status) }}
+              </span>
+            </div>
+            <div class="mt-2 flex items-center justify-between border-t border-slate-100 pt-2.5 dark:border-slate-700">
+              <span class="rounded-md px-1.5 py-0.5 text-[10px] font-bold"
+                :class="getPaymentMethodClass(transaction.payment_method)"
+              >
+                {{ formatPaymentMethod(transaction.payment_method) }}
+              </span>
+              <p class="text-xs font-extrabold text-slate-900 dark:text-white">
+                {{ formatCurrency(transaction.total) }}
+              </p>
+            </div>
+          </div>
+        </template>
       </div>
 
       <!-- Desktop uses ComponentCard -->
@@ -536,12 +607,12 @@
             class="fixed inset-0 z-50 flex items-end justify-center bg-black/50 md:hidden"
             @click.self="showFilterModal = false"
           >
-            <div class="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-6 dark:bg-gray-900">
+            <div class="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-5 dark:bg-slate-900">
               <div class="mb-4 flex items-center justify-between">
-                <h3 class="text-lg font-bold text-gray-900 dark:text-white">Filter Transaksi</h3>
+                <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Filter Transaksi</h3>
                 <button
                   @click="showFilterModal = false"
-                  class="flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-800 dark:hover:text-gray-300"
+                  class="flex h-8 w-8 items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 active:scale-95 dark:hover:bg-slate-800 dark:hover:text-slate-300"
                 >
                   <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -549,10 +620,10 @@
                 </button>
               </div>
 
-              <div class="space-y-4">
+              <div class="space-y-3">
                 <!-- Urutan Waktu -->
                 <div>
-                  <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  <label class="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                     Urutan Waktu
                   </label>
                   <SelectField
@@ -562,13 +633,13 @@
                       { label: 'Terlama', value: 'oldest' },
                     ]"
                     title="Urutan Waktu"
-                    button-class="flex w-full items-center justify-between rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 focus:border-brand-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    button-class="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                   />
                 </div>
 
                 <!-- Status Pembayaran -->
                 <div>
-                  <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  <label class="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                     Status Pembayaran
                   </label>
                   <SelectField
@@ -579,13 +650,13 @@
                       { label: 'Belum Lunas', value: 'belum_lunas' },
                     ]"
                     title="Status Pembayaran"
-                    button-class="flex w-full items-center justify-between rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 focus:border-brand-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    button-class="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                   />
                 </div>
 
                 <!-- Metode Pembayaran -->
                 <div>
-                  <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  <label class="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                     Metode Pembayaran
                   </label>
                   <SelectField
@@ -598,69 +669,69 @@
                       { label: 'Tempo', value: 'tempo' },
                     ]"
                     title="Metode Pembayaran"
-                    button-class="flex w-full items-center justify-between rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 focus:border-brand-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    button-class="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                   />
                 </div>
 
                 <!-- Tanggal Dari -->
                 <div>
-                  <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  <label class="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                     Dari Tanggal
                   </label>
                   <DateField
                     v-model="filters.dateFrom"
                     title="Dari Tanggal"
-                    button-class="flex w-full items-center justify-between rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 focus:border-brand-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    button-class="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                   />
                 </div>
 
                 <!-- Tanggal Sampai -->
                 <div>
-                  <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  <label class="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                     Sampai Tanggal
                   </label>
                   <DateField
                     v-model="filters.dateTo"
                     title="Sampai Tanggal"
-                    button-class="flex w-full items-center justify-between rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 focus:border-brand-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    button-class="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                   />
                 </div>
 
                 <!-- Nominal Min -->
                 <div>
-                  <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  <label class="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                     Nominal Minimal
                   </label>
                   <CurrencyInput
                     v-model="filters.minAmount"
                     placeholder="0"
-                    class="w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                   />
                 </div>
 
                 <!-- Nominal Max -->
                 <div>
-                  <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  <label class="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                     Nominal Maksimal
                   </label>
                   <CurrencyInput
                     v-model="filters.maxAmount"
                     placeholder="Tanpa batas"
-                    class="w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                   />
                 </div>
 
                 <!-- Action Buttons -->
-                <div class="flex gap-2 border-t border-gray-200 pt-4 dark:border-gray-800">
+                <div class="flex gap-2 border-t border-slate-100 pt-3 dark:border-slate-700/60">
                   <button
                     @click="resetFilters; showFilterModal = false"
-                    class="flex-1 rounded-xl border-2 border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-gray-50 active:scale-95 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+                    class="flex-1 rounded-2xl border border-slate-200 bg-white py-3 text-xs font-bold text-slate-700 transition active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
                   >
                     Reset
                   </button>
                   <button
                     @click="showFilterModal = false"
-                    class="flex-1 rounded-xl border border-brand-500 bg-brand-500 px-4 py-3 text-sm font-medium text-white transition hover:bg-brand-600 active:scale-95"
+                    class="flex-1 rounded-2xl bg-blue-600 py-3 text-xs font-bold text-white transition hover:bg-blue-500 active:scale-95"
                   >
                     Terapkan
                   </button>
@@ -672,11 +743,11 @@
       </Teleport>
     </div>
 
-    <div v-else class="rounded-xl border border-gray-200 bg-white p-8 text-center dark:border-gray-800 dark:bg-gray-900">
-      <p class="text-gray-600 dark:text-gray-400">Customer tidak ditemukan</p>
+    <div v-else class="rounded-3xl border border-dashed border-slate-300 bg-white py-10 text-center text-xs text-slate-400 dark:border-slate-600 dark:bg-slate-800">
+      <p>Customer tidak ditemukan</p>
       <button
         @click="router.push('/customers')"
-        class="mt-4 rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-600"
+        class="mt-3 rounded-2xl bg-blue-600 px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-blue-500 active:scale-95"
       >
         Kembali ke Daftar Customer
       </button>
@@ -703,7 +774,7 @@ import CurrencyInput from '@/components/common/CurrencyInput.vue'
 import DateField from '@/components/common/DateField.vue'
 import SelectField from '@/components/common/SelectField.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
-import MobilePageHeader from '@/components/common/MobilePageHeader.vue'
+import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
 import ComponentCard from '@/components/common/ComponentCard.vue'
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
 import { useCustomersStore } from '@/stores/customers'

@@ -2,25 +2,95 @@
   <AdminLayout hide-bottom-nav>
     <PageBreadcrumb pageTitle="Laporan Piutang Menua" class="hidden md:block" />
 
-    <MobilePageHeader title="Piutang Menua" subtitle="Aging Receivables" />
+    <MobileScreenHeader title="Piutang" subtitle="Aging receivables">
+      <template #actions>
+        <DateRangeField
+          v-model:start="dateStart"
+          v-model:end="dateEnd"
+          title="Pilih Rentang Tanggal"
+          placeholder="Tanggal"
+          button-class="flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-3 py-2 text-[11px] font-bold text-slate-600 shadow-[0_2px_10px_rgba(112,125,170,0.16)] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:shadow-none"
+          @update:start="onDateChange"
+          @update:end="onDateChange"
+        />
+      </template>
+    </MobileScreenHeader>
 
     <!-- Loading -->
-    <div v-if="loading" class="flex flex-col items-center justify-center py-20 gap-3">
+    <div v-if="loading" class="flex flex-col items-center justify-center gap-3 py-20">
       <div class="h-10 w-10 animate-spin rounded-full border-4 border-red-500 border-t-transparent"></div>
       <p class="text-sm text-gray-500 dark:text-gray-400">Memuat laporan...</p>
     </div>
 
     <!-- Error -->
-    <div v-else-if="error" class="mx-4 rounded-xl border border-red-200 bg-red-50 p-4 dark:border-red-500/30 dark:bg-red-500/10 md:mx-0">
+    <div v-else-if="error" class="rounded-2xl border border-red-200 bg-red-50 p-4 dark:border-red-500/30 dark:bg-red-500/10">
       <p class="text-sm text-red-600 dark:text-red-400">{{ error }}</p>
       <button @click="loadReport" class="mt-2 text-xs font-medium text-red-700 underline dark:text-red-300">Coba Lagi</button>
     </div>
 
-    <div v-else class="space-y-4 px-4 pb-24 md:px-0 md:pb-6">
+    <div v-else class="space-y-4 pb-24 md:pb-6">
 
-      <!-- Info tanggal + range picker (mobile & desktop) -->
-      <div class="flex flex-wrap items-center justify-between gap-3">
-       
+      <!-- ===== MOBILE: Ringkasan piutang ===== -->
+      <section class="mt-4 rounded-3xl bg-blue-600 p-4 text-white shadow-md md:hidden">
+        <div class="flex items-center justify-between">
+          <p class="text-[11px] font-medium text-blue-100">Total piutang belum lunas</p>
+          <span class="rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-bold">{{ report.summary.customer_count }} pelanggan</span>
+        </div>
+        <p class="mt-2 text-2xl font-extrabold leading-none tracking-tight">{{ formatCurrency(report.summary.grand_total) }}</p>
+        <div class="mt-4 grid grid-cols-2 gap-1.5 text-[11px]">
+          <div class="rounded-2xl bg-white/15 px-2.5 py-2">
+            <p class="text-blue-100">0–3 bulan</p>
+            <p class="mt-0.5 font-extrabold">{{ formatShort(report.summary.total_current) }}</p>
+          </div>
+          <div class="rounded-2xl bg-white/15 px-2.5 py-2">
+            <p class="text-blue-100">3–6 bulan</p>
+            <p class="mt-0.5 font-extrabold">{{ formatShort(report.summary.total_3_6) }}</p>
+          </div>
+          <div class="rounded-2xl bg-white/15 px-2.5 py-2">
+            <p class="text-blue-100">6 bln–1 thn</p>
+            <p class="mt-0.5 font-extrabold">{{ formatShort(report.summary.total_6_12) }}</p>
+          </div>
+          <div class="rounded-2xl bg-white/15 px-2.5 py-2">
+            <p class="text-blue-100">&gt;1 tahun</p>
+            <p class="mt-0.5 font-extrabold">{{ formatShort(report.summary.total_over1year) }}</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== MOBILE: Search & Filter ===== -->
+      <div class="flex items-center gap-2 md:hidden">
+        <div class="relative min-w-0 flex-1">
+          <svg
+            class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            v-model="searchQuery"
+            type="search"
+            placeholder="Cari pelanggan atau kecamatan"
+            class="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-3.5 text-xs text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+            @input="currentPage = 1"
+          />
+        </div>
+        <SelectField
+          v-model="bucketFilter"
+          :options="bucketOptions"
+          title="Pilih Kelompok Umur"
+          placeholder="Semua"
+          button-class="flex w-[130px] items-center justify-between rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+        />
+      </div>
+
+      <!-- ===== DESKTOP: Tanggal & ringkasan ===== -->
+      <div class="hidden flex-wrap items-center justify-between gap-3 md:flex">
         <DateRangeField
           v-model:start="dateStart"
           v-model:end="dateEnd"
@@ -32,10 +102,10 @@
         />
       </div>
 
-      <!-- Summary Cards -->
-      <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <!-- Summary Cards (desktop) -->
+      <div class="hidden grid-cols-2 gap-3 md:grid md:grid-cols-4">
         <!-- Total -->
-        <div class="col-span-2 md:col-span-4 rounded-2xl border-2 border-red-200 bg-gradient-to-br from-red-50 to-white p-4 shadow-sm dark:border-red-500/30 dark:from-red-500/10 dark:to-gray-900">
+        <div class="col-span-2 rounded-2xl border-2 border-red-200 bg-gradient-to-br from-red-50 to-white p-4 shadow-sm md:col-span-4 dark:border-red-500/30 dark:from-red-500/10 dark:to-gray-900">
           <div class="flex items-center justify-between">
             <div>
               <p class="text-xs font-bold uppercase tracking-wider text-red-600 dark:text-red-400">Total Piutang Belum Lunas</p>
@@ -91,8 +161,8 @@
         </div>
       </div>
 
-      <!-- Search & Filter -->
-      <div class="flex gap-2">
+      <!-- Search & Filter (desktop) -->
+      <div class="hidden gap-2 md:flex">
         <div class="relative flex-1">
           <input
             v-model="searchQuery"
@@ -105,81 +175,72 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
         </div>
-        <select
+        <SelectField
           v-model="bucketFilter"
-          class="rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-700 focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-          @change="currentPage = 1"
-        >
-          <option value="all">Semua</option>
-          <option value="current">0–3 bulan</option>
-          <option value="3_6">3–6 bulan</option>
-          <option value="6_12">6 bln–1 thn</option>
-          <option value="over1year">&gt;1 tahun</option>
-        </select>
+          :options="bucketOptions"
+          title="Pilih Kelompok Umur"
+          placeholder="Semua"
+          button-class="flex w-44 items-center justify-between rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+        />
       </div>
 
       <!-- Empty -->
-      <div v-if="filteredRows.length === 0" class="rounded-2xl border-2 border-dashed border-gray-300 p-10 text-center dark:border-gray-700">
-        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-        <p class="mt-3 text-sm font-medium text-gray-900 dark:text-white">Tidak ada piutang</p>
-        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ searchQuery ? 'Coba kata kunci lain' : 'Semua tagihan sudah lunas 🎉' }}</p>
+      <div v-if="filteredRows.length === 0" class="rounded-3xl border border-dashed border-slate-300 bg-white py-10 text-center text-xs text-slate-400 dark:border-slate-600 dark:bg-slate-800">
+        <p>{{ searchQuery ? 'Tidak ada piutang yang cocok.' : 'Tidak ada piutang. Semua tagihan sudah lunas 🎉' }}</p>
       </div>
 
       <template v-else>
         <!-- Info paginasi -->
-        <div class="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+        <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 md:text-xs">
           <span>{{ paginationInfo }}</span>
           <span>{{ filteredRows.length }} pelanggan</span>
         </div>
 
         <!-- ── Mobile Cards ── -->
-        <div class="space-y-3 md:hidden">
+        <div class="space-y-2.5 md:hidden">
           <div
             v-for="row in pagedRows"
             :key="row.customer_id || row.customer_name"
-            class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900"
-            :class="{ 'border-red-300 dark:border-red-500/40': row.over1year > 0 }"
+            class="rounded-2xl bg-white p-3.5 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none"
           >
             <div class="flex items-start justify-between gap-3">
               <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-2">
-                  <span v-if="row.over1year > 0" class="flex-shrink-0 rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-bold text-red-700 dark:bg-red-500/20 dark:text-red-400">&gt;1 tahun</span>
-                  <p class="truncate text-sm font-bold text-gray-900 dark:text-white">{{ row.customer_name }}</p>
-                </div>
-                <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{{ row.kecamatan }}</p>
+                <p class="truncate text-sm font-bold text-slate-900 dark:text-white">{{ row.customer_name }}</p>
+                <p class="mt-0.5 truncate text-[11px] text-slate-500 dark:text-slate-400">
+                  {{ row.kecamatan }}
+                  <template v-if="row.over1year > 0"> · <span class="font-bold text-rose-600 dark:text-rose-400">&gt;1 tahun</span></template>
+                </p>
               </div>
-              <div class="text-right">
-                <p class="text-sm font-black text-red-600 dark:text-red-400">{{ formatCurrency(row.total) }}</p>
-                <p class="text-[10px] text-gray-500">Sejak {{ formatDate(row.oldest_date) }}</p>
+              <div class="shrink-0 text-right">
+                <p class="text-xs font-extrabold text-rose-600 dark:text-rose-400">{{ formatCurrency(row.total) }}</p>
+                <p class="mt-0.5 text-[10px] text-slate-400">Sejak {{ formatDate(row.oldest_date) }}</p>
               </div>
             </div>
 
             <!-- Breakdown -->
-            <div class="mt-3 grid grid-cols-4 gap-1.5 border-t border-gray-100 pt-3 dark:border-gray-800">
-              <div class="text-center">
-                <p class="text-[9px] font-semibold text-emerald-600">0–3 Bln</p>
-                <p class="text-xs font-bold text-gray-900 dark:text-white">{{ row.current > 0 ? formatShort(row.current) : '–' }}</p>
+            <div class="mt-2.5 grid grid-cols-4 gap-1.5 border-t border-slate-100 pt-2.5 text-center dark:border-slate-700">
+              <div>
+                <p class="text-[9px] font-bold text-emerald-600">0–3 Bln</p>
+                <p class="text-[11px] font-bold text-slate-900 dark:text-white">{{ row.current > 0 ? formatShort(row.current) : '–' }}</p>
               </div>
-              <div class="text-center">
-                <p class="text-[9px] font-semibold text-amber-600">3–6 Bln</p>
-                <p class="text-xs font-bold text-gray-900 dark:text-white">{{ row.days3_6 > 0 ? formatShort(row.days3_6) : '–' }}</p>
+              <div>
+                <p class="text-[9px] font-bold text-amber-600">3–6 Bln</p>
+                <p class="text-[11px] font-bold text-slate-900 dark:text-white">{{ row.days3_6 > 0 ? formatShort(row.days3_6) : '–' }}</p>
               </div>
-              <div class="text-center">
-                <p class="text-[9px] font-semibold text-orange-600">6 Bln–1 Thn</p>
-                <p class="text-xs font-bold text-gray-900 dark:text-white">{{ row.days6_12 > 0 ? formatShort(row.days6_12) : '–' }}</p>
+              <div>
+                <p class="text-[9px] font-bold text-orange-600">6 Bln–1 Thn</p>
+                <p class="text-[11px] font-bold text-slate-900 dark:text-white">{{ row.days6_12 > 0 ? formatShort(row.days6_12) : '–' }}</p>
               </div>
-              <div class="text-center">
-                <p class="text-[9px] font-semibold text-red-600">&gt;1 Thn</p>
-                <p class="text-xs font-bold" :class="row.over1year > 0 ? 'text-red-600 dark:text-red-400' : 'text-gray-900 dark:text-white'">
+              <div>
+                <p class="text-[9px] font-bold text-red-600">&gt;1 Thn</p>
+                <p class="text-[11px] font-bold" :class="row.over1year > 0 ? 'text-red-600 dark:text-red-400' : 'text-slate-900 dark:text-white'">
                   {{ row.over1year > 0 ? formatShort(row.over1year) : '–' }}
                 </p>
               </div>
             </div>
 
             <!-- Bar aging -->
-            <div class="mt-2 flex h-1.5 w-full overflow-hidden rounded-full">
+            <div class="mt-2 flex h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-700">
               <div class="bg-emerald-500" :style="{ width: rowPct(row, 'current') + '%' }"></div>
               <div class="bg-amber-500" :style="{ width: rowPct(row, '3_6') + '%' }"></div>
               <div class="bg-orange-500" :style="{ width: rowPct(row, '6_12') + '%' }"></div>
@@ -189,7 +250,7 @@
             <button
               v-if="row.customer_id"
               @click="goToInvoice(row)"
-              class="mt-3 w-full rounded-lg bg-brand-500 px-3 py-2 text-xs font-semibold text-white active:scale-95 hover:bg-brand-600"
+              class="mt-2.5 w-full rounded-xl bg-blue-600 px-3 py-2 text-[11px] font-bold text-white transition active:scale-95"
             >
               Lihat Invoice
             </button>
@@ -316,8 +377,9 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
-import MobilePageHeader from '@/components/common/MobilePageHeader.vue'
+import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
 import DateRangeField from '@/components/common/DateRangeField.vue'
+import SelectField from '@/components/common/SelectField.vue'
 import { agingReceivablesServiceAdapter } from '@/services'
 import type { AgingRow, AgingReport } from '@/services/agingReceivables'
 
@@ -330,6 +392,14 @@ const searchQuery = ref('')
 const bucketFilter = ref<'all' | 'current' | '3_6' | '6_12' | 'over1year'>('all')
 const currentPage = ref(1)
 const perPage = 15
+
+const bucketOptions = [
+  { label: 'Semua umur', value: 'all' },
+  { label: '0–3 bulan', value: 'current' },
+  { label: '3–6 bulan', value: '3_6' },
+  { label: '6 bln–1 thn', value: '6_12' },
+  { label: '>1 tahun', value: 'over1year' },
+]
 
 const todayStr = () => {
   const d = new Date()

@@ -3,126 +3,125 @@
     <PageBreadcrumb pageTitle="Daftar Customer" class="hidden md:block" />
     <div class="space-y-6">
       <!-- Mobile Header -->
-      <MobilePageHeader title="Daftar Customer" :subtitle="customersStore.paginationTotal + ' Customer'">
+      <MobileScreenHeader title="Customer" :subtitle="`${customersStore.paginationTotal} customer terdaftar`">
         <template #actions>
           <button
             v-can="'customer.write'"
             @click="addCustomer"
-            class="flex h-8 w-8 items-center justify-center rounded-xl border border-brand-500 bg-brand-500 text-white transition hover:bg-brand-600 active:scale-95"
+            class="shrink-0 rounded-2xl bg-blue-600 px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-blue-500 active:scale-95"
           >
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-            </svg>
+            + Tambah
           </button>
         </template>
-      </MobilePageHeader>
+      </MobileScreenHeader>
 
       <!-- Mobile View: Search & Cards -->
-      <div class="space-y-4 md:hidden">
+      <div class="mt-4 space-y-2.5 md:hidden">
         <!-- Search Bar & Filter -->
         <div class="flex items-center gap-2">
-          <div class="relative flex-1">
+          <div class="relative min-w-0 flex-1">
+            <svg
+              class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
             <input
               v-model="searchQuery"
-              type="text"
-              placeholder="Cari customer..."
-              class="w-full rounded-xl border border-gray-300 bg-white py-2.5 pl-10 pr-4 text-sm text-gray-900 placeholder-gray-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:placeholder-gray-500"
+              type="search"
+              placeholder="Cari nama atau nomor telepon"
+              class="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-3.5 text-xs text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
             />
-            <svg class="absolute left-3 top-3 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
           </div>
           <button
             @click="showFilterModal = true"
-            class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl border-2 border-dashed border-brand-500 bg-white text-brand-500 transition hover:bg-brand-50 active:scale-95 dark:bg-gray-900 dark:hover:bg-brand-500/10"
-            :class="{ 'bg-brand-50 dark:bg-brand-500/10': hasActiveFilter }"
+            class="shrink-0 rounded-2xl border px-3.5 py-[11px] text-xs font-bold transition active:scale-95"
+            :class="hasActiveFilter
+              ? 'border-blue-600 bg-blue-600 text-white'
+              : 'border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'"
           >
-            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-            </svg>
+            {{ hasActiveFilter ? activeFilterLabel : 'Filter' }}
           </button>
         </div>
 
         <!-- Active Filter Indicator -->
-        <div v-if="hasActiveFilter" class="flex items-center justify-between rounded-xl bg-brand-50 px-4 py-2 dark:bg-brand-500/10">
-          <div class="flex items-center gap-2">
-            <svg class="h-4 w-4 text-brand-600 dark:text-brand-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div v-if="hasActiveFilter" class="flex items-center justify-between rounded-2xl bg-blue-50 px-3.5 py-2 dark:bg-blue-500/10">
+          <span class="flex items-center gap-1.5 text-[11px] font-semibold text-blue-700 dark:text-blue-300">
+            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
             </svg>
-            <span class="text-xs font-medium text-brand-700 dark:text-brand-300">
-              Filter: {{ activeFilterLabel }}
-            </span>
-          </div>
+            {{ activeFilterLabel }}
+          </span>
           <button
             @click="clearFilter"
-            class="text-xs font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300"
+            class="text-[11px] font-bold text-blue-600 hover:underline dark:text-blue-400"
           >
             Hapus
           </button>
         </div>
 
         <!-- Customer Cards -->
-        <div v-if="displayCustomers.length === 0 && !isLoading" class="rounded-2xl border-2 border-dashed border-gray-300 bg-gray-50 p-8 text-center dark:border-gray-700 dark:bg-gray-900/50">
-          <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-          </svg>
-          <p class="mt-4 text-sm font-medium text-gray-900 dark:text-white">
-            {{ searchQuery ? 'Customer tidak ditemukan' : 'Belum ada customer' }}
-          </p>
-          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-            {{ searchQuery ? 'Coba kata kunci lain' : 'Tambahkan customer pertama Anda' }}
-          </p>
+        <div v-if="displayCustomers.length === 0 && !isLoading" class="rounded-3xl border border-dashed border-slate-300 bg-white py-10 text-center text-xs text-slate-400 dark:border-slate-600 dark:bg-slate-800">
+          <template v-if="searchQuery || hasActiveFilter">
+            <p>Customer tidak ditemukan.</p>
+            <button
+              @click="clearFilter(); searchQuery = ''"
+              class="mt-3 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-[11px] font-bold text-slate-600 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-300"
+            >
+              Reset filter
+            </button>
+          </template>
+          <template v-else>
+            <p>Belum ada customer.</p>
+            <button
+              v-can="'customer.write'"
+              @click="addCustomer"
+              class="mt-3 rounded-full bg-blue-600 px-3.5 py-1.5 text-[11px] font-bold text-white"
+            >
+              Tambah customer pertama
+            </button>
+          </template>
         </div>
 
-        <div v-else class="space-y-3">
+        <div v-else class="space-y-2.5">
           <div
             v-for="customer in displayCustomers"
             :key="customer.id"
             @click="viewCustomer(customer)"
-            class="relative rounded-2xl border border-gray-200 bg-white p-4 shadow-sm transition active:scale-[0.98] dark:border-gray-800 dark:bg-white/[0.03]"
+            class="relative flex w-full items-center justify-between gap-3 rounded-2xl bg-white p-3.5 text-left shadow-[0_8px_24px_rgba(112,125,170,0.16)] transition active:scale-[0.99] dark:bg-slate-800 dark:shadow-none"
           >
-            <div class="flex items-start justify-between">
-              <div class="min-w-0 flex-1">
-                <h3 class="font-semibold text-gray-900 dark:text-white">
-                  {{ customer.name }}
-                </h3>
-                <p v-if="customer.store_name" class="mt-0.5 text-xs text-gray-600 dark:text-gray-400">
-                  {{ customer.store_name }}
-                </p>
-                
-                <div class="mt-2 space-y-1">
-                  <div v-if="customer.phone" class="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
-                    <svg class="h-3.5 w-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                    </svg>
-                    <span>{{ customer.phone }}</span>
-                  </div>
-                  
-                  <div v-if="customer.kecamatan" class="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
-                    <svg class="h-3.5 w-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                    </svg>
-                    <span>{{ customer.kecamatan }}</span>
-                  </div>
-                </div>
-              </div>
-
-              <button
-                @click.stop="showCustomerMenu(customer, $event)"
-                class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-800 dark:hover:text-gray-300"
-              >
-                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
-                </svg>
-              </button>
+            <div class="min-w-0 flex-1">
+              <h3 class="truncate text-sm font-bold text-slate-900 dark:text-white">
+                {{ customer.name }}
+              </h3>
+              <p class="mt-0.5 truncate text-[11px] text-slate-500 dark:text-slate-400">
+                {{ customer.phone || 'Belum ada nomor' }}
+                <template v-if="customer.kecamatan"> · {{ customer.kecamatan }}</template>
+                <template v-if="customer.store_name"> · {{ customer.store_name }}</template>
+              </p>
             </div>
+
+            <button
+              @click.stop="showCustomerMenu(customer, $event)"
+              class="-mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-700 dark:hover:text-slate-300"
+              aria-label="Menu customer"
+            >
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
+              </svg>
+            </button>
           </div>
         </div>
 
         <!-- Pagination -->
-        <div v-if="customersStore.paginationTotal > 0" class="flex items-center justify-between rounded-xl border border-gray-200 bg-white px-4 py-3 dark:border-gray-800 dark:bg-white/[0.03]">
-          <div class="text-xs text-gray-600 dark:text-gray-400">
+        <div v-if="customersStore.paginationTotal > 0" class="flex items-center justify-between rounded-2xl bg-white p-3 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none">
+          <div class="text-[11px] text-slate-500 dark:text-slate-400">
             {{ paginationInfo }}
           </div>
           <div class="flex items-center gap-2">
@@ -130,27 +129,27 @@
               @click="previousPage"
               :disabled="currentPage === 1"
               :class="[
-                'flex h-8 w-8 items-center justify-center rounded-lg border transition active:scale-95',
+                'flex h-8 w-8 items-center justify-center rounded-xl border transition active:scale-95',
                 currentPage === 1
-                  ? 'border-gray-200 bg-gray-100 text-gray-400 dark:border-gray-800 dark:bg-gray-800'
-                  : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
+                  ? 'cursor-not-allowed border-slate-100 bg-slate-50 text-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-600'
+                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
               ]"
             >
               <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
               </svg>
             </button>
-            <span class="text-sm font-medium text-gray-900 dark:text-white">
+            <span class="text-xs font-bold text-slate-900 dark:text-white">
               {{ currentPage }} / {{ totalPages }}
             </span>
             <button
               @click="nextPage"
               :disabled="currentPage === totalPages"
               :class="[
-                'flex h-8 w-8 items-center justify-center rounded-lg border transition active:scale-95',
+                'flex h-8 w-8 items-center justify-center rounded-xl border transition active:scale-95',
                 currentPage === totalPages
-                  ? 'border-gray-200 bg-gray-100 text-gray-400 dark:border-gray-800 dark:bg-gray-800'
-                  : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
+                  ? 'cursor-not-allowed border-slate-100 bg-slate-50 text-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-600'
+                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
               ]"
             >
               <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -507,7 +506,7 @@ import { useRouter } from 'vue-router'
 import DataTable from '@/components/tables/DataTable.vue'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
-import MobilePageHeader from '@/components/common/MobilePageHeader.vue'
+import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
 import ImportCsvModal from '@/components/common/ImportCsvModal.vue'
 import { useCustomersStore } from '@/stores/customers'

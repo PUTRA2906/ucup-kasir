@@ -3,31 +3,32 @@
     <PageBreadcrumb pageTitle="Surat Jalan" class="hidden md:block" />
 
     <!-- Mobile Header -->
-    <MobilePageHeader title="Surat Jalan" subtitle="Daftar pengiriman" backTo="/dashboard">
+    <MobileScreenHeader title="Pengiriman" subtitle="Surat jalan & pengiriman">
       <template #actions>
         <button
           @click="router.push('/shipping/pending-shipments')"
-          class="relative flex h-8 items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-2.5 text-xs font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-white/[0.05]"
+          class="relative flex h-[42px] w-[42px] items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-600 shadow-[0_2px_10px_rgba(112,125,170,0.16)] transition active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:shadow-none"
+          aria-label="Perlu dikirim"
         >
-          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
           </svg>
-          <span class="hidden sm:inline">Perlu Dikirim</span>
-          <span v-if="pendingCount > 0" class="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white">
+          <span
+            v-if="pendingCount > 0"
+            class="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white"
+          >
             {{ pendingCount }}
           </span>
         </button>
         <button
           v-can="'shipping.write'"
           @click="router.push('/shipping/deliveries/add')"
-          class="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm hover:bg-blue-500 active:scale-95"
+          class="shrink-0 rounded-2xl bg-blue-600 px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-blue-500 active:scale-95"
         >
-          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-          </svg>
+          + Tambah
         </button>
       </template>
-    </MobilePageHeader>
+    </MobileScreenHeader>
 
     <!-- Desktop Header -->
     <div class="mb-4 hidden items-center justify-between md:flex">
@@ -38,7 +39,6 @@
           Perlu Dikirim
           <span v-if="pendingCount > 0" class="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-[10px] font-bold text-white">{{ pendingCount }}</span>
         </button>
-        v-can="'shipping.write'"
         <button @click="router.push('/shipping/deliveries/add')" class="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-500">
           <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
           Buat Surat Jalan
@@ -47,15 +47,15 @@
     </div>
 
     <!-- Filters -->
-    <div class="mb-4 space-y-2">
+    <div class="mt-4 mb-3 space-y-2.5">
       <div class="flex gap-2">
         <div class="relative flex-1">
-          <svg class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
-          <input v-model="search" type="text" placeholder="Cari no. surat jalan / pelanggan / sopir..." class="w-full rounded-xl border border-gray-300 bg-white py-2.5 pl-9 pr-3 text-xs text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:placeholder-gray-500" />
+          <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
+          <input v-model="search" type="search" placeholder="Cari no. surat jalan / pelanggan / sopir" class="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-3.5 text-xs text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white" />
         </div>
       </div>
-      <div class="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
-        <button v-for="f in statusFilters" :key="f.value" @click="statusFilter = f.value" :class="statusFilter === f.value ? 'bg-blue-600 text-white border-blue-600' : 'border-gray-300 bg-white text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400'" class="flex-shrink-0 rounded-xl border px-3 py-1.5 text-[10px] font-medium transition">
+      <div class="no-scrollbar flex gap-2 overflow-x-auto">
+        <button v-for="f in statusFilters" :key="f.value" @click="statusFilter = f.value" :class="statusFilter === f.value ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'" class="shrink-0 rounded-full border px-3.5 py-1.5 text-[11px] font-bold transition">
           {{ f.label }}
         </button>
       </div>
@@ -66,8 +66,8 @@
       <div class="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-blue-500 border-t-transparent"></div>
     </div>
 
-    <div v-else-if="filtered.length === 0" class="rounded-2xl border border-gray-200 bg-white p-10 text-center dark:border-gray-800 dark:bg-gray-900">
-      <p class="text-sm text-gray-500 dark:text-gray-400">Tidak ada surat jalan ditemukan.</p>
+    <div v-else-if="filtered.length === 0" class="rounded-3xl border border-dashed border-slate-300 bg-white py-10 text-center text-xs text-slate-400 dark:border-slate-600 dark:bg-slate-800">
+      Belum ada pengiriman.
     </div>
 
     <!-- Desktop Table -->
@@ -103,81 +103,61 @@
     </div>
 
     <!-- Mobile Cards -->
-    <div v-else class="grid grid-cols-1 gap-3 md:hidden">
-      <div v-for="d in filtered" :key="d.id" @click="router.push(`/shipping/deliveries/${d.id}`)" class="cursor-pointer rounded-2xl border border-gray-200 bg-white p-4 shadow-sm transition hover:shadow-md dark:border-gray-800 dark:bg-gray-900">
+    <div v-else class="space-y-2.5 md:hidden">
+      <div
+        v-for="d in filtered"
+        :key="d.id"
+        @click="router.push(`/shipping/deliveries/${d.id}`)"
+        class="cursor-pointer rounded-2xl bg-white p-3.5 shadow-[0_8px_24px_rgba(112,125,170,0.16)] transition active:scale-[0.99] dark:bg-slate-800 dark:shadow-none"
+      >
         <!-- Header: Customer & Status -->
-        <div class="mb-3 flex items-start justify-between">
-          <div class="flex-1 min-w-0">
-            <h3 class="truncate text-sm font-bold text-gray-900 dark:text-white">{{ d.customer_name || 'Pelanggan Umum' }}</h3>
-            <p class="mt-0.5 text-xs font-medium text-blue-600 dark:text-blue-400">{{ d.do_number }}</p>
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <h3 class="truncate text-sm font-bold text-slate-900 dark:text-white">{{ d.customer_name || 'Pelanggan Umum' }}</h3>
+            <p class="mt-0.5 truncate text-[11px] font-semibold text-blue-600 dark:text-blue-400">
+              {{ d.do_number }} · {{ formatDate(d.do_date) }}
+            </p>
           </div>
-          <span class="ml-2 flex-shrink-0 rounded-lg px-2.5 py-1 text-[10px] font-bold uppercase" :class="getStatusBadge(d.status)">
+          <span class="shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold" :class="getStatusBadge(d.status)">
             {{ statusLabel(d.status) }}
           </span>
         </div>
 
-        <!-- Info Grid -->
-        <div class="mb-3 space-y-2 rounded-xl bg-gray-50 p-3 dark:bg-gray-800/50">
-          <!-- Tanggal -->
-          <div class="flex items-center gap-2 text-xs">
-            <svg class="h-4 w-4 flex-shrink-0 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
-            <span class="font-medium text-gray-500 dark:text-gray-400">Tanggal:</span>
-            <span class="font-semibold text-gray-900 dark:text-white">{{ formatDate(d.do_date) }}</span>
-          </div>
-
-          <!-- Kendaraan -->
-          <div class="flex items-center gap-2 text-xs">
-            <svg class="h-4 w-4 flex-shrink-0 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <span class="font-medium text-gray-500 dark:text-gray-400">Kendaraan:</span>
-            <span class="font-semibold text-gray-900 dark:text-white">{{ d.vehicle?.plate_number || '-' }}</span>
-          </div>
-
-          <!-- Sopir -->
-          <div class="flex items-center gap-2 text-xs">
-            <svg class="h-4 w-4 flex-shrink-0 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <!-- Info ringkas -->
+        <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400">
+          <span class="flex items-center gap-1">
+            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
             </svg>
-            <span class="font-medium text-gray-500 dark:text-gray-400">Sopir:</span>
-            <span class="font-semibold text-gray-900 dark:text-white">{{ d.driver_name || '-' }}</span>
-          </div>
-
-          <!-- Jumlah Item -->
-          <div class="flex items-center gap-2 text-xs">
-            <svg class="h-4 w-4 flex-shrink-0 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            {{ d.driver_name || '-' }}
+          </span>
+          <span class="flex items-center gap-1">
+            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0zM13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0" />
             </svg>
-            <span class="font-medium text-gray-500 dark:text-gray-400">Total Item:</span>
-            <span class="font-semibold text-gray-900 dark:text-white">{{ d.items?.length || 0 }} item</span>
-          </div>
+            {{ d.vehicle?.plate_number || '-' }}
+          </span>
+          <span>{{ d.items?.length || 0 }} item</span>
         </div>
 
         <!-- Action Buttons -->
-        <div class="flex gap-2 border-t border-gray-100 pt-3 dark:border-gray-800">
+        <div class="mt-2.5 flex gap-2 border-t border-slate-100 pt-2.5 dark:border-slate-700">
           <button
             @click.stop="router.push(`/shipping/deliveries/print/${d.id}`)"
-            class="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-blue-300 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-600 transition hover:bg-blue-100 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-400 dark:hover:bg-blue-500/20"
+            class="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-bold text-blue-600 transition active:scale-95 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-400"
           >
-            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-            </svg>
             Cetak
           </button>
           <button
             @click.stop="router.push(`/shipping/deliveries/edit/${d.id}`)"
-            class="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700 transition hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+            class="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition active:scale-95 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
           >
-            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-            </svg>
             Edit
           </button>
           <button
             @click.stop="handleDelete(d.id)"
-            class="flex items-center justify-center rounded-xl border border-red-300 bg-red-50 p-2 text-red-600 transition hover:bg-red-100 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/20"
+            class="flex h-9 w-9 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 text-rose-600 transition active:scale-95 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400"
+            aria-label="Hapus surat jalan"
           >
             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -196,7 +176,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
-import MobilePageHeader from '@/components/common/MobilePageHeader.vue'
+import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
 import { useShippingStore } from '@/stores/shipping'
 import { useTransactionsStore } from '@/stores/transactions'
 import type { Transaction } from '@/types/database'

@@ -86,7 +86,7 @@
               </router-link>
 
               <router-link
-                to="/categories"
+                to="/products/settings"
                 class="group flex flex-col items-center transition active:scale-95"
               >
                 <div class="flex h-14 w-14 items-center justify-center rounded-2xl border border-cyan-500/20 bg-cyan-500/10 text-cyan-500 transition-transform group-hover:scale-105">
@@ -95,7 +95,7 @@
                   </svg>
                 </div>
                 <span class="mt-2 text-[11px] font-medium leading-tight text-center text-gray-700 dark:text-gray-300">
-                  Kategori
+                  Pengaturan Produk
                 </span>
               </router-link>
 

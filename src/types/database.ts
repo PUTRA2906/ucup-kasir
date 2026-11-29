@@ -177,6 +177,18 @@ export interface StoreSettings {
   loading_rate_per_sack?: number
   currency?: string
   receipt_footer?: string
+  // Profil usaha (migrasi 20261128050858 store_profile_fields)
+  logo_url?: string
+  npwp?: string
+  city?: string
+  /** Kode hari buka: sen, sel, rab, kam, jum, sab, min. */
+  open_days?: string[]
+  open_time?: string
+  close_time?: string
+  bank_name?: string
+  bank_number?: string
+  bank_holder?: string
+  show_on_receipt?: boolean
   created_at: string
   updated_at: string
 }

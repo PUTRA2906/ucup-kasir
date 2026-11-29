@@ -28,31 +28,27 @@
 
       <!-- Content -->
       <div v-else-if="product" class="space-y-4 pb-28">
-        <MobilePageHeader
+        <MobileScreenHeader
           title="Detail Stok"
           :subtitle="product.category?.name || 'Tanpa Kategori'"
-         
         >
           <template #actions>
             <button
               @click="openAdjustment"
-              class="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-3 py-2 text-xs font-bold text-white shadow-md transition active:scale-95"
+              class="shrink-0 rounded-2xl bg-blue-600 px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-blue-500 active:scale-95"
             >
-              <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-              </svg>
               Sesuaikan
             </button>
           </template>
-        </MobilePageHeader>
+        </MobileScreenHeader>
 
         <!-- Info Produk -->
-        <div class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-white/[0.03]">
+        <div class="rounded-3xl bg-white p-4 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none">
           <div class="flex items-start justify-between gap-3">
             <div class="min-w-0 flex-1">
-              <h2 class="text-sm font-extrabold leading-snug text-gray-900 dark:text-white">{{ product.name }}</h2>
-              <p class="mt-0.5 font-mono text-[10px] text-gray-400 dark:text-gray-500">{{ product.sku || '-' }}</p>
-              <p v-if="product.barcode" class="font-mono text-[10px] text-gray-400 dark:text-gray-500">
+              <h2 class="text-sm font-extrabold leading-snug text-slate-900 dark:text-white">{{ product.name }}</h2>
+              <p class="mt-0.5 font-mono text-[10px] text-slate-400 dark:text-slate-500">{{ product.sku || '-' }}</p>
+              <p v-if="product.barcode" class="font-mono text-[10px] text-slate-400 dark:text-slate-500">
                 Barcode: {{ product.barcode }}
               </p>
             </div>
@@ -65,22 +61,22 @@
           </div>
 
           <!-- Metrik Stok -->
-          <div class="mt-3 grid grid-cols-3 divide-x divide-gray-200 rounded-2xl border border-gray-100 bg-gray-50 py-2.5 text-center dark:divide-gray-800 dark:border-gray-800 dark:bg-gray-900/50">
+          <div class="mt-3 grid grid-cols-3 divide-x divide-slate-100 rounded-2xl bg-slate-50 py-2.5 text-center dark:divide-slate-700 dark:bg-slate-700/40">
             <div class="px-2">
-              <span class="block text-[10px] font-medium text-gray-500 dark:text-gray-400">Stok Saat Ini</span>
+              <span class="block text-[10px] font-medium text-slate-500 dark:text-slate-400">Stok Saat Ini</span>
               <span class="mt-0.5 block text-base font-extrabold" :class="stockTextClass">
                 {{ product.stock ?? 0 }}
               </span>
             </div>
             <div class="px-2">
-              <span class="block text-[10px] font-medium text-gray-500 dark:text-gray-400">Stok Min</span>
-              <span class="mt-0.5 block text-base font-extrabold text-gray-900 dark:text-white">
+              <span class="block text-[10px] font-medium text-slate-500 dark:text-slate-400">Stok Min</span>
+              <span class="mt-0.5 block text-base font-extrabold text-slate-900 dark:text-white">
                 {{ product.minimum_stock ?? 10 }}
               </span>
             </div>
             <div v-if="can('hpp.read')" class="px-2">
-              <span class="block text-[10px] font-medium text-gray-500 dark:text-gray-400">Harga Beli</span>
-              <span class="mt-0.5 block text-xs font-extrabold text-gray-900 dark:text-white">
+              <span class="block text-[10px] font-medium text-slate-500 dark:text-slate-400">Harga Beli</span>
+              <span class="mt-0.5 block text-xs font-extrabold text-slate-900 dark:text-white">
                 {{ formatCurrencyShort(product.price_buy || 0) }}
               </span>
             </div>
@@ -90,10 +86,10 @@
         <!-- Riwayat Mutasi -->
         <div class="space-y-2.5">
           <div class="flex items-center justify-between px-0.5">
-            <span class="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
               Riwayat Mutasi
             </span>
-            <span class="text-[10px] font-medium text-gray-400 dark:text-gray-500">
+            <span class="text-[10px] font-medium text-slate-400 dark:text-slate-500">
               {{ movements.length }} entri
             </span>
           </div>
@@ -101,19 +97,16 @@
           <!-- Empty state -->
           <div
             v-if="movements.length === 0"
-            class="rounded-2xl border border-dashed border-gray-300 bg-white p-6 text-center dark:border-gray-700 dark:bg-white/[0.03]"
+            class="rounded-3xl border border-dashed border-slate-300 bg-white py-10 text-center text-xs text-slate-400 dark:border-slate-600 dark:bg-slate-800"
           >
-            <svg class="mx-auto h-8 w-8 text-gray-300 dark:text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-            </svg>
-            <p class="mt-2 text-xs text-gray-400 dark:text-gray-500">Belum ada riwayat mutasi</p>
+            <p>Belum ada riwayat mutasi</p>
           </div>
 
           <!-- Movement items -->
           <div
             v-for="movement in movements"
             :key="movement.id"
-            class="flex items-center justify-between rounded-2xl border border-gray-200 bg-white p-3.5 shadow-sm dark:border-gray-800 dark:bg-white/[0.03]"
+            class="flex items-center justify-between rounded-2xl bg-white p-3.5 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:shadow-none"
           >
             <div class="flex items-center gap-3">
               <!-- Icon tipe -->
@@ -145,13 +138,13 @@
                 </svg>
               </div>
               <div>
-                <p class="text-xs font-semibold text-gray-900 dark:text-white">
+                <p class="text-xs font-bold text-slate-900 dark:text-white">
                   {{ movementLabel(movement.movement_type) }}
                 </p>
-                <p class="text-[10px] text-gray-400 dark:text-gray-500">
+                <p class="text-[10px] text-slate-400 dark:text-slate-500">
                   {{ formatDate(movement.created_at) }}
                 </p>
-                <p v-if="movement.notes" class="mt-0.5 text-[10px] italic text-gray-400 dark:text-gray-500">
+                <p v-if="movement.notes" class="mt-0.5 text-[10px] italic text-slate-400 dark:text-slate-500">
                   {{ movement.notes }}
                 </p>
               </div>
@@ -163,7 +156,7 @@
               >
                 {{ movement.movement_type === 'out' ? '-' : '+' }}{{ movement.quantity }}
               </span>
-              <span class="text-[10px] text-gray-400 dark:text-gray-500">
+              <span class="text-[10px] text-slate-400 dark:text-slate-500">
                 {{ movement.quantity_before }} → {{ movement.quantity_after }}
               </span>
             </div>
@@ -173,10 +166,10 @@
 
       <!-- Not found -->
       <div v-else class="flex flex-col items-center justify-center px-4 py-16 text-center">
-        <p class="text-gray-500 dark:text-gray-400">Produk tidak ditemukan</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Produk tidak ditemukan</p>
         <button
           @click="router.push('/stock')"
-          class="mt-4 rounded-xl bg-brand-500 px-4 py-2 text-sm font-bold text-white"
+          class="mt-4 rounded-full bg-blue-600 px-3.5 py-1.5 text-[11px] font-bold text-white"
         >
           Kembali ke Stok
         </button>
@@ -209,7 +202,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
-import MobilePageHeader from '@/components/common/MobilePageHeader.vue'
+import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
 import StockAdjustmentModal from './StockAdjustmentModal.vue'
 import { useProductsStore } from '@/stores/products'
 import { useStockStore } from '@/stores/stock'

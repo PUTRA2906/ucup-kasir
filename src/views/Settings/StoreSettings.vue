@@ -14,168 +14,145 @@
 
     <div v-else>
       <!-- Mobile Layout -->
-      <div class="mx-auto max-w-3xl pb-6 md:hidden">
-      <!-- Header Mobile -->
-      <MobilePageHeader title="Pengaturan Toko" subtitle="Konfigurasi data usaha dan sistem" hide-back-button />
-
-      <!-- Settings List -->
-      <div class="bg-white dark:bg-gray-900">
-        <!-- Informasi Toko -->
-        <button
-          @click="router.push('/settings/store-info')"
-          class="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition active:bg-gray-50 dark:active:bg-white/[0.02]"
-        >
-          <div class="flex items-center gap-3">
-            <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/10">
-              <svg class="h-4 w-4 text-blue-500 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-              </svg>
-            </div>
-            <div>
-              <h2 class="text-sm font-medium text-gray-900 dark:text-white">Informasi Toko</h2>
-              <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
-                {{ settingsStore.settings.store_name || 'Nama toko, alamat, kontak' }}
-              </p>
-            </div>
-          </div>
-        </button>
-
-        <!-- Variabel Global -->
-        <button
-          @click="router.push('/settings/global-variables')"
-          class="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition active:bg-gray-50 dark:active:bg-white/[0.02]"
-        >
-          <div class="flex items-center gap-3">
-            <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-500/10">
-              <svg class="h-4 w-4 text-cyan-500 dark:text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" />
-              </svg>
-            </div>
-            <div>
-              <h2 class="text-sm font-medium text-gray-900 dark:text-white">Variabel Global</h2>
-              <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">Limit kredit & upah bongkar muat</p>
-            </div>
-          </div>
-        </button>
-
-        <!-- Profil & Keamanan -->
-        <button
-          @click="router.push('/settings/profile')"
-          class="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition active:bg-gray-50 dark:active:bg-white/[0.02]"
-        >
-          <div class="flex items-center gap-3">
-            <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/10">
-              <svg class="h-4 w-4 text-indigo-500 dark:text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-              </svg>
-            </div>
-            <div>
-              <h2 class="text-sm font-medium text-gray-900 dark:text-white">Profil & Keamanan</h2>
-              <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">Data pribadi dan kata sandi akun</p>
-            </div>
-          </div>
-        </button>
-
-        <!-- Kelola Pengguna -->
-        <button
-          v-can="'user.manage'"
-          @click="router.push('/settings/users')"
-          class="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition active:bg-gray-50 dark:active:bg-white/[0.02]"
-        >
-          <div class="flex items-center gap-3">
-            <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-500/10">
-              <svg class="h-4 w-4 text-violet-500 dark:text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-1.13a4 4 0 10-4-4 4 4 0 004 4zm6-4a3 3 0 11-3-3" />
-              </svg>
-            </div>
-            <div>
-              <h2 class="text-sm font-medium text-gray-900 dark:text-white">Kelola Pengguna</h2>
-              <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">Anggota toko & undangan karyawan</p>
-            </div>
-          </div>
-        </button>
-
-        <!-- Tampilan Aplikasi -->
-        <div class="flex w-full items-center justify-between gap-3 px-4 py-3.5">
-          <div class="flex items-center gap-3">
-            <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-500/10">
-              <svg class="h-4 w-4 text-purple-500 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
-              </svg>
-            </div>
-            <div>
-              <h2 class="text-sm font-medium text-gray-900 dark:text-white">Tema Gelap</h2>
-              <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">Kenyamanan mata saat di lapangan</p>
-            </div>
-          </div>
-          <button
-            @click="toggleTheme"
-            :class="[
-              'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out',
-              isDarkMode ? 'bg-blue-600' : 'bg-gray-300 dark:bg-gray-700',
-            ]"
+      <div class="pb-28 md:hidden">
+        <header class="mb-4 flex items-center gap-3">
+          <router-link
+            to="/settings"
+            aria-label="Kembali"
+            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-slate-500 shadow-[0_2px_10px_rgba(112,125,170,0.22)] active:scale-95 dark:bg-slate-800 dark:text-slate-300"
           >
-            <span
-              :class="[
-                'pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out',
-                isDarkMode ? 'translate-x-5' : 'translate-x-0',
-              ]"
-            />
-          </button>
-        </div>
-
-        <!-- Log Event -->
-        <button
-          @click="router.push('/settings/event-log')"
-          class="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition active:bg-gray-50 dark:active:bg-white/[0.02]"
-        >
-          <div class="flex items-center gap-3">
-            <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-500/10">
-              <svg class="h-4 w-4 text-rose-500 dark:text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6M9 8h6M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z" />
-              </svg>
-            </div>
-            <div>
-              <h2 class="text-sm font-medium text-gray-900 dark:text-white">Log Event</h2>
-              <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">Riwayat error & aktivitas</p>
-            </div>
-          </div>
-        </button>
-
-        <!-- Perbaikan Laba Terealisasi -->
-        <button
-          @click="router.push('/settings/fix-payment-allocation')"
-          class="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition active:bg-gray-50 dark:active:bg-white/[0.02]"
-        >
-          <div class="flex items-center gap-3">
-            <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/10">
-              <svg class="h-4 w-4 text-amber-500 dark:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-              </svg>
-            </div>
-            <div>
-              <h2 class="text-sm font-medium text-gray-900 dark:text-white">Perbaikan Laba Terealisasi</h2>
-              <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">Fix alokasi pembayaran cicilan</p>
-            </div>
-          </div>
-        </button>
-
-        <!-- Keluar -->
-        <button
-          @click="showLogoutConfirm = true"
-          class="flex w-full items-center gap-3 px-4 py-3.5 text-left transition active:bg-red-50 dark:active:bg-red-500/5"
-        >
-          <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-red-500/10">
-            <LogoutIcon class="h-4 w-4 text-red-500 dark:text-red-400" />
-          </div>
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 6l-6 6 6 6" />
+            </svg>
+          </router-link>
           <div>
-            <h2 class="text-sm font-medium text-red-600 dark:text-red-400">Keluar</h2>
-            <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">Keluar dari akun aplikasi ini</p>
+            <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Konfigurasi aplikasi</p>
+            <h1 class="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">Pengaturan</h1>
           </div>
-        </button>
-      </div>
+        </header>
 
-    </div>
+        <div class="space-y-5">
+          <!-- Pajak -->
+          <MobileListSection title="Pajak">
+            <MobileListRow
+              label="PPN"
+              description="Tambahkan pajak pada setiap penjualan"
+              icon-path="M19 5L5 19M6.5 9a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM17.5 20a2.5 2.5 0 100-5 2.5 2.5 0 000 5z"
+              @click="toggleTax"
+            >
+              <template #trailing>
+                <span
+                  role="switch"
+                  :aria-checked="settingsStore.taxEnabled"
+                  class="relative h-6 w-11 shrink-0 rounded-full transition-colors"
+                  :class="settingsStore.taxEnabled ? 'bg-blue-600' : 'bg-slate-300 dark:bg-slate-600'"
+                  :style="savingTax ? 'opacity:.5' : undefined"
+                >
+                  <span
+                    class="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform"
+                    :class="settingsStore.taxEnabled ? 'translate-x-5' : 'translate-x-0'"
+                  />
+                </span>
+              </template>
+            </MobileListRow>
+            <MobileListRow
+              label="Tarif PPN"
+              description="Persentase pajak yang dikenakan"
+              icon-path="M12 20V10M18 20V4M6 20v-4"
+              :value="`${settingsStore.taxRate}%`"
+              chevron
+              @click="openEditor('taxRate')"
+            />
+          </MobileListSection>
+
+          <!-- Kredit & Piutang -->
+          <MobileListSection title="Kredit & Piutang">
+            <MobileListRow
+              label="Limit Kredit Default"
+              description="Batas piutang tempo per customer"
+              icon-path="M2 5h20v14H2zM2 10h20"
+              :value="formatCurrency(settingsStore.defaultCreditLimit)"
+              to="/settings/global-variables"
+            />
+            <MobileListRow
+              label="Variabel Global"
+              description="Upah bongkar muat per karung"
+              icon-path="M4 7v10c0 2.21 3.58 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.58 4 8 4s8-1.79 8-4M4 7c0-2.21 3.58-4 8-4s8 1.79 8 4"
+              to="/settings/global-variables"
+            />
+          </MobileListSection>
+
+          <!-- Dokumen & Struk -->
+          <MobileListSection title="Dokumen & Struk">
+            <MobileListRow
+              label="Catatan Kaki Struk"
+              description="Teks di bagian bawah struk"
+              icon-path="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"
+              :value="settingsStore.receiptFooter"
+              chevron
+              @click="openEditor('receiptFooter')"
+            />
+            <MobileListRow
+              label="Informasi Toko"
+              description="Nama, alamat & kontak pada invoice"
+              icon-path="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
+              to="/settings/store-info"
+            />
+          </MobileListSection>
+
+          <!-- Lainnya -->
+          <MobileListSection title="Lainnya">
+            <MobileListRow
+              v-if="can('user.manage')"
+              label="Kelola Pengguna"
+              description="Anggota toko & undangan karyawan"
+              icon-path="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 7a4 4 0 100 8 4 4 0 000-8zM23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"
+              to="/settings/users"
+            />
+            <MobileListRow
+              label="Tema Gelap"
+              description="Kenyamanan mata saat di lapangan"
+              icon-path="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.34M11 7.34l1.66-1.66a2 2 0 012.83 0l2.83 2.83a2 2 0 010 2.83l-8.49 8.48M7 17h.01"
+              @click="toggleTheme"
+            >
+              <template #trailing>
+                <span
+                  role="switch"
+                  :aria-checked="isDarkMode"
+                  class="relative h-6 w-11 shrink-0 rounded-full transition-colors"
+                  :class="isDarkMode ? 'bg-blue-600' : 'bg-slate-300 dark:bg-slate-600'"
+                >
+                  <span
+                    class="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform"
+                    :class="isDarkMode ? 'translate-x-5' : 'translate-x-0'"
+                  />
+                </span>
+              </template>
+            </MobileListRow>
+            <MobileListRow
+              label="Log Event"
+              description="Riwayat error & aktivitas"
+              icon-path="M9 12h6m-6 4h6M9 8h6M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z"
+              to="/settings/event-log"
+            />
+            <MobileListRow
+              label="Perbaikan Laba Terealisasi"
+              description="Fix alokasi pembayaran cicilan"
+              icon-path="M12 9v2m0 4h.01m-6.94 4h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z"
+              to="/settings/fix-payment-allocation"
+            />
+            <MobileListRow
+              label="Keluar"
+              description="Keluar dari akun aplikasi ini"
+              icon-path="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"
+              tone="rose"
+              danger
+              chevron
+              @click="showLogoutConfirm = true"
+            />
+          </MobileListSection>
+        </div>
+      </div>
 
     <!-- Desktop Layout -->
     <div class="mx-auto hidden max-w-3xl space-y-6 md:block">
@@ -384,19 +361,79 @@
       :message="logoutMessage"
       :sub-message="logoutSubMessage"
     />
+
+    <!-- Editor nilai pengaturan (mobile) -->
+    <div
+      v-if="editor.field"
+      class="fixed inset-0 z-50 flex items-end justify-center bg-black/50 md:items-center"
+      @click.self="closeEditor"
+    >
+      <div class="w-full max-w-md rounded-t-3xl bg-white p-5 md:rounded-2xl dark:bg-slate-900" @click.stop>
+        <div class="mb-4 flex items-center justify-between">
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">{{ editor.title }}</h3>
+          <button
+            type="button"
+            class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+            @click="closeEditor"
+          >
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <label class="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
+          {{ editor.hint }}
+        </label>
+        <div class="relative">
+          <span
+            v-if="editor.field === 'taxRate'"
+            class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-xs font-semibold text-slate-400"
+          >%</span>
+          <input
+            v-model="editor.value"
+            :type="editor.field === 'taxRate' ? 'number' : 'text'"
+            :inputmode="editor.field === 'taxRate' ? 'decimal' : 'text'"
+            class="w-full rounded-xl border border-slate-300 bg-white py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+            :class="editor.field === 'taxRate' ? 'pl-8 pr-3' : 'px-3'"
+          />
+        </div>
+
+        <div class="mt-4 flex gap-2">
+          <button
+            type="button"
+            class="flex-1 rounded-xl border border-slate-300 py-2.5 text-sm font-medium text-slate-700 dark:border-slate-700 dark:text-slate-300"
+            @click="closeEditor"
+          >
+            Batal
+          </button>
+          <button
+            type="button"
+            :disabled="editor.saving"
+            class="flex-1 rounded-xl bg-blue-600 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+            @click="saveEditor"
+          >
+            {{ editor.saving ? 'Menyimpan...' : 'Simpan' }}
+          </button>
+        </div>
+      </div>
+    </div>
   </AdminLayout>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, watch, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
-import MobilePageHeader from '@/components/common/MobilePageHeader.vue'
+import MobileListSection from '@/components/mobile/MobileListSection.vue'
+import MobileListRow from '@/components/mobile/MobileListRow.vue'
 import { useStoreSettingsStore } from '@/stores/storeSettings'
 import { useAuthStore } from '@/stores/auth'
+import { usePermission } from '@/composables/usePermission'
 import { useToast } from '@/composables/useToast'
 import { useAutoNavigationStack } from '@/composables/useAutoNavigationStack'
+import { useNavigationStack } from '@/composables/useNavigationStack'
 import { useTheme } from '@/components/layout/ThemeProvider.vue'
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
 import LoadingOverlay from '@/components/common/LoadingOverlay.vue'
@@ -407,9 +444,94 @@ const router = useRouter()
 const toast = useToast()
 const authStore = useAuthStore()
 const { isDarkMode, toggleTheme } = useTheme()
+const { can } = usePermission()
 
 const loading = ref(false)
 const showLogoutConfirm = ref(false)
+const savingTax = ref(false)
+
+/* ---------- Editor nilai pengaturan (mobile) ---------- */
+type EditorField = 'taxRate' | 'receiptFooter' | null
+
+const editor = reactive({
+  field: null as EditorField,
+  title: '',
+  hint: '',
+  value: '',
+  saving: false,
+})
+
+const openEditor = (field: Exclude<EditorField, null>) => {
+  if (field === 'taxRate') {
+    editor.field = field
+    editor.title = 'Tarif PPN'
+    editor.hint = 'Persentase pajak (0–100)'
+    editor.value = String(settingsStore.taxRate ?? 0)
+  } else {
+    editor.field = field
+    editor.title = 'Catatan Kaki Struk'
+    editor.hint = 'Teks yang tampil di bagian bawah struk'
+    editor.value = settingsStore.receiptFooter || ''
+  }
+}
+
+const closeEditor = () => {
+  if (editor.saving) return
+  editor.field = null
+}
+
+// Android back menutup bottom sheet editor sebelum keluar halaman
+const { registerSheet, unregisterSheet } = useNavigationStack()
+watch(
+  () => editor.field,
+  (field) => {
+    if (field) registerSheet('settings-value-editor', closeEditor)
+    else unregisterSheet('settings-value-editor')
+  }
+)
+
+const saveEditor = async () => {
+  editor.saving = true
+  try {
+    if (editor.field === 'taxRate') {
+      const rate = Number(editor.value)
+      if (!Number.isFinite(rate) || rate < 0 || rate > 100) {
+        toast.error('Gagal!', 'Tarif PPN harus antara 0 dan 100')
+        return
+      }
+      await settingsStore.updateSettings({ tax_rate: rate })
+      toast.success('Berhasil!', 'Tarif PPN disimpan')
+    } else if (editor.field === 'receiptFooter') {
+      await settingsStore.updateSettings({ receipt_footer: editor.value.trim() })
+      toast.success('Berhasil!', 'Catatan kaki struk disimpan')
+    }
+    editor.field = null
+  } catch (error: any) {
+    toast.error('Gagal!', error.message || 'Gagal menyimpan pengaturan')
+  } finally {
+    editor.saving = false
+  }
+}
+
+const toggleTax = async () => {
+  if (savingTax.value) return
+  savingTax.value = true
+  try {
+    await settingsStore.updateSettings({ tax_enabled: !settingsStore.taxEnabled })
+    toast.success('Berhasil!', settingsStore.taxEnabled ? 'PPN diaktifkan' : 'PPN dinonaktifkan')
+  } catch (error: any) {
+    toast.error('Gagal!', error.message || 'Gagal menyimpan pengaturan PPN')
+  } finally {
+    savingTax.value = false
+  }
+}
+
+const formatCurrency = (value: number) =>
+  new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    maximumFractionDigits: 0,
+  }).format(value || 0)
 
 // Loading overlay saat proses logout berlangsung
 const logoutLoading = ref(false)
@@ -478,5 +600,9 @@ onMounted(async () => {
   formData.receipt_footer = s.receipt_footer || ''
 
   loading.value = false
+})
+
+onUnmounted(() => {
+  unregisterSheet('settings-value-editor')
 })
 </script>

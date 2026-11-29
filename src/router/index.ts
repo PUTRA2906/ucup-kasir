@@ -35,6 +35,14 @@ const router = createRouter({
     },
     {
       path: '/settings',
+      name: 'Profile',
+      component: () => import('../views/Settings/ProfileIndex.vue'),
+      meta: {
+        title: 'Profil',
+      },
+    },
+    {
+      path: '/settings/store',
       name: 'Store Settings',
       component: () => import('../views/Settings/StoreSettings.vue'),
       meta: {
@@ -74,7 +82,15 @@ const router = createRouter({
       name: 'Profile Settings',
       component: () => import('../views/Settings/ProfileSettings.vue'),
       meta: {
-        title: 'Profil & Keamanan',
+        title: 'Edit Profil',
+      },
+    },
+    {
+      path: '/settings/password',
+      name: 'Change Password',
+      component: () => import('../views/Settings/ChangePassword.vue'),
+      meta: {
+        title: 'Ubah Kata Sandi',
       },
     },
     {
@@ -124,6 +140,15 @@ const router = createRouter({
       },
     },
     {
+      path: '/products/settings',
+      name: 'Product Settings',
+      component: () => import('../views/Products/ProductSettings.vue'),
+      meta: {
+        permission: 'product.read',
+        title: 'Pengaturan Produk',
+      },
+    },
+    {
       path: '/products/:id',
       name: 'Product Detail',
       component: () => import('../views/Products/ProductDetail.vue'),
@@ -142,12 +167,13 @@ const router = createRouter({
       },
     },
     {
+      // Kategori dipindahkan ke Pengaturan Produk (mengikuti desain mobile).
+      // Redirect menjaga tautan lama tetap berfungsi.
       path: '/categories',
-      name: 'Category List',
-      component: () => import('../views/Categories/CategoryList.vue'),
+      redirect: '/products/settings',
       meta: {
         permission: 'product.read',
-        title: 'Daftar Kategori',
+        title: 'Pengaturan Produk',
       },
     },
     {

@@ -3,7 +3,7 @@
     <PageBreadcrumb pageTitle="Detail Retur Pembelian" class="hidden md:block" />
 
     <!-- Mobile Header -->
-    <MobilePageHeader :title="pr?.pr_number || 'Detail Retur'" subtitle="Retur Pembelian" @back="$router.back()" />
+    <MobileScreenHeader class="mb-4" :title="pr?.pr_number || 'Detail Retur'" subtitle="Retur Pembelian" @back="$router.back()" />
 
     <div v-if="loading" class="flex items-center justify-center py-20">
       <div class="text-center">
@@ -83,7 +83,7 @@ import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
-import MobilePageHeader from '@/components/common/MobilePageHeader.vue'
+import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
 import { usePurchasingStore } from '@/stores/purchasing'
 import type { PurchaseReturn } from '@/types/database'
 
