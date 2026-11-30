@@ -103,32 +103,33 @@
           </p>
 
           <div v-else class="divide-y divide-slate-100 dark:divide-slate-700">
-            <div v-for="item in cartItems" :key="item.product_id" class="py-3">
-              <div class="flex items-start justify-between gap-2">
-                <span class="min-w-0">
-                  <span class="block font-bold leading-snug text-slate-900 dark:text-white">{{ item.name }}</span>
+            <div v-for="item in cartItems" :key="item.product_id" class="py-2">
+              <div class="grid grid-cols-[minmax(0,1fr)_3.5rem_auto_auto_auto] items-center gap-1.5">
+                <div class="min-w-0">
+                  <span :title="item.name" class="block truncate text-[11px] font-bold leading-snug text-slate-900 dark:text-white">{{ item.name }}</span>
                   <span
-                    class="mt-0.5 block text-[10px]"
+                    class="mt-0.5 block truncate text-[9px]"
                     :class="item.quantity > item.stock ? 'font-bold text-rose-600 dark:text-rose-400' : 'text-slate-500 dark:text-slate-400'"
                   >
                     stok {{ item.stock }}<template v-if="item.quantity > item.stock">, kurang {{ item.quantity - item.stock }}</template>
                   </span>
-                </span>
-                <button
-                  type="button"
-                  @click="removeFromCart(item.product_id)"
-                  class="shrink-0 rounded-lg bg-rose-50 px-2 py-1 text-[10px] font-bold text-rose-600 transition active:scale-95 dark:bg-rose-500/10 dark:text-rose-400"
-                >
-                  Hapus
-                </button>
-              </div>
+                </div>
 
-              <div class="mt-2 grid grid-cols-[auto_1fr] items-center gap-3">
-                <div class="flex items-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800">
+                <input
+                  type="text"
+                  inputmode="numeric"
+                  aria-label="Harga satuan"
+                  :value="formatNumber(item.price)"
+                  @input="updatePrice(item, ($event.target as HTMLInputElement).value)"
+                  class="w-full rounded-lg border border-slate-200 bg-slate-50 px-1 py-1.5 text-right text-[10px] font-bold text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                />
+
+                <div class="flex items-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800">
                   <button
                     type="button"
+                    aria-label="Kurangi jumlah"
                     @click="decrementQuantity(item)"
-                    class="px-3 py-2 text-base font-extrabold text-slate-600 transition active:bg-slate-200 dark:text-slate-300 dark:active:bg-slate-700"
+                    class="flex h-7 w-5 items-center justify-center text-sm font-extrabold text-slate-600 transition active:bg-slate-200 dark:text-slate-300 dark:active:bg-slate-700"
                   >
                     −
                   </button>
@@ -136,32 +137,37 @@
                     type="text"
                     inputmode="numeric"
                     autocomplete="off"
+                    aria-label="Jumlah"
                     :value="getQtyDisplay(item)"
                     @input="updateQuantity(item, ($event.target as HTMLInputElement).value)"
                     @blur="validateQuantity(item)"
-                    class="w-12 bg-transparent py-2 text-center font-bold text-slate-900 outline-none dark:text-white"
+                    class="w-6 bg-transparent text-center text-[11px] font-bold text-slate-900 outline-none dark:text-white"
                   />
                   <button
                     type="button"
+                    aria-label="Tambah jumlah"
                     @click="incrementQuantity(item)"
-                    class="px-3 py-2 text-base font-extrabold text-slate-600 transition active:bg-slate-200 dark:text-slate-300 dark:active:bg-slate-700"
+                    class="flex h-7 w-5 items-center justify-center text-sm font-extrabold text-slate-600 transition active:bg-slate-200 dark:text-slate-300 dark:active:bg-slate-700"
                   >
                     +
                   </button>
                 </div>
-                <div class="flex items-center gap-1.5">
-                  <span class="text-[10px] text-slate-500 dark:text-slate-400">× Rp</span>
-                  <input
-                    type="text"
-                    inputmode="numeric"
-                    :value="formatNumber(item.price)"
-                    @input="updatePrice(item, ($event.target as HTMLInputElement).value)"
-                    class="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-right font-bold text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-                  />
-                </div>
+
+                <span class="whitespace-nowrap text-right text-[10px] font-extrabold text-slate-900 dark:text-white">{{ formatCurrency(item.subtotal) }}</span>
+
+                <button
+                  type="button"
+                  aria-label="Hapus item"
+                  @click="removeFromCart(item.product_id)"
+                  class="flex h-7 w-6 shrink-0 items-center justify-center rounded-md text-rose-500 transition active:scale-95 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10"
+                >
+                  <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
               </div>
 
-              <div v-if="item.priceLabel || item.priceOverridden" class="mt-1.5 flex items-center justify-end gap-1">
+              <div v-if="item.priceLabel || item.priceOverridden" class="mt-1 flex items-center justify-end gap-1">
                 <span
                   v-if="item.priceLabel"
                   class="inline-flex items-center rounded-full bg-emerald-100 px-1.5 py-px text-[9px] font-semibold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300"
@@ -174,11 +180,15 @@
                   title="Kembalikan ke harga otomatis"
                 >↺ reset harga</button>
               </div>
-
-              <p class="mt-1.5 text-right text-[11px] text-slate-500 dark:text-slate-400">
-                Subtotal <b class="text-slate-900 dark:text-white">{{ formatCurrency(item.subtotal) }}</b>
-              </p>
             </div>
+          </div>
+
+          <div
+            v-if="cartItems.length > 0"
+            class="flex items-center justify-between border-t border-slate-200 pt-3 text-xs dark:border-slate-700"
+          >
+            <span class="font-semibold text-slate-500 dark:text-slate-400">Subtotal ({{ totalQty }} pcs)</span>
+            <span class="text-sm font-extrabold text-slate-900 dark:text-white">{{ formatCurrency(subtotal) }}</span>
           </div>
 
           <!-- Return Items -->
@@ -780,6 +790,7 @@
     <ProductPickerModal
       v-model="showProductPicker"
       :products="productsStore.products"
+      :cart-quantities="cartQuantities"
       @add="handleAddProduct"
     />
 
@@ -1052,6 +1063,14 @@ const cartItems = reactive<CartItem[]>([])
 
 const subtotal = computed(() =>
   cartItems.reduce((sum, item) => sum + item.subtotal, 0)
+)
+
+/** Peta product_id → quantity untuk menandai produk yang sudah ada di keranjang di ProductPickerModal. */
+const cartQuantities = computed<Record<string, number>>(() =>
+  cartItems.reduce<Record<string, number>>((acc, item) => {
+    acc[item.product_id] = (acc[item.product_id] || 0) + item.quantity
+    return acc
+  }, {})
 )
 
 const discount = computed(() => {

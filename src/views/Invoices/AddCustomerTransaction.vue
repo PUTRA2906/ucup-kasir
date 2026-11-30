@@ -659,6 +659,7 @@
     <ProductPickerModal
       v-model="showProductPicker"
       :products="productsStore.products"
+      :cart-quantities="cartQuantities"
       @add="handleAddProduct"
     />
 
@@ -802,6 +803,14 @@ const cartItems = reactive<CartItem[]>([])
 
 const subtotal = computed(() =>
   cartItems.reduce((sum, item) => sum + item.subtotal, 0)
+)
+
+/** Peta product_id → quantity untuk menandai produk yang sudah ada di keranjang di ProductPickerModal. */
+const cartQuantities = computed<Record<string, number>>(() =>
+  cartItems.reduce<Record<string, number>>((acc, item) => {
+    acc[item.product_id] = (acc[item.product_id] || 0) + item.quantity
+    return acc
+  }, {})
 )
 
 const discount = computed(() => {

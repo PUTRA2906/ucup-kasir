@@ -100,19 +100,19 @@
                   :key="product.id"
                   class="flex items-center gap-3 rounded-lg border px-4 py-3 dark:border-gray-700"
                   :class="[
-                    product.stock <= 0
+                    !isSelectable(product)
                       ? 'cursor-not-allowed border-gray-100 opacity-60 dark:border-gray-800'
                       : isSelected(product.id)
                         ? 'cursor-pointer border-brand-500 bg-brand-50/50 dark:bg-brand-500/10'
                         : 'cursor-pointer border-gray-200 hover:border-gray-300 dark:hover:border-gray-600',
                   ]"
-                  @click="product.stock > 0 && toggleSelect(product.id)"
+                  @click="isSelectable(product) && toggleSelect(product.id)"
                 >
                   <input
                     v-if="!singleSelect"
                     type="checkbox"
                     :checked="isSelected(product.id)"
-                    :disabled="product.stock <= 0"
+                    :disabled="!isSelectable(product)"
                     @click.stop
                     @change="toggleSelect(product.id)"
                     class="h-4 w-4 flex-shrink-0 rounded border-gray-300 text-brand-500 focus:ring-brand-500 disabled:cursor-not-allowed"
@@ -125,12 +125,25 @@
                         Stok: {{ product.stock }}
                       </span>
                     </p>
+                    <p
+                      v-if="getCartQty(product.id) > 0"
+                      class="mt-0.5 text-[10px] font-semibold text-brand-600 dark:text-brand-400"
+                    >
+                      Di keranjang: {{ getCartQty(product.id) }}
+                      <template v-if="getRemainingStock(product) > 0">· sisa bisa ditambah {{ getRemainingStock(product) }}</template>
+                    </p>
                   </div>
                   <span
                     v-if="product.stock <= 0"
                     class="flex-shrink-0 rounded-lg bg-error-50 px-3 py-1.5 text-xs font-medium text-error-600 dark:bg-error-500/10 dark:text-error-400"
                   >
                     Habis
+                  </span>
+                  <span
+                    v-else-if="!isSelectable(product)"
+                    class="flex-shrink-0 rounded-lg bg-brand-50 px-3 py-1.5 text-xs font-medium text-brand-600 dark:bg-brand-500/10 dark:text-brand-400"
+                  >
+                    Sudah di keranjang
                   </span>
                 </div>
               </div>
@@ -186,10 +199,13 @@ interface Props {
   modelValue: boolean
   products: ProductOption[]
   singleSelect?: boolean
+  /** Jumlah tiap produk yang sudah ada di keranjang — key: product id. */
+  cartQuantities?: Record<string, number>
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  singleSelect: false
+  singleSelect: false,
+  cartQuantities: () => ({}),
 })
 
 const emit = defineEmits<{
@@ -203,6 +219,17 @@ const searchQuery = ref('')
 const selectedCategory = ref('')
 const selectedIds = ref<string[]>([])
 const searchInput = ref<HTMLInputElement | null>(null)
+
+/** Jumlah produk yang sudah ada di keranjang (0 bila belum). */
+const getCartQty = (id: string) => props.cartQuantities[id] || 0
+
+/** Sisa stok yang masih bisa ditambahkan ke keranjang. */
+const getRemainingStock = (product: ProductOption) =>
+  Math.max(0, product.stock - getCartQty(product.id))
+
+/** Produk bisa dipilih bila ada stok dan sisa stok keranjang masih tersedia. */
+const isSelectable = (product: ProductOption) =>
+  product.stock > 0 && getRemainingStock(product) > 0
 
 watch(
   () => props.modelValue,
@@ -222,9 +249,9 @@ watch(
   }
 )
 
-// Produk yang bisa dipilih (stok > 0)
+// Produk yang bisa dipilih (stok > 0 dan masih ada sisa di keranjang)
 const availableProducts = computed(() =>
-  props.products.filter((p) => p.stock > 0)
+  props.products.filter((p) => isSelectable(p))
 )
 
 // Semua produk di daftar terpilih
@@ -244,6 +271,8 @@ const toggleSelect = (id: string) => {
       close()
     }
   } else {
+    const product = props.products.find(p => p.id === id)
+    if (!product || !isSelectable(product)) return
     if (selectedIds.value.includes(id)) {
       selectedIds.value = selectedIds.value.filter((i) => i !== id)
     } else {
