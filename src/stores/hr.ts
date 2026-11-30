@@ -15,6 +15,7 @@ import type {
   EmployeeLoanUpdate,
   EmployeeLoanPayment,
   EmployeeLoanPaymentInsert,
+  PayableDelivery,
 } from '@/types/database'
 
 // ============================================================
@@ -197,6 +198,44 @@ export const useHrStore = defineStore('hr', () => {
     }
   }
 
+  /** Pengiriman selesai yang belum dibayar untuk satu karyawan. */
+  async function getPayableDeliveries(employeeId: string): Promise<PayableDelivery[]> {
+    try {
+      return await hrServiceAdapter.getPayableDeliveries(employeeId)
+    } catch (e: any) {
+      error.value = e.message
+      throw e
+    }
+  }
+
+  /**
+   * Generate slip gaji dari pengiriman terpilih (multi-select) + auto jurnal.
+   */
+  async function generatePayrollFromDeliveries(
+    employeeId: string,
+    deliveryOrderIds: string[],
+    kasbonDeduction: number = 0,
+    postJournal: boolean = true
+  ) {
+    loading.value = true
+    error.value = null
+    try {
+      const created = await hrServiceAdapter.generatePayrollFromDeliveries(
+        employeeId,
+        deliveryOrderIds,
+        kasbonDeduction,
+        postJournal
+      )
+      payrolls.value.unshift(created)
+      return created
+    } catch (e: any) {
+      error.value = e.message
+      throw e
+    } finally {
+      loading.value = false
+    }
+  }
+
   async function updatePayroll(id: string, updates: PayrollUpdate) {
     loading.value = true
     error.value = null
@@ -367,6 +406,8 @@ export const useHrStore = defineStore('hr', () => {
     fetchPayrolls,
     getPayroll,
     generatePayroll,
+    getPayableDeliveries,
+    generatePayrollFromDeliveries,
     updatePayroll,
     deletePayroll,
     postPayrollJournal,

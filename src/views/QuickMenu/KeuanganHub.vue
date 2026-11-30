@@ -85,8 +85,8 @@
             {{ masked ? 'Rp •••' : formatCurrency(labaRiil) }}
           </span>
           <span class="mt-1.5 block text-[10px] leading-snug text-slate-400 dark:text-slate-500">
-            Laba {{ masked ? '•••' : formatCurrency(grossProfit) }} − piutang
-            {{ masked ? '•••' : formatCurrency(receivableBalance) }}
+            Laba {{ masked ? '•••' : formatCurrency(grossProfit) }} − tertahan
+            {{ masked ? '•••' : formatCurrency(unrealizedProfit) }}
             <template v-if="withdrawnProfit > 0">
               <br />Sudah ditarik {{ masked ? '•••' : formatCurrency(withdrawnProfit) }}
             </template>
@@ -703,12 +703,40 @@ const unclosedProfit = computed(() => {
   return revenue - expense
 })
 const profitEquityBalance = computed(() => balanceOf('3-3100') + balanceOf('3-3200'))
-// Akumulasi prive / tarik laba = debit pada akun laba ekuitas, TANPA debit
-// dari jurnal penutup (debit penutup = rugi periode, bukan penarikan owner).
+// Akumulasi prive / tarik laba. Penarikan owner didebit ke Modal Pemilik
+// (3-3000). Debit lama ke akun laba (3-3200) dari versi sebelumnya tetap
+// dihitung agar angka historis tidak berubah.
 const withdrawnProfit = ref(0)
-const grossProfit = computed(() => unclosedProfit.value + profitEquityBalance.value + withdrawnProfit.value)
+// Bagian penarikan lama yang masih tercatat sebagai debit 3-3200. Nilainya
+// ditambahkan kembali ke laba bruto karena saldo 3-3200 sudah terpotong oleh
+// penarikan tersebut.
+const legacyWithdrawn3200 = ref(0)
+const grossProfit = computed(() =>
+  unclosedProfit.value + profitEquityBalance.value + legacyWithdrawn3200.value
+)
+
+// Laba yang masih tertahan (belum terealisasi) dihitung dari ALOKASI
+// PEMBAYARAN per item (`transaction_item_payments`): hanya bagian laba yang
+// benar-benar sudah dibayar pelanggan yang dianggap riil. Ini menggantikan
+// pendekatan lama "kurangi seluruh piutang" yang over-subtract karena piutang
+// memuat HPP, bukan hanya laba.
+const realizedProfitData = ref<{
+  totalProfit: number
+  realizedProfit: number
+  unrealizedProfit: number
+  receivableAmount: number
+} | null>(null)
+
+// Bila data alokasi gagal dimuat, fallback ke pendekatan piutang lama agar
+// nominal tarik laba tidak over-state (lebih aman menahan penarikan).
+const unrealizedProfit = computed(() =>
+  realizedProfitData.value ? realizedProfitData.value.unrealizedProfit : receivableBalance.value
+)
+// Laba bersih riil tersedia = laba (akrual) − laba tertahan − yang sudah ditarik.
+// Secara matematis sama dengan laba terealisasi bersih (setelah beban) dikurangi
+// penarikan sebelumnya.
 const labaRiil = computed(() =>
-  Math.max(0, grossProfit.value - receivableBalance.value - withdrawnProfit.value)
+  Math.max(0, grossProfit.value - unrealizedProfit.value - withdrawnProfit.value)
 )
 
 const monthLabel = (d: Date) =>
@@ -836,40 +864,56 @@ const load = async () => {
 
     const today = localTodayStr()
 
-    const [bal, cf, periods] = await Promise.all([
+    const [bal, cf, periods, realized] = await Promise.all([
       store.getAccountBalances(),
       // "Mutasi terakhir" cukup setahun terakhir agar query tetap ringan;
       // daftar lengkap ada di halaman /finance.
       store.getCashFlow(localDateOffsetStr(-365), today),
       store.getClosingPeriods(),
+      // Laba riil dari alokasi pembayaran per item. Gagal di sini tidak boleh
+      // menggagalkan tampilan saldo — cukup fallback ke data piutang.
+      store.getRealizedProfitFromAllocations().catch(() => null),
     ])
     if (seq !== loadSeq) return
     balances.value = bal
     cashFlow.value = cf as typeof cashFlow.value
     closingPeriods.value = periods
-    // Tarik laba = debit non-penutup ke akun laba ekuitas (3-3100/3-3200).
-    // Buku besar dipakai (bukan total_debit saldo akun) karena total_debit
-    // ikut memuat jurnal penutup — debit penutup = rugi periode, bukan
-    // penarikan owner.
+    realizedProfitData.value = realized
+    // Penarikan owner (prive) sekarang didebit ke Modal Pemilik (3-3000),
+    // BUKAN ke akun laba. Debit lama (versi sebelumnya) masih tercatat di
+    // 3-3200 sehingga tetap harus dihitung agar angka historis konsisten.
+    // Buku besar dipakai (bukan total_debit saldo akun) agar bisa memfilter
+    // per `reference_type` / deskripsi.
     try {
-      const profitAccounts = store.accounts.filter(
-        (a) => a.code === '3-3100' || a.code === '3-3200'
-      )
-      const ledgers = await Promise.all(
-        profitAccounts.map((a) => store.getLedger(a.id, undefined, today))
-      )
+      const ledgerOf = async (code: string) => {
+        const acc = accountByCode(code)
+        return acc ? store.getLedger(acc.id, undefined, today) : null
+      }
+      const [ledger3200, ledger3000] = await Promise.all([
+        ledgerOf('3-3200'),
+        ledgerOf('3-3000'),
+      ])
       if (seq === loadSeq) {
-        withdrawnProfit.value = ledgers.reduce(
-          (total, ledger) =>
-            total +
-            ledger.entries
-              .filter((e) => (e.reference_type || '') !== 'closing')
-              .reduce((sum, e) => sum + (e.debit || 0), 0),
-          0
-        )
+        // Debit 3-3200 yang BUKAN jurnal penutup/reklasifikasi = penarikan
+        // versi lama. (closing = rugi periode; reclassify = realisasi laba.)
+        const nonWithdrawalTypes = new Set(['closing', 'reclassify'])
+        legacyWithdrawn3200.value = (ledger3200?.entries || [])
+          .filter((e) => !nonWithdrawalTypes.has(e.reference_type || ''))
+          .reduce((sum, e) => sum + (e.debit || 0), 0)
+        // Debit 3-3000 dari jurnal "Tarik Laba" (manual). Debit 3-3000 dari
+        // penyesuaian stok negatif TIDAK dihitung sebagai penarikan.
+        const newWithdrawn3000 = (ledger3000?.entries || [])
+          .filter(
+            (e) =>
+              e.reference_type === 'manual' &&
+              (e.description || '').trim().toLowerCase().startsWith('tarik laba')
+          )
+          .reduce((sum, e) => sum + (e.debit || 0), 0)
+        withdrawnProfit.value = legacyWithdrawn3200.value + newWithdrawn3000
       }
     } catch {
       withdrawnProfit.value = 0
+      legacyWithdrawn3200.value = 0
     }
     loadedOnce.value = true
   } catch (e: any) {
@@ -987,10 +1031,11 @@ const submitTarikLaba = async () => {
     toast.warning('Saldo tidak cukup', `Saldo ${keyLabel(tarik.value.to)} ${formatCurrency(balanceOfKey(tarik.value.to))}.`)
     return
   }
-  // Tarik laba mengurangi laba direalisasi (prive). Fallback ke modal pemilik.
-  const equity = accountByCode('3-3200') || accountByCode('3-3000')
+  // Tarik laba = prive: mengurangi Modal Pemilik (3-3000). Bukan akun laba,
+  // supaya saldo laba (3-3100/3-3200) tetap murni mencerminkan laba periode.
+  const equity = accountByCode('3-3000')
   if (!equity) {
-    toast.error('Akun tidak ditemukan', 'Akun Laba Direalisasi / Modal Pemilik belum tersedia.')
+    toast.error('Akun tidak ditemukan', 'Akun Modal Pemilik belum tersedia.')
     return
   }
   if (!(await ensurePeriodOpen())) return

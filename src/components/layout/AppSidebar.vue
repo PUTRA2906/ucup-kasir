@@ -327,7 +327,7 @@ const allMenuGroups = [
         icon: TruckIcon,
         subItems: [
           { name: "Surat Jalan", path: "/shipping/deliveries", pro: false, permission: "shipping.read" },
-          { name: "Kendaraan", path: "/shipping/vehicles", pro: false, permission: "shipping.read" },
+          { name: "Kendaraan & Tarif", path: "/shipping/settings", pro: false, permission: "shipping.read" },
         ],
       },
       {

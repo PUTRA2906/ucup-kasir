@@ -184,6 +184,33 @@
               <span class="text-sm font-extrabold text-blue-700 dark:text-blue-300">{{ formatCurrency(p.total_net) }}</span>
             </div>
 
+            <!-- Pengiriman dibayar -->
+            <div
+              v-if="p.delivery_items && p.delivery_items.length > 0"
+              class="mt-2 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700"
+            >
+              <p class="border-b border-slate-100 bg-slate-50 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:border-slate-700 dark:bg-slate-700/40 dark:text-slate-400">
+                Pengiriman Dibayar ({{ p.delivery_items.length }})
+              </p>
+              <div class="divide-y divide-slate-100 dark:divide-slate-700/60">
+                <div
+                  v-for="item in p.delivery_items"
+                  :key="item.id"
+                  class="flex items-center justify-between gap-2 px-3 py-1.5"
+                >
+                  <div class="min-w-0 flex-1">
+                    <p class="truncate text-[10px] font-semibold text-slate-700 dark:text-slate-300">
+                      {{ item.delivery_order?.do_number || '-' }}
+                    </p>
+                    <p class="text-[9px] text-slate-400 dark:text-slate-500">
+                      {{ formatDate(item.delivery_order?.do_date || '') }} • {{ item.role === 'driver' ? 'Supir' : 'Loader' }}
+                    </p>
+                  </div>
+                  <p class="flex-shrink-0 text-[10px] font-bold text-slate-900 dark:text-white">{{ formatCurrency(item.amount) }}</p>
+                </div>
+              </div>
+            </div>
+
             <!-- Detail Gaji -->
             <div
               v-if="p.incentive_details && p.incentive_details.length > 0"
@@ -255,7 +282,7 @@
     </div>
 
     <!-- Create Form Modal -->
-    <CreatePayrollForm v-if="showCreateForm" @close="showCreateForm = false" @created="handleCreated" />
+    <CreatePayrollFromDeliveries v-if="showCreateForm" @close="showCreateForm = false" @created="handleCreated" />
   </AdminLayout>
 </template>
 
@@ -268,7 +295,7 @@ import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
 import DateRangeField from '@/components/common/DateRangeField.vue'
-import CreatePayrollForm from '@/components/hr/CreatePayrollForm.vue'
+import CreatePayrollFromDeliveries from '@/components/hr/CreatePayrollFromDeliveries.vue'
 import { useHrStore } from '@/stores/hr'
 
 const { confirm } = useConfirm()

@@ -259,9 +259,9 @@ export const DEFAULT_QUICK_MENU: QuickMenuItem[] = [
   },
   {
     id: 'shipping-vehicles',
-    to: '/shipping/vehicles',
-    label: 'Kendaraan',
-    description: 'Data kendaraan & armada pengiriman',
+    to: '/shipping/settings',
+    label: 'Kendaraan & Tarif',
+    description: 'Armada, tipe kendaraan & tarif upah',
     iconClass: 'border-cyan-500/20 bg-cyan-500/10 text-cyan-500',
     iconPath: 'M9 17a2 2 0 11-4 0 2 2 0 014 0zm10 0a2 2 0 11-4 0 2 2 0 014 0zM3 3h3l2 6h9l3-5h2v5h-2m-12 0l2 6h9m0 0h1a2 2 0 012 2v4h-2',
   },

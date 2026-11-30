@@ -3,6 +3,9 @@ import type {
   Vehicle,
   VehicleInsert,
   VehicleUpdate,
+  VehicleType,
+  VehicleTypeInsert,
+  VehicleTypeUpdate,
   DeliveryOrder,
   DeliveryOrderInsert,
   DeliveryOrderUpdate,
@@ -73,6 +76,49 @@ export const shippingService = {
   async deleteVehicle(id: string): Promise<void> {
     const { error } = await supabase
       .from('vehicles')
+      .delete()
+      .eq('id', id)
+    if (error) throw error
+  },
+
+  // ============================================================
+  // VEHICLE TYPES (master tipe kendaraan)
+  // ============================================================
+
+  async fetchVehicleTypes(): Promise<VehicleType[]> {
+    const { data, error } = await supabase
+      .from('vehicle_types')
+      .select('*')
+      .order('sort_order')
+      .order('name')
+    if (error) throw error
+    return (data || []) as VehicleType[]
+  },
+
+  async createVehicleType(input: VehicleTypeInsert): Promise<VehicleType> {
+    const { data, error } = await supabase
+      .from('vehicle_types')
+      .insert(input)
+      .select()
+      .single()
+    if (error) throw error
+    return data as VehicleType
+  },
+
+  async updateVehicleType(id: string, updates: VehicleTypeUpdate): Promise<VehicleType> {
+    const { data, error } = await supabase
+      .from('vehicle_types')
+      .update({ ...updates, updated_at: new Date().toISOString() })
+      .eq('id', id)
+      .select()
+      .single()
+    if (error) throw error
+    return data as VehicleType
+  },
+
+  async deleteVehicleType(id: string): Promise<void> {
+    const { error } = await supabase
+      .from('vehicle_types')
       .delete()
       .eq('id', id)
     if (error) throw error

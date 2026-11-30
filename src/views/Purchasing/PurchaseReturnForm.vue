@@ -3,7 +3,7 @@
     <PageBreadcrumb pageTitle="Buat Retur Pembelian" class="hidden md:block" />
 
     <!-- Mobile Header -->
-    <MobileScreenHeader class="mb-4" title="Buat Retur" subtitle="Retur Pembelian" @back="$router.back()" />
+    <MobileScreenHeader class="mb-4" title="Buat Retur" subtitle="Retur Pembelian" />
 
     <div class="mx-auto max-w-3xl space-y-4">
       <!-- Info Retur -->

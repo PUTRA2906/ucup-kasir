@@ -3,7 +3,7 @@
     <PageBreadcrumb pageTitle="Buat Faktur Pembelian" class="hidden md:block" />
 
     <!-- Mobile Header -->
-    <MobileScreenHeader class="mb-4" title="Buat Faktur" subtitle="Purchase Invoice" @back="$router.back()" />
+    <MobileScreenHeader class="mb-4" title="Buat Faktur" subtitle="Purchase Invoice" />
 
     <div class="mx-auto max-w-3xl space-y-4">
       <!-- Pilih GRN -->

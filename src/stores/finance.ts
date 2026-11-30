@@ -269,6 +269,20 @@ export const useFinanceStore = defineStore('finance', () => {
     }
   }
 
+  /** Laba riil dari alokasi pembayaran per item (agregat semua transaksi). */
+  async function getRealizedProfitFromAllocations(startDate?: string, endDate?: string) {
+    loading.value = true
+    error.value = null
+    try {
+      return await financeServiceAdapter.getRealizedProfitFromAllocations(startDate, endDate)
+    } catch (e: any) {
+      error.value = e.message
+      throw e
+    } finally {
+      loading.value = false
+    }
+  }
+
   /** Laba Terealisasi (cash-based profit). */
   async function getRealisedProfit(startDate?: string, endDate?: string) {
     loading.value = true
@@ -443,6 +457,7 @@ export const useFinanceStore = defineStore('finance', () => {
     postAdjustingJournal,
     getLedger,
     getCashFlow,
+    getRealizedProfitFromAllocations,
     getRealisedProfit,
     getProfitSummary,
     getPeriodActivity,

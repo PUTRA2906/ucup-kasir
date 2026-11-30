@@ -5,6 +5,9 @@ import type {
   Vehicle,
   VehicleInsert,
   VehicleUpdate,
+  VehicleType,
+  VehicleTypeInsert,
+  VehicleTypeUpdate,
   DeliveryOrder,
   DeliveryOrderInsert,
   DeliveryOrderUpdate,
@@ -26,6 +29,7 @@ export const useShippingStore = defineStore('shipping', () => {
   // State
   // ============================================================
   const vehicles = ref<Vehicle[]>([])
+  const vehicleTypes = ref<VehicleType[]>([])
   const deliveryOrders = ref<DeliveryOrder[]>([])
   const currentOrder = ref<DeliveryOrder | null>(null)
   const loading = ref(false)
@@ -92,6 +96,80 @@ export const useShippingStore = defineStore('shipping', () => {
       vehicles.value = vehicles.value.filter((v) => v.id !== id)
     } catch (e: any) {
       if (old && index !== -1) vehicles.value.splice(index, 0, old)
+      error.value = e.message
+      throw e
+    } finally {
+      loading.value = false
+    }
+  }
+
+  // ============================================================
+  // VEHICLE TYPES (master tipe kendaraan)
+  // ============================================================
+
+  async function fetchVehicleTypes() {
+    loading.value = true
+    error.value = null
+    try {
+      vehicleTypes.value = await shippingServiceAdapter.fetchVehicleTypes()
+      return vehicleTypes.value
+    } catch (e: any) {
+      error.value = e.message
+      throw e
+    } finally {
+      loading.value = false
+    }
+  }
+
+  async function createVehicleType(input: VehicleTypeInsert) {
+    loading.value = true
+    error.value = null
+    try {
+      const created = await shippingServiceAdapter.createVehicleType(input)
+      vehicleTypes.value.push(created)
+      vehicleTypes.value.sort((a, b) =>
+        a.sort_order - b.sort_order || a.name.localeCompare(b.name),
+      )
+      return created
+    } catch (e: any) {
+      error.value = e.message
+      throw e
+    } finally {
+      loading.value = false
+    }
+  }
+
+  async function updateVehicleType(id: string, updates: VehicleTypeUpdate) {
+    loading.value = true
+    error.value = null
+    const index = vehicleTypes.value.findIndex((t) => t.id === id)
+    const old = index !== -1 ? { ...vehicleTypes.value[index] } : null
+    try {
+      const updated = await shippingServiceAdapter.updateVehicleType(id, updates)
+      if (index !== -1) vehicleTypes.value[index] = updated
+      vehicleTypes.value.sort((a, b) =>
+        a.sort_order - b.sort_order || a.name.localeCompare(b.name),
+      )
+      return updated
+    } catch (e: any) {
+      if (old && index !== -1) vehicleTypes.value[index] = old
+      error.value = e.message
+      throw e
+    } finally {
+      loading.value = false
+    }
+  }
+
+  async function deleteVehicleType(id: string) {
+    loading.value = true
+    error.value = null
+    const index = vehicleTypes.value.findIndex((t) => t.id === id)
+    const old = index !== -1 ? { ...vehicleTypes.value[index] } : null
+    try {
+      await shippingServiceAdapter.deleteVehicleType(id)
+      vehicleTypes.value = vehicleTypes.value.filter((t) => t.id !== id)
+    } catch (e: any) {
+      if (old && index !== -1) vehicleTypes.value.splice(index, 0, old)
       error.value = e.message
       throw e
     } finally {
@@ -312,6 +390,7 @@ export const useShippingStore = defineStore('shipping', () => {
 
   return {
     vehicles,
+    vehicleTypes,
     deliveryOrders,
     currentOrder,
     loading,
@@ -320,6 +399,10 @@ export const useShippingStore = defineStore('shipping', () => {
     createVehicle,
     updateVehicle,
     deleteVehicle,
+    fetchVehicleTypes,
+    createVehicleType,
+    updateVehicleType,
+    deleteVehicleType,
     fetchDeliveryOrders,
     getDeliveryOrder,
     createDeliveryOrder,

@@ -3,7 +3,7 @@
     <PageBreadcrumb pageTitle="Detail Purchase Order" class="hidden md:block" />
 
     <!-- Mobile Header -->
-    <MobileScreenHeader class="mb-4" :title="po?.po_number || 'Detail PO'" subtitle="Pesanan Pembelian" @back="$router.back()" />
+    <MobileScreenHeader class="mb-4" :title="po?.po_number || 'Detail PO'" subtitle="Pesanan Pembelian" />
 
     <!-- Loading -->
     <div v-if="loading" class="flex items-center justify-center py-20">

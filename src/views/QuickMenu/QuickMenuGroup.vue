@@ -158,6 +158,7 @@ import {
 } from '@/data/quickMenu'
 import { useTransactionsStore } from '@/stores/transactions'
 import { useShippingStore } from '@/stores/shipping'
+import { usePendingShipmentCount } from '@/composables/usePendingShipments'
 import BottomNavigation from '@/components/layout/BottomNavigation.vue'
 import KeuanganHub from '@/views/QuickMenu/KeuanganHub.vue'
 
@@ -205,21 +206,10 @@ const search = ref('')
 const isFinanceGroup = computed(() => slug === 'keuangan')
 
 /** Hitung transaksi yang perlu dikirim */
-const pendingShipmentsCount = computed(() => {
-  // Kumpulkan semua ID transaksi yang sudah ada di surat jalan
-  const shippedIds = new Set<string>()
-  for (const dorder of shippingStore.deliveryOrders) {
-    const txIds = dorder.transaction_ids || []
-    txIds.forEach((id) => shippedIds.add(id))
-  }
-
-  // Hitung transaksi yang belum ada di surat jalan dan tidak batal/void
-  return transactionsStore.transactions.filter((t) => {
-    const notVoided = t.status !== 'void' && t.status !== 'batal'
-    const notShipped = !shippedIds.has(t.id)
-    return notVoided && notShipped
-  }).length
-})
+const pendingShipmentsCount = usePendingShipmentCount(
+  () => transactionsStore.transactions,
+  () => shippingStore.deliveryOrders,
+)
 
 /** Check apakah item memiliki badge count */
 const getItemBadgeCount = (itemId: string): number | null => {

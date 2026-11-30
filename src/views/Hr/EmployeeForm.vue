@@ -3,7 +3,7 @@
     <PageBreadcrumb :pageTitle="isEdit ? 'Edit Karyawan' : 'Tambah Karyawan'" class="hidden md:block" />
 
     <!-- Mobile Header -->
-    <MobileScreenHeader :title="isEdit ? 'Edit Karyawan' : 'Tambah Karyawan'" subtitle="Data pribadi & pekerjaan" class="mb-4" @back="$router.back()" />
+    <MobileScreenHeader :title="isEdit ? 'Edit Karyawan' : 'Tambah Karyawan'" subtitle="Data pribadi & pekerjaan" class="mb-4" />
 
     <!-- Error -->
     <div v-if="errorMsg" class="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400">

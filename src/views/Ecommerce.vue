@@ -115,6 +115,7 @@ import { useFinanceStore } from '@/stores/finance'
 import { useTransactionsStore } from '@/stores/transactions'
 import { useShippingStore } from '@/stores/shipping'
 import { usePermission } from '@/composables/usePermission'
+import { usePendingShipmentCount } from '@/composables/usePendingShipments'
 
 const productsStore = useProductsStore()
 const categoriesStore = useCategoriesStore()
@@ -169,19 +170,10 @@ const stockValue = computed<number | null>(() => {
 const realizedProfit = computed(() => salesReportStore.summary.realized_profit ?? 0)
 const unrealizedProfit = computed(() => salesReportStore.summary.unrealized_profit ?? 0)
 
-const pendingShipmentsCount = computed(() => {
-  const shippedIds = new Set<string>()
-  for (const dorder of shippingStore.deliveryOrders) {
-    const txIds = dorder.transaction_ids || []
-    txIds.forEach((id) => shippedIds.add(id))
-  }
-
-  return transactionsStore.transactions.filter((t) => {
-    const notVoided = t.status !== 'void' && t.status !== 'batal'
-    const notShipped = !shippedIds.has(t.id)
-    return notVoided && notShipped
-  }).length
-})
+const pendingShipmentsCount = usePendingShipmentCount(
+  () => transactionsStore.transactions,
+  () => shippingStore.deliveryOrders,
+)
 
 onMounted(async () => {
   try {

@@ -552,8 +552,8 @@ const ALL_ACTIONS = [
   {
     key: 'penjualan',
     label: 'Penjualan',
-    to: '/transactions/add',
-    permission: 'transaction.write',
+    to: '/transactions',
+    permission: 'transaction.read',
     icon: 'M14 3H7a2 2 0 0 0-2 2v14l2.5-1.5L10 19l2.5-1.5L15 19l2.5-1.5L19 19V8zM14 3v5h5M9 12h6M9 15h4',
   },
   {

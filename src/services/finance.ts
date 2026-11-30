@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { computeRealizedProfit } from './salesReportEnhanced'
 import type {
   Account,
   AccountInsert,
@@ -591,6 +592,135 @@ export const financeService = {
       realized_cogs: Number(result.realized_cogs || 0),
       realized_profit: Number(result.realized_profit || 0),
     }
+  },
+
+  /**
+   * Laba riil dari ALOKASI PEMBAYARAN per item.
+   *
+   * Menjumlahkan laba terealisasi seluruh transaksi aktif (bukan batal) memakai
+   * rumus yang sama dengan laporan penjualan:
+   *   laba item = (subtotal − diskon − retur) − (HPP − HPP retur)
+   *   terealisasi = laba item × min(allocated_amount / subtotal bersih, 1)
+   *
+   * `transaction_item_payments` adalah sumber kebenaran: hanya bagian laba
+   * yang benar-benar sudah dibayar pelanggan yang dihitung sebagai laba riil.
+   *
+   * Mengembalikan:
+   *   - totalProfit       : laba kotor akrual semua transaksi (termasuk piutang)
+   *   - realizedProfit    : laba yang sudah terealisasi lewat pembayaran
+   *   - unrealizedProfit  : laba yang masih tertahan di piutang
+   *   - receivableAmount  : sisa piutang (remaining_amount) transaksi aktif
+   */
+  async getRealizedProfitFromAllocations(startDate?: string, endDate?: string): Promise<{
+    totalProfit: number
+    realizedProfit: number
+    unrealizedProfit: number
+    receivableAmount: number
+  }> {
+    // Ambil transaksi aktif + item + produk (untuk HPP) + alokasi pembayaran.
+    let txQuery = supabase
+      .from('transactions')
+      .select(`
+        id,
+        discount,
+        paid_amount,
+        remaining_amount,
+        created_at,
+        items:transaction_items(
+          id,
+          product_id,
+          quantity,
+          subtotal,
+          product:v_products(price_buy),
+          allocations:transaction_item_payments(allocated_amount)
+        )
+      `)
+      .neq('status', 'batal')
+      .order('created_at', { ascending: true })
+
+    if (startDate && startDate.trim() !== '') {
+      txQuery = txQuery.gte('created_at', businessDayRangeIso(startDate).start)
+    }
+    if (endDate && endDate.trim() !== '') {
+      txQuery = txQuery.lt('created_at', businessDayRangeIso(endDate).end)
+    }
+
+    const { data: transactions, error } = await txQuery
+    if (error) throw error
+
+    const txList = (transactions || []) as any[]
+
+    // Retur per transaksi (distribusi per produk oleh computeRealizedProfit).
+    const returnsByTx = new Map<string, any[]>()
+    if (txList.length > 0) {
+      const txIds = txList.map((t) => t.id)
+      const { data: returns, error: returnsError } = await supabase
+        .from('returns')
+        .select('*, items:v_return_items(*)')
+        .in('transaction_id', txIds)
+
+      if (returnsError) throw returnsError
+      for (const r of (returns || []) as any[]) {
+        const list = returnsByTx.get(r.transaction_id) || []
+        list.push(r)
+        returnsByTx.set(r.transaction_id, list)
+      }
+    }
+
+    let totalProfit = 0
+    let realizedProfit = 0
+    let unrealizedProfit = 0
+    let receivableAmount = 0
+
+    for (const tx of txList) {
+      const items = tx.items || []
+
+      // item_id -> total allocated_amount
+      const paidByItem = new Map<string, number>()
+      let totalAllocated = 0
+      for (const item of items) {
+        const allocations = item.allocations || []
+        const allocated = allocations.reduce(
+          (sum: number, a: any) => sum + Number(a.allocated_amount || 0),
+          0
+        )
+        if (allocated > 0) paidByItem.set(item.id, allocated)
+        totalAllocated += allocated
+      }
+
+      // Data lama: pembayaran cicilan (add_transaction_payment) tidak selalu
+      // membuat baris alokasi. Selisih antara uang yang sudah dibayar dan yang
+      // teralokasi ditambahkan FIFO ke item yang belum lunas — sama seperti
+      // allocate_payment_to_items() di database — agar laba riil tidak
+      // under-state karena alokasi yang hilang.
+      const paidTotal = Number(tx.paid_amount || 0)
+      let unallocated = paidTotal - totalAllocated
+      if (unallocated > 0.01) {
+        for (const item of items) {
+          if (unallocated <= 0.01) break
+          const current = paidByItem.get(item.id) || 0
+          const itemRemaining = Number(item.subtotal || 0) - current
+          if (itemRemaining <= 0) continue
+          const topUp = Math.min(unallocated, itemRemaining)
+          paidByItem.set(item.id, current + topUp)
+          unallocated -= topUp
+        }
+      }
+
+      const result = computeRealizedProfit({
+        items,
+        returns: returnsByTx.get(tx.id) || [],
+        transactionDiscount: Number(tx.discount || 0),
+        paidByItem,
+      })
+
+      totalProfit += result.totalProfit
+      realizedProfit += result.realizedProfit
+      unrealizedProfit += result.unrealizedProfit
+      receivableAmount += Number(tx.remaining_amount || 0)
+    }
+
+    return { totalProfit, realizedProfit, unrealizedProfit, receivableAmount }
   },
 
   /**

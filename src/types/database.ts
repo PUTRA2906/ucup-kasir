@@ -175,6 +175,10 @@ export interface StoreSettings {
   tax_rate?: number
   default_credit_limit?: number
   loading_rate_per_sack?: number
+  /** Tarif bongkar per karung (default untuk item muatan). */
+  unloading_rate_per_sack?: number
+  /** Ongkos supir default per surat jalan (prefill driver_fee). */
+  driver_fee_default?: number
   currency?: string
   receipt_footer?: string
   // Profil usaha (migrasi 20261128050858 store_profile_fields)
@@ -791,10 +795,41 @@ export interface Payroll {
   created_at: string
   updated_at: string
   employee?: Employee
+  /** Pengiriman (surat jalan) yang dibayar di slip ini */
+  delivery_items?: PayrollDeliveryItem[]
 }
 
-export type PayrollInsert = Omit<Payroll, 'id' | 'created_at' | 'updated_at' | 'employee'>
+export type PayrollInsert = Omit<Payroll, 'id' | 'created_at' | 'updated_at' | 'employee' | 'delivery_items'>
 export type PayrollUpdate = Partial<PayrollInsert>
+
+/** Baris penghubung slip gaji <-> surat jalan (satu DO bisa supir + loader). */
+export interface PayrollDeliveryItem {
+  id: string
+  store_id?: string
+  payroll_id: string
+  delivery_order_id: string
+  employee_id: string
+  role: 'loader' | 'driver'
+  amount: number
+  created_at: string
+  delivery_order?: {
+    id: string
+    do_number: string
+    do_date: string
+    customer_name?: string
+  }
+}
+
+/** Pengiriman selesai yang belum dibayar untuk seorang karyawan. */
+export interface PayableDelivery {
+  delivery_order_id: string
+  do_number: string
+  do_date: string
+  customer_name?: string | null
+  roles: string
+  amount: number
+  description: string
+}
 
 // ============================================================
 // Kasbon Karyawan (Employee Loans)
@@ -868,6 +903,22 @@ export interface Vehicle {
 
 export type VehicleInsert = Omit<Vehicle, 'id' | 'created_at' | 'updated_at'>
 export type VehicleUpdate = Partial<VehicleInsert>
+
+/** Master tipe kendaraan per toko (menggantikan opsi hardcode di form). */
+export interface VehicleType {
+  id: string
+  store_id?: string
+  name: string
+  is_active: boolean
+  sort_order: number
+  created_at: string
+  updated_at: string
+}
+
+export type VehicleTypeInsert = Omit<VehicleType, 'id' | 'created_at' | 'updated_at'> & {
+  name: string
+}
+export type VehicleTypeUpdate = Partial<Pick<VehicleType, 'name' | 'is_active' | 'sort_order'>>
 
 // ------------------------------------------------------------
 // Anak Surat Jalan: referensi transaksi (1 DO → banyak transaksi),

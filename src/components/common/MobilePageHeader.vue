@@ -3,6 +3,8 @@
     <!-- Back Button -->
     <button
       v-if="!hideBackButton"
+      type="button"
+      :aria-label="iconType === 'close' ? 'Tutup' : 'Kembali'"
       @click="handleBack"
       class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-gray-300 bg-white text-gray-500 transition hover:bg-gray-50 active:scale-95 dark:border-gray-800 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700"
     >
@@ -39,8 +41,8 @@
 </template>
 
 <script setup lang="ts">
-import { defineProps, defineEmits, getCurrentInstance } from 'vue'
-import { useRouter } from 'vue-router'
+import { defineProps, defineEmits } from 'vue'
+import { useMobileBackNavigation } from '@/composables/useMobileBackNavigation'
 
 interface Props {
   title: string
@@ -63,39 +65,25 @@ const emit = defineEmits<{
   (e: 'back'): void
 }>()
 
-const router = useRouter()
+const { hasCustomHandler, navigateBack } = useMobileBackNavigation(() => ({
+  backTo: props.backTo,
+  fallbackRoute: props.fallbackRoute,
+}))
 
 function handleBack() {
-  // 1. Jika ada backTo eksplisit, gunakan itu
+  // 1. backTo eksplisit selalu menang
   if (props.backTo) {
-    router.push(props.backTo)
+    navigateBack()
     return
   }
 
-  // 2. Emit event dulu untuk custom handler
+  // 2. Beri kesempatan parent menangani (mis. tampilkan konfirmasi)
   emit('back')
 
-  // 3. Cek apakah ada listener @back
-  const hasBackListener = !!getCurrentInstance()?.vnode.props?.onBack
-  if (hasBackListener) {
-    return // Custom handler akan menangani
-  }
+  // 3. Jika parent memasang @back, parent yang mengatur navigasi
+  if (hasCustomHandler()) return
 
-  // 4. Smart back: cek apakah ada history yang valid
-  // Jika history length > 1, gunakan router.back()
-  // Jika tidak ada atau terlalu pendek, gunakan fallbackRoute atau parent route
-  if (window.history.length > 2) {
-    router.back()
-  } else {
-    // Fallback ke route parent atau fallbackRoute
-    if (props.fallbackRoute) {
-      router.push(props.fallbackRoute)
-    } else {
-      // Ekstrak parent route dari current path
-      const currentPath = router.currentRoute.value.path
-      const parentPath = currentPath.split('/').slice(0, -1).join('/') || '/'
-      router.push(parentPath)
-    }
-  }
+  // 4. Tanpa handler: navigasi mundur cerdas
+  navigateBack()
 }
 </script>

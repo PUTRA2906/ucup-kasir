@@ -6,7 +6,6 @@
       <MobilePageHeader
         title="Laporan Penjualan"
         :subtitle="formatDateRange(reportStore.startDate, reportStore.endDate)"
-        @back="$router.back()"
       />
 
       <!-- Filter Modal (Mobile) -->

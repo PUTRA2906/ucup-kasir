@@ -6,7 +6,6 @@
     <MobilePageHeader
       title="Catat Jurnal Umum"
       subtitle="Pencatatan Debit &amp; Kredit"
-      @back="router.back()"
     />
 
     <div class="mx-auto max-w-2xl space-y-4 pb-6">

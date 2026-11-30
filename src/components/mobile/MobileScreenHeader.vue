@@ -41,8 +41,7 @@
 </template>
 
 <script setup lang="ts">
-import { getCurrentInstance } from 'vue'
-import { useRouter } from 'vue-router'
+import { useMobileBackNavigation } from '@/composables/useMobileBackNavigation'
 
 interface Props {
   title: string
@@ -63,26 +62,25 @@ const props = withDefaults(defineProps<Props>(), {
 
 const emit = defineEmits<{ (e: 'back'): void }>()
 
-const router = useRouter()
+const { hasCustomHandler, navigateBack } = useMobileBackNavigation(() => ({
+  backTo: props.backTo,
+  fallbackRoute: props.fallbackRoute,
+}))
 
 function handleBack() {
+  // 1. backTo eksplisit selalu menang
   if (props.backTo) {
-    router.push(props.backTo)
+    navigateBack()
     return
   }
 
+  // 2. Beri kesempatan parent menangani (mis. tampilkan konfirmasi)
   emit('back')
 
-  const hasBackListener = !!getCurrentInstance()?.vnode.props?.onBack
-  if (hasBackListener) return
+  // 3. Jika parent memasang @back, parent yang mengatur navigasi
+  if (hasCustomHandler()) return
 
-  if (window.history.length > 2) {
-    router.back()
-  } else if (props.fallbackRoute) {
-    router.push(props.fallbackRoute)
-  } else {
-    const currentPath = router.currentRoute.value.path
-    router.push(currentPath.split('/').slice(0, -1).join('/') || '/')
-  }
+  // 4. Tanpa handler: navigasi mundur cerdas
+  navigateBack()
 }
 </script>

@@ -3,7 +3,7 @@
     <PageBreadcrumb pageTitle="Goods Receipt" class="hidden md:block" />
 
     <!-- Mobile Header -->
-    <MobileScreenHeader class="mb-4" title="Terima Barang" subtitle="Penerimaan Barang (GRN)" @back="$router.back()" />
+    <MobileScreenHeader class="mb-4" title="Terima Barang" subtitle="Penerimaan Barang (GRN)" />
 
     <div class="mx-auto max-w-3xl space-y-4">
       <!-- Pilih PO -->

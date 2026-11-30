@@ -3,7 +3,7 @@
     <PageBreadcrumb pageTitle="Transaksi Baru" class="hidden md:block" />
 
     <!-- Mobile Header -->
-    <MobileScreenHeader title="Transaksi Baru" icon-type="close" :subtitle="settingsStore.storeName" @back="router.push('/transactions')">
+    <MobileScreenHeader title="Transaksi Baru" icon-type="close" :subtitle="settingsStore.storeName" fallback-route="/transactions">
       <template #actions>
         <button
           type="button"

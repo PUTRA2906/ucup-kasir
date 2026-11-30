@@ -3,7 +3,7 @@
     <PageBreadcrumb :pageTitle="isEdit ? 'Edit Surat Jalan' : 'Buat Surat Jalan'" class="hidden md:block" />
 
     <!-- Mobile Header -->
-    <MobileScreenHeader :title="isEdit ? 'Edit Surat Jalan' : 'Buat Surat Jalan'" :subtitle="isEdit ? 'Nomor: ' + (form.do_number || '-') : 'Form pengiriman baru'" @back="router.back()" />
+    <MobileScreenHeader :title="isEdit ? 'Edit Surat Jalan' : 'Buat Surat Jalan'" :subtitle="isEdit ? 'Nomor: ' + (form.do_number || '-') : 'Form pengiriman baru'" />
 
     <div class="mx-auto max-w-3xl space-y-3">
       <!-- Info Surat Jalan -->
@@ -300,7 +300,9 @@ const driverOptions = computed(() =>
 )
 
 const vehicleOptions = computed(() =>
-  shipping.vehicles.filter((v) => v.status === 'tersedia' || v.id === form.vehicle_id)
+  shipping.vehicles.filter(
+    (v) => (v.status === 'tersedia' && v.is_active !== false) || v.id === form.vehicle_id,
+  ),
 )
 
 const getTransactionLabel = (txId: string) => {
@@ -422,7 +424,8 @@ const removeLoader = (i: number) => {
 }
 
 // Default form baru: sopir terisi pegawai berposisi 'supir' pertama,
-// tim muat terisi pegawai berposisi 'loader' pertama.
+// tim muat terisi pegawai berposisi 'loader' pertama, dan gaji sopir
+// terisi dari ongkos sopir default (Pengaturan Pengiriman → Tarif Upah).
 const applyDefaultCrew = () => {
   const active = (hr.employees || []).filter((e: any) => e.status === 'aktif')
 
@@ -432,8 +435,12 @@ const applyDefaultCrew = () => {
   }
 
   if (!form.vehicle_id) {
-    const firstVehicle = shipping.vehicles.find((v) => v.status === 'tersedia')
+    const firstVehicle = shipping.vehicles.find((v) => v.status === 'tersedia' && v.is_active !== false)
     if (firstVehicle) form.vehicle_id = firstVehicle.id
+  }
+
+  if (!form.driver_fee) {
+    form.driver_fee = settingsStore.driverFeeDefault || 0
   }
 
   if (loaders.value.length === 0) {
@@ -445,16 +452,30 @@ const applyDefaultCrew = () => {
 }
 
 const handleSave = async (status: 'draft' | 'disiapkan') => {
-  if (!form.driver_id) return toast.warning('Perhatian', 'Pilih sopir terlebih dahulu')
-  if (!form.vehicle_id) return toast.warning('Perhatian', 'Pilih kendaraan terlebih dahulu')
-  const validLoad = loadItems.value.filter((li) => li.product_id && li.product_name.trim() && li.quantity > 0)
-  if (validLoad.length === 0) return toast.warning('Perhatian', 'Tambahkan minimal 1 barang dimuat')
+  // Draft boleh disimpan belum lengkap; siapkan wajib sopir + kendaraan
+  if (status === 'disiapkan') {
+    if (!form.driver_id) return toast.warning('Perhatian', 'Pilih sopir terlebih dahulu')
+    if (!form.vehicle_id) return toast.warning('Perhatian', 'Pilih kendaraan terlebih dahulu')
+  }
+  // Item tanpa product_id tetap boleh (produk teks bebas); cukup nama & qty
+  const validLoad = loadItems.value.filter((li) => li.product_name.trim() && li.quantity > 0)
 
   try {
+    // Isi customer dari transaksi terpilih (ambil yang pertama punya customer)
+    const firstTx = selectedTransactionIds.value
+      .map((id) => (tx.transactions || []).find((t: any) => t.id === id))
+      .find((t: any) => t && (t.customer_id || t.customer_name))
+    const customer = firstTx?.customer_id
+      ? (customersStore.customers || []).find((c: Customer) => c.id === firstTx.customer_id)
+      : null
+
     const payload: any = {
       do_date: form.do_date,
-      vehicle_id: form.vehicle_id,
-      driver_id: form.driver_id,
+      customer_id: firstTx?.customer_id || null,
+      customer_name: customer?.name || firstTx?.customer_name || null,
+      customer_address: customer?.address || null,
+      vehicle_id: form.vehicle_id || null,
+      driver_id: form.driver_id || null,
       driver_name: driverOptions.value.find((d) => d.id === form.driver_id)?.name || null,
       driver_fee: form.driver_fee || 0,
       notes: form.notes || null,
@@ -473,7 +494,7 @@ const handleSave = async (status: 'draft' | 'disiapkan') => {
     // Satu daftar barang = item pengiriman sekaligus dasar upah loader
     await shipping.saveDeliveryItems(
       targetId,
-      validLoad.map((li) => ({ product_id: li.product_id, product_name: li.product_name.trim(), quantity: li.quantity })) as any
+      validLoad.map((li) => ({ product_id: li.product_id || null, product_name: li.product_name.trim(), quantity: li.quantity })) as any
     )
     await shipping.saveDeliveryOrderTransactions(targetId, selectedTransactionIds.value)
     await shipping.saveDeliveryLoaders(targetId, loaders.value.map((l) => ({ employee_id: l.employee_id, employee_name: l.employee_name })))

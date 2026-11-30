@@ -94,6 +94,108 @@ export interface TransactionProfitDetail {
 }
 
 // ============================================================
+// PERHITUNGAN LABA DARI ALOKASI PEMBAYARAN
+// ============================================================
+
+/**
+ * Hitung laba terealisasi & tertahan dari alokasi pembayaran per item.
+ *
+ * Formula per item:
+ *   laba item        = (subtotal − diskon proporsional − retur) − (HPP − HPP retur)
+ *   rasio realisasi  = min(terbayar item / subtotal bersih item, 1)
+ *   laba terealisasi = laba item × rasio realisasi
+ *
+ * `paidByItem` memetakan item_id → total `allocated_amount` dari
+ * `transaction_item_payments`. Item tanpa alokasi dianggap belum terealisasi.
+ *
+ * Dipakai oleh laporan penjualan (per transaksi) dan dashboard keuangan
+ * (agregat semua transaksi) agar keduanya memakai rumus yang sama.
+ */
+export function computeRealizedProfit(input: {
+  items: any[]
+  returns: any[]
+  transactionDiscount?: number
+  paidByItem: Map<string, number>
+}): { totalProfit: number; realizedProfit: number; unrealizedProfit: number } {
+  const { items, returns, transactionDiscount = 0, paidByItem } = input
+
+  // Map: product_id -> total returned (untuk distribusi retur)
+  const returnsByProduct = new Map<string, { qty: number; cogs: number; value: number }>()
+  returns.forEach((r: any) => {
+    r.items?.forEach((item: any) => {
+      const pid = item.product_id || 'unknown'
+      const existing = returnsByProduct.get(pid) || { qty: 0, cogs: 0, value: 0 }
+      existing.qty += item.quantity || 0
+      existing.cogs += (item.price_buy || 0) * (item.quantity || 0)
+      existing.value += (item.price || 0) * (item.quantity || 0)
+      returnsByProduct.set(pid, existing)
+    })
+  })
+
+  let totalProfit = 0
+  let realizedProfit = 0
+
+  // Total subtotal untuk alokasi diskon proporsional
+  const totalSubtotal = items.reduce((sum, item) => sum + (item.subtotal || 0), 0)
+
+  items.forEach((item: any) => {
+    const itemId = item.id
+    const productId = item.product_id || 'unknown'
+    const priceBuy = item.product?.price_buy || 0
+    const qty = item.quantity || 0
+    const subtotal = item.subtotal || 0
+
+    // COGS item ini
+    const itemCogs = priceBuy * qty
+
+    // Alokasi diskon proporsional dari transaksi
+    const itemDiscount = totalSubtotal > 0 ? (subtotal / totalSubtotal) * transactionDiscount : 0
+
+    // Alokasi retur proporsional - berdasarkan product_id
+    const returnData = returnsByProduct.get(productId) || { qty: 0, cogs: 0, value: 0 }
+
+    // Asumsi: retur dibagi rata ke semua item dengan product_id yang sama
+    const sameProductItems = items.filter((i: any) => i.product_id === productId)
+    const totalQtySameProduct = sameProductItems.reduce(
+      (sum: number, i: any) => sum + (i.quantity || 0),
+      0
+    )
+    const itemReturnRatio = totalQtySameProduct > 0 ? qty / totalQtySameProduct : 0
+
+    const itemReturnValue = returnData.value * itemReturnRatio
+    const itemReturnCogs = returnData.cogs * itemReturnRatio
+
+    // Revenue bersih item = subtotal - diskon proporsional - retur proporsional
+    const netSubtotal = subtotal - itemDiscount - itemReturnValue
+    const netCogs = itemCogs - itemReturnCogs
+
+    // Laba item (setelah dikurangi diskon & retur)
+    const itemProfit = netSubtotal - netCogs
+    totalProfit += itemProfit
+
+    // Pembayaran untuk item ini (dari alokasi pembayaran)
+    const paidAmount = paidByItem.get(itemId) || 0
+
+    // Laba terealisasi item = profit × (terbayar / subtotal bersih)
+    const realizationRatio = netSubtotal > 0 ? Math.min(paidAmount / netSubtotal, 1) : 0
+    realizedProfit += itemProfit * realizationRatio
+  })
+
+  // Pastikan realized tidak melebihi total_profit,
+  // dan realized + unrealized == totalProfit (tidak ada sisa yang hilang)
+  const clampedRealized =
+    totalProfit >= 0
+      ? Math.min(Math.max(0, realizedProfit), totalProfit)
+      : Math.max(Math.min(0, realizedProfit), totalProfit)
+
+  return {
+    totalProfit,
+    realizedProfit: clampedRealized,
+    unrealizedProfit: totalProfit - clampedRealized,
+  }
+}
+
+// ============================================================
 // SERVICE IMPLEMENTATION
 // ============================================================
 
@@ -565,80 +667,14 @@ export const salesReportEnhancedService = {
       paidByItem.set(ip.item_id, existing + Number(ip.allocated_amount))
     })
 
-    // Map: product_id -> total returned (untuk distribusi retur)
-    const returnsByProduct = new Map<string, { qty: number; cogs: number; value: number }>()
-    returns.forEach((r: any) => {
-      r.items?.forEach((item: any) => {
-        const pid = item.product_id || 'unknown'
-        const existing = returnsByProduct.get(pid) || { qty: 0, cogs: 0, value: 0 }
-        existing.qty += item.quantity || 0
-        existing.cogs += (item.price_buy || 0) * (item.quantity || 0)
-        existing.value += (item.price || 0) * (item.quantity || 0)
-        returnsByProduct.set(pid, existing)
-      })
+    const { realizedProfit, unrealizedProfit } = computeRealizedProfit({
+      items,
+      returns,
+      transactionDiscount,
+      paidByItem,
     })
 
-    let totalProfit = 0
-    let realizedProfit = 0
-
-    // Hitung total subtotal untuk alokasi diskon proporsional
-    const totalSubtotal = items.reduce((sum, item) => sum + (item.subtotal || 0), 0)
-
-    // Hitung per item
-    items.forEach((item: any) => {
-      const itemId = item.id
-      const productId = item.product_id || 'unknown'
-      const priceBuy = item.product?.price_buy || 0
-      const qty = item.quantity || 0
-      const subtotal = item.subtotal || 0
-
-      // COGS item ini
-      const itemCogs = priceBuy * qty
-
-      // Alokasi diskon proporsional dari transaksi
-      const itemDiscount = totalSubtotal > 0 ? (subtotal / totalSubtotal) * transactionDiscount : 0
-
-      // Alokasi retur proporsional - berdasarkan product_id
-      const returnData = returnsByProduct.get(productId) || { qty: 0, cogs: 0, value: 0 }
-
-      // Hitung proporsi retur untuk item ini (jika ada beberapa item dengan product sama)
-      // Asumsi: retur dibagi rata ke semua item dengan product_id yang sama
-      const sameProductItems = items.filter(i => i.product_id === productId)
-      const totalQtySameProduct = sameProductItems.reduce((sum, i) => sum + (i.quantity || 0), 0)
-      const itemReturnRatio = totalQtySameProduct > 0 ? qty / totalQtySameProduct : 0
-
-      const itemReturnValue = returnData.value * itemReturnRatio
-      const itemReturnCogs = returnData.cogs * itemReturnRatio
-
-      // Revenue bersih item = subtotal - diskon proporsional - retur proporsional
-      const netSubtotal = subtotal - itemDiscount - itemReturnValue
-      const netCogs = itemCogs - itemReturnCogs
-
-      // Laba item (setelah dikurangi diskon & retur)
-      const itemProfit = netSubtotal - netCogs
-      totalProfit += itemProfit
-
-      // Pembayaran untuk item ini
-      const paidAmount = paidByItem.get(itemId) || 0
-
-      // Laba terealisasi item = profit * (paid / subtotal bersih)
-      const realizationRatio = netSubtotal > 0 ? Math.min(paidAmount / netSubtotal, 1) : 0
-      const itemRealizedProfit = itemProfit * realizationRatio
-
-      realizedProfit += itemRealizedProfit
-    })
-
-    // Pastikan realized tidak melebihi total_profit,
-    // dan realized + unrealized == totalProfit (tidak ada sisa yang hilang)
-    const clampedRealized = totalProfit >= 0
-      ? Math.min(Math.max(0, realizedProfit), totalProfit)
-      : Math.max(Math.min(0, realizedProfit), totalProfit)
-    const unrealizedProfit = totalProfit - clampedRealized
-
-    return {
-      realizedProfit: clampedRealized,
-      unrealizedProfit,
-    }
+    return { realizedProfit, unrealizedProfit }
   },
 
   /**

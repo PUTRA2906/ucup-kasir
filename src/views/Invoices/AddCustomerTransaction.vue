@@ -3,7 +3,7 @@
     <PageBreadcrumb pageTitle="Transaksi Baru" class="hidden md:block" />
 
     <!-- Mobile Header -->
-    <MobilePageHeader title="Transaksi Baru" icon-type="close" :subtitle="formatDateShort(new Date())" @back="router.push(`/customer-invoices/${route.params.kecamatan}/${route.params.customerId}`)">
+    <MobilePageHeader title="Transaksi Baru" icon-type="close" :subtitle="formatDateShort(new Date())" :fallback-route="`/customer-invoices/${route.params.kecamatan}/${route.params.customerId}`">
       <template #actions>
         <button
           type="button"

@@ -7,11 +7,12 @@
       <template #actions>
         <button
           v-if="selectedTxIds.length > 0"
-          @click="createDeliveryOrder"
-          class="flex h-9 items-center gap-1 rounded-2xl bg-blue-600 px-3.5 text-xs font-bold text-white shadow-[0_2px_10px_rgba(112,125,170,0.16)] transition hover:bg-blue-500 active:scale-95 dark:shadow-none"
+          @click="createDraftNow"
+          :disabled="creatingDraft"
+          class="flex h-9 items-center gap-1 rounded-2xl bg-blue-600 px-3.5 text-xs font-bold text-white shadow-[0_2px_10px_rgba(112,125,170,0.16)] transition hover:bg-blue-500 active:scale-95 disabled:opacity-50 dark:shadow-none"
         >
           <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
-          Buat DO ({{ selectedTxIds.length }})
+          {{ creatingDraft ? 'Menyimpan...' : `Buat Draft (${selectedTxIds.length})` }}
         </button>
       </template>
     </MobileScreenHeader>
@@ -22,14 +23,27 @@
         <h2 class="text-lg font-bold text-gray-900 dark:text-white">Transaksi Belum Dikirim</h2>
         <p class="text-xs text-gray-500 dark:text-gray-400">Pilih transaksi yang akan dibuat surat jalan</p>
       </div>
-      <button
-        v-if="selectedTxIds.length > 0"
-        @click="createDeliveryOrder"
-        class="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-500"
-      >
-        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
-        Buat Surat Jalan ({{ selectedTxIds.length }})
-      </button>
+      <div v-if="selectedTxIds.length > 0" class="flex items-center gap-2">
+        <button
+          @click="createDeliveryOrder"
+          class="flex items-center gap-2 rounded-xl border border-gray-300 px-4 py-2.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-white/[0.05]"
+        >
+          Atur Lengkap
+        </button>
+        <button
+          @click="createDraftNow"
+          :disabled="creatingDraft"
+          class="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-500 disabled:opacity-50"
+        >
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
+          {{ creatingDraft ? 'Menyimpan...' : `Buat Draft (${selectedTxIds.length})` }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Tab -->
+    <div class="mb-3">
+      <ShippingTabs active="pending" :pending-count="pendingTransactions.length" />
     </div>
 
     <!-- Filter -->
@@ -179,8 +193,9 @@
     <!-- Floating Action Button (Mobile) -->
     <div v-if="selectedTxIds.length > 0" class="fixed bottom-6 right-6 z-10 md:hidden">
       <button
-        @click="createDeliveryOrder"
-        class="flex h-14 w-14 items-center justify-center rounded-full bg-blue-600 text-white shadow-lg hover:bg-blue-500 active:scale-95"
+        @click="createDraftNow"
+        :disabled="creatingDraft"
+        class="flex h-14 w-14 items-center justify-center rounded-full bg-blue-600 text-white shadow-lg hover:bg-blue-500 active:scale-95 disabled:opacity-50"
       >
         <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
       </button>
@@ -198,30 +213,29 @@ import { useRouter } from 'vue-router'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
+import ShippingTabs from '@/components/shipping/ShippingTabs.vue'
 import { useTransactionsStore } from '@/stores/transactions'
 import { useShippingStore } from '@/stores/shipping'
+import { useCustomersStore } from '@/stores/customers'
+import { computePendingShipmentTransactions } from '@/composables/usePendingShipments'
 import type { Transaction } from '@/types/database'
 
 const toast = useToast()
 const router = useRouter()
 const txStore = useTransactionsStore()
 const shippingStore = useShippingStore()
+const customersStore = useCustomersStore()
 
 const search = ref('')
 const selectedTxIds = ref<string[]>([])
 const loading = ref(false)
-const shippedTransactionIds = ref<Set<string>>(new Set())
 const currentPage = ref(1)
 const perPage = 10
 
-// Semua transaksi yang belum ada di surat jalan (termasuk yang belum lunas)
-const pendingTransactions = computed(() => {
-  return (txStore.transactions || []).filter((t: Transaction) => {
-    const notVoided = t.status !== 'void' && t.status !== 'batal'
-    const notShipped = !shippedTransactionIds.value.has(t.id)
-    return notVoided && notShipped
-  })
-})
+// Transaksi yang perlu dikirim: belum masuk surat jalan & belum ditandai terkirim
+const pendingTransactions = computed(() =>
+  computePendingShipmentTransactions(txStore.transactions, shippingStore.deliveryOrders),
+)
 
 const filtered = computed(() => {
   const q = search.value.toLowerCase()
@@ -286,6 +300,8 @@ const toggleAll = () => {
   }
 }
 
+const creatingDraft = ref(false)
+
 const createDeliveryOrder = () => {
   if (selectedTxIds.value.length === 0) {
     toast.warning('Perhatian', 'Pilih minimal satu transaksi')
@@ -298,21 +314,80 @@ const createDeliveryOrder = () => {
   })
 }
 
+/** Langsung buat draft surat jalan dari transaksi terpilih (tanpa buka form). */
+const createDraftNow = async () => {
+  if (creatingDraft.value) return
+  if (selectedTxIds.value.length === 0) {
+    toast.warning('Perhatian', 'Pilih minimal satu transaksi')
+    return
+  }
+
+  creatingDraft.value = true
+  try {
+    // Ambil info customer & item dari transaksi terpilih
+    const selected = selectedTxIds.value
+      .map((id) => (txStore.transactions || []).find((t) => t.id === id))
+      .filter(Boolean) as Transaction[]
+
+    const firstWithCustomer = selected.find((t) => t.customer_id || t.customer_name)
+    const customer = firstWithCustomer?.customer_id
+      ? (customersStore.customers || []).find((c) => c.id === firstWithCustomer.customer_id)
+      : null
+
+    const draft = await shippingStore.createDeliveryOrder({
+      do_date: new Date().toISOString().slice(0, 10),
+      customer_id: firstWithCustomer?.customer_id || null,
+      customer_name: customer?.name || firstWithCustomer?.customer_name || null,
+      customer_address: customer?.address || null,
+      vehicle_id: null,
+      driver_id: null,
+      driver_name: null,
+      driver_fee: 0,
+      notes: null,
+      status: 'draft',
+    } as any)
+
+    // Gabungkan item dari semua transaksi (per produk)
+    const itemsMap = new Map<string, { product_id: string | null; product_name: string; quantity: number }>()
+    for (const t of selected) {
+      for (const item of t.items || []) {
+        const key = item.product_id || item.product_name
+        const existing = itemsMap.get(key)
+        if (existing) existing.quantity += item.quantity || 0
+        else
+          itemsMap.set(key, {
+            product_id: item.product_id || null,
+            product_name: item.product_name || '',
+            quantity: item.quantity || 0,
+          })
+      }
+    }
+    const items = Array.from(itemsMap.values())
+    if (items.length > 0) {
+      await shippingStore.saveDeliveryItems(draft.id, items as any)
+    }
+    await shippingStore.saveDeliveryOrderTransactions(draft.id, selectedTxIds.value)
+
+    toast.success('Berhasil!', 'Draft surat jalan dibuat')
+    selectedTxIds.value = []
+    // Refresh daftar surat jalan agar draft baru muncul
+    await shippingStore.fetchDeliveryOrders()
+    router.push(`/shipping/deliveries/${draft.id}`)
+  } catch (e: any) {
+    toast.error('Gagal!', e.message || 'Gagal membuat draft surat jalan')
+  } finally {
+    creatingDraft.value = false
+  }
+}
+
 onMounted(async () => {
   loading.value = true
   try {
     await Promise.all([
       txStore.fetchTransactions(),
-      shippingStore.fetchDeliveryOrders()
+      shippingStore.fetchDeliveryOrders(),
+      customersStore.customers.length === 0 ? customersStore.fetchCustomers() : Promise.resolve(),
     ])
-
-    // Kumpulkan semua ID transaksi yang sudah ada di surat jalan
-    const shipped = new Set<string>()
-    for (const dorder of shippingStore.deliveryOrders) {
-      const txIds = dorder.transaction_ids || []
-      txIds.forEach((id) => shipped.add(id))
-    }
-    shippedTransactionIds.value = shipped
   } catch (e: any) {
     toast.error('Gagal!', e.message)
   } finally {

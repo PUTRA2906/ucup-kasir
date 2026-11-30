@@ -27,6 +27,8 @@ const DEFAULT_SETTINGS: Omit<StoreSettings, 'id' | 'created_at' | 'updated_at'> 
   receipt_footer: 'Terima kasih atas kunjungan Anda',
   default_credit_limit: 0,
   loading_rate_per_sack: 0,
+  unloading_rate_per_sack: 0,
+  driver_fee_default: 0,
   logo_url: '',
   npwp: '',
   city: '',
@@ -52,6 +54,8 @@ function fromStoreRow(r: any): StoreSettings {
     tax_rate: Number(r.tax_rate ?? 0),
     default_credit_limit: Number(r.default_credit_limit ?? 0),
     loading_rate_per_sack: Number(r.loading_rate_per_sack ?? 0),
+    unloading_rate_per_sack: Number(r.unloading_rate_per_sack ?? 0),
+    driver_fee_default: Number(r.driver_fee_default ?? 0),
     currency: r.currency ?? 'IDR',
     receipt_footer: r.receipt_footer ?? undefined,
     logo_url: r.logo_url ?? '',
@@ -81,6 +85,8 @@ function toStorePatch(updates: StoreSettingsUpdate): Record<string, unknown> {
   if (updates.tax_rate !== undefined) patch.tax_rate = updates.tax_rate
   if (updates.default_credit_limit !== undefined) patch.default_credit_limit = updates.default_credit_limit
   if (updates.loading_rate_per_sack !== undefined) patch.loading_rate_per_sack = updates.loading_rate_per_sack
+  if (updates.unloading_rate_per_sack !== undefined) patch.unloading_rate_per_sack = updates.unloading_rate_per_sack
+  if (updates.driver_fee_default !== undefined) patch.driver_fee_default = updates.driver_fee_default
   if (updates.currency !== undefined) patch.currency = updates.currency
   if (updates.receipt_footer !== undefined) patch.receipt_footer = updates.receipt_footer
   if (updates.logo_url !== undefined) patch.logo_url = updates.logo_url

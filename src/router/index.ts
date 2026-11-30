@@ -785,10 +785,15 @@ const router = createRouter({
       meta: { permission: 'shipping.read', title: 'Cetak Surat Jalan' },
     },
     {
+      path: '/shipping/settings',
+      name: 'Shipping Settings',
+      component: () => import('../views/Shipping/ShippingSettings.vue'),
+      meta: { permission: 'shipping.read', title: 'Pengaturan Pengiriman' },
+    },
+    {
+      // Halaman lama kendaraan dipindah ke Pengaturan Pengiriman (tab Kendaraan).
       path: '/shipping/vehicles',
-      name: 'Vehicle List',
-      component: () => import('../views/Shipping/VehicleList.vue'),
-      meta: { permission: 'shipping.read', title: 'Kendaraan' },
+      redirect: { path: '/shipping/settings', query: { tab: 'vehicles' } },
     },
     // ============================================================
     // Halaman "Lihat Semua" Menu Cepat (mobile dashboard)

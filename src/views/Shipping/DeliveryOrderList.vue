@@ -6,19 +6,15 @@
     <MobileScreenHeader title="Pengiriman" subtitle="Surat jalan & pengiriman">
       <template #actions>
         <button
-          @click="router.push('/shipping/pending-shipments')"
-          class="relative flex h-[42px] w-[42px] items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-600 shadow-[0_2px_10px_rgba(112,125,170,0.16)] transition active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:shadow-none"
-          aria-label="Perlu dikirim"
+          v-can="'shipping.read'"
+          @click="router.push('/shipping/settings')"
+          class="flex h-[42px] w-[42px] items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-600 shadow-[0_2px_10px_rgba(112,125,170,0.16)] transition active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:shadow-none"
+          aria-label="Pengaturan pengiriman"
         >
           <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
           </svg>
-          <span
-            v-if="pendingCount > 0"
-            class="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white"
-          >
-            {{ pendingCount }}
-          </span>
         </button>
         <button
           v-can="'shipping.write'"
@@ -34,11 +30,6 @@
     <div class="mb-4 hidden items-center justify-between md:flex">
       <h2 class="text-lg font-bold text-gray-900 dark:text-white">Daftar Surat Jalan</h2>
       <div class="flex items-center gap-2">
-        <button @click="router.push('/shipping/pending-shipments')" class="relative flex items-center gap-2 rounded-xl border border-gray-300 px-4 py-2.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-white/[0.05]">
-          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" /></svg>
-          Perlu Dikirim
-          <span v-if="pendingCount > 0" class="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-[10px] font-bold text-white">{{ pendingCount }}</span>
-        </button>
         <button @click="router.push('/shipping/deliveries/add')" class="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-500">
           <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
           Buat Surat Jalan
@@ -46,8 +37,13 @@
       </div>
     </div>
 
+    <!-- Tab -->
+    <div class="mt-4">
+      <ShippingTabs active="deliveries" :pending-count="pendingCount" />
+    </div>
+
     <!-- Filters -->
-    <div class="mt-4 mb-3 space-y-2.5">
+    <div class="mb-3 mt-3 space-y-2.5">
       <div class="flex gap-2">
         <div class="relative flex-1">
           <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
@@ -177,9 +173,10 @@ import { useRouter } from 'vue-router'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
+import ShippingTabs from '@/components/shipping/ShippingTabs.vue'
 import { useShippingStore } from '@/stores/shipping'
 import { useTransactionsStore } from '@/stores/transactions'
-import type { Transaction } from '@/types/database'
+import { usePendingShipmentCount } from '@/composables/usePendingShipments'
 
 const { confirm } = useConfirm()
 const toast = useToast()
@@ -187,16 +184,11 @@ const router = useRouter()
 const store = useShippingStore()
 const txStore = useTransactionsStore()
 
-// Hitung jumlah transaksi yang belum masuk surat jalan
-const pendingCount = computed(() => {
-  const shippedIds = new Set<string>()
-  for (const d of store.deliveryOrders) {
-    for (const id of (d.transaction_ids || [])) shippedIds.add(id)
-  }
-  return (txStore.transactions || []).filter((t: Transaction) =>
-    t.status !== 'void' && t.status !== 'batal' && !shippedIds.has(t.id)
-  ).length
-})
+// Hitung transaksi yang perlu dikirim (belum masuk surat jalan & belum ditandai terkirim)
+const pendingCount = usePendingShipmentCount(
+  () => txStore.transactions,
+  () => store.deliveryOrders,
+)
 
 const search = ref('')
 const statusFilter = ref('all')

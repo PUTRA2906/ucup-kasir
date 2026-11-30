@@ -8,6 +8,7 @@ import type {
   AttendanceInsert,
   AttendanceUpdate,
   Payroll,
+  PayableDelivery,
   EmployeeLoan,
   EmployeeLoanInsert,
   EmployeeLoanUpdate,
@@ -180,7 +181,14 @@ export const hrService = {
   async fetchPayrolls(employeeId?: string): Promise<Payroll[]> {
     let query = supabase
       .from('payrolls')
-      .select('*, employee:employees(name, employee_code, position)')
+      .select(`
+        *,
+        employee:employees(name, employee_code, position),
+        delivery_items:payroll_delivery_items(
+          *,
+          delivery_order:delivery_orders(id, do_number, do_date, customer_name)
+        )
+      `)
       .order('created_at', { ascending: false })
 
     if (employeeId) {
@@ -195,11 +203,47 @@ export const hrService = {
   async getPayroll(id: string): Promise<Payroll | null> {
     const { data, error } = await supabase
       .from('payrolls')
-      .select('*, employee:employees(name, employee_code, position)')
+      .select(`
+        *,
+        employee:employees(name, employee_code, position),
+        delivery_items:payroll_delivery_items(
+          *,
+          delivery_order:delivery_orders(id, do_number, do_date, customer_name)
+        )
+      `)
       .eq('id', id)
       .single()
     if (error) throw error
     return data as Payroll
+  },
+
+  /** Pengiriman selesai yang belum dibayar untuk satu karyawan. */
+  async getPayableDeliveries(employeeId: string): Promise<PayableDelivery[]> {
+    const { data, error } = await supabase.rpc('get_payable_deliveries', {
+      p_employee_id: employeeId,
+    })
+    if (error) throw error
+    return (data || []) as PayableDelivery[]
+  },
+
+  /**
+   * Generate slip gaji dari pengiriman terpilih (multi-select) + auto jurnal.
+   * Upah dihitung per DO (supir: driver_fee; loader: share nilai muatan).
+   */
+  async generatePayrollFromDeliveries(
+    employeeId: string,
+    deliveryOrderIds: string[],
+    kasbonDeduction: number = 0,
+    postJournal: boolean = true
+  ): Promise<Payroll> {
+    const { data, error } = await supabase.rpc('generate_payroll_from_deliveries', {
+      p_employee_id: employeeId,
+      p_delivery_order_ids: deliveryOrderIds,
+      p_kasbon_deduction: kasbonDeduction,
+      p_post_journal: postJournal,
+    })
+    if (error) throw error
+    return this.getPayroll((data as Payroll).id) as Promise<Payroll>
   },
 
   /**

@@ -43,6 +43,9 @@ export const useStoreSettingsStore = defineStore('storeSettings', () => {
   const defaultCreditLimit = computed(() => settings.value.default_credit_limit || 0)
   // Tarif global upah bongkar muat per karung (dipakai di surat jalan & payroll)
   const loadingRatePerSack = computed(() => settings.value.loading_rate_per_sack || 0)
+  const unloadingRatePerSack = computed(() => settings.value.unloading_rate_per_sack || 0)
+  // Ongkos supir default per surat jalan (prefill driver_fee)
+  const driverFeeDefault = computed(() => settings.value.driver_fee_default || 0)
 
   async function fetchSettings() {
     loading.value = true
@@ -112,6 +115,8 @@ export const useStoreSettingsStore = defineStore('storeSettings', () => {
     receiptFooter,
     defaultCreditLimit,
     loadingRatePerSack,
+    unloadingRatePerSack,
+    driverFeeDefault,
     fetchSettings,
     updateSettings,
     uploadLogo,
