@@ -232,33 +232,65 @@
     </section>
 
     <!-- Laba Diterima + Laba Tertahan + Omzet Mingguan -->
-    <section class="grid grid-cols-2 gap-3">
-      <div class="rounded-3xl bg-white p-4 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800">
-        <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Laba Diterima</span>
-        <div class="mt-1 text-base font-extrabold leading-tight tracking-tight text-slate-900 dark:text-white">
-          {{ rp(realizedProfit) }}
-        </div>
-        <div class="mt-1.5 inline-block rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
-          Margin {{ marginPct }}%
-        </div>
+    <section class="space-y-2">
+      <div class="flex items-center justify-between gap-2 px-1">
+        <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Laba</h2>
+        <span
+          class="shrink-0 rounded-full bg-white px-2.5 py-1 text-[10px] font-bold text-slate-600 shadow-[0_2px_10px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:text-slate-300 dark:shadow-none"
+          :title="`Periode ${periodName}: ${periodRange}`"
+        >
+          {{ periodName }} · {{ periodRange }}
+        </span>
       </div>
 
-      <div class="rounded-3xl bg-white p-4 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800">
-        <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Laba Tertahan</span>
-        <div class="mt-1 text-base font-extrabold leading-tight tracking-tight text-slate-900 dark:text-white">
-          {{ rp(unrealizedProfit) }}
+      <div class="grid grid-cols-2 gap-3">
+        <div class="rounded-3xl bg-white p-4 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800">
+          <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Laba Diterima</span>
+          <div class="mt-1 text-base font-extrabold leading-tight tracking-tight text-slate-900 dark:text-white">
+            {{ rp(realizedProfit) }}
+          </div>
+          <div class="mt-1.5 inline-block rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+            Margin {{ marginPct }}%
+          </div>
+          <p class="mt-1 text-[9px] font-medium leading-tight text-slate-400 dark:text-slate-500">
+            Porsi laba yang sudah terbayar
+          </p>
         </div>
-        <div class="mt-1.5 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
-          Ditahan {{ withheldPct }}%
+
+        <div class="rounded-3xl bg-white p-4 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800">
+          <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Laba Tertahan</span>
+          <div class="mt-1 text-base font-extrabold leading-tight tracking-tight text-slate-900 dark:text-white">
+            {{ rp(unrealizedProfit) }}
+          </div>
+          <div class="mt-1.5 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
+            Ditahan {{ withheldPct }}%
+          </div>
+          <p class="mt-1 text-[9px] font-medium leading-tight text-slate-400 dark:text-slate-500">
+            Porsi laba yang belum terbayar
+          </p>
         </div>
       </div>
+    </section>
 
-      <div class="col-span-2 flex flex-col justify-between rounded-3xl bg-white p-4 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800">
+    <!-- Omzet Mingguan -->
+    <section class="space-y-2">
+      <div class="flex items-center justify-between gap-2 px-1">
+        <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Omzet Mingguan</h2>
+        <span class="shrink-0 rounded-full bg-white px-2.5 py-1 text-[10px] font-bold text-slate-600 shadow-[0_2px_10px_rgba(112,125,170,0.16)] dark:bg-slate-800 dark:text-slate-300 dark:shadow-none">
+          7 hari terakhir
+        </span>
+      </div>
+      <div class="flex flex-col justify-between rounded-3xl bg-white p-4 shadow-[0_8px_24px_rgba(112,125,170,0.16)] dark:bg-slate-800">
         <div>
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-600 dark:text-slate-300">Omzet Mingguan</span>
-            <span class="rounded-md bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-600 dark:bg-blue-500/10 dark:text-blue-400">
-              {{ selectedDay.day }}
+          <div class="flex items-center justify-between gap-2">
+            <span class="truncate text-xs font-bold text-slate-600 dark:text-slate-300">
+              {{ formatDayLabel(selectedDay.key) }}
+            </span>
+            <span
+              v-if="selectedDay.key === localTodayStr()"
+              class="shrink-0 rounded-md bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-600 dark:bg-blue-500/10 dark:text-blue-400"
+            >
+              Hari Ini
             </span>
           </div>
           <div class="mt-1.5 text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
@@ -381,6 +413,9 @@ interface Props {
   realizedProfit: number
   unrealizedProfit: number
   netSales: number
+  /** Rentang periode laporan laba (YYYY-MM-DD) — dipakai untuk label periode. */
+  periodStart: string
+  periodEnd: string
   transactions: Transaction[]
   pendingShipmentsCount: number
 }
@@ -535,7 +570,49 @@ const weekly = computed(() => {
 
 const selectedDay = computed(() => weekly.value[selectedDayIndex.value] ?? weekly.value[6])
 
+/** Label lengkap hari terpilih, mis. "Senin, 1 Des 2026". */
+function formatDayLabel(key: string): string {
+  const d = new Date(key + 'T00:00:00')
+  if (Number.isNaN(d.getTime())) return key
+  return d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' })
+}
+
 /* ---------- Laba ---------- */
+/** Nama periode laporan laba berdasarkan rentang tanggal yang dipakai store. */
+const periodName = computed(() => {
+  const s = props.periodStart
+  const e = props.periodEnd
+  if (!s || !e) return 'Periode'
+
+  const today = localTodayStr()
+  const now = new Date()
+
+  if (s === today && e === today) return 'Hari Ini'
+  if (s === localDateOffsetStr(-6) && e === today) return '7 Hari'
+  if (s === localDateOffsetStr(-29) && e === today) return '30 Hari'
+  if (s === localDateStr(new Date(now.getFullYear(), now.getMonth(), 1)) && e === today) return 'Bulan Ini'
+  if (
+    s === localDateStr(new Date(now.getFullYear(), now.getMonth() - 1, 1)) &&
+    e === localDateStr(new Date(now.getFullYear(), now.getMonth(), 0))
+  ) {
+    return 'Bulan Lalu'
+  }
+  if (s === localDateStr(new Date(now.getFullYear(), 0, 1)) && e === today) return 'Tahun Ini'
+  return 'Kustom'
+})
+
+/** Rentang tanggal singkat, mis. "1 Des – 5 Des 2026". */
+const periodRange = computed(() => {
+  if (!props.periodStart || !props.periodEnd) return '-'
+  const fmt = (ymd: string) => {
+    const d = new Date(ymd + 'T00:00:00')
+    if (Number.isNaN(d.getTime())) return ymd
+    return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+  }
+  if (props.periodStart === props.periodEnd) return fmt(props.periodStart)
+  return `${fmt(props.periodStart)} – ${fmt(props.periodEnd)}`
+})
+
 const marginPct = computed(() => {
   if (!props.netSales) return 0
   return Math.round((props.realizedProfit / props.netSales) * 100)

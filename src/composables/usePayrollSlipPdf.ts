@@ -22,10 +22,11 @@ export interface PayrollSlipPdfData {
   status: 'draft' | 'paid'
   paidAt?: string
   notes?: string
+  salaryType?: string
   baseSalary: number
   incentive: number
   incentiveDetails?: Array<{
-    type: 'loader' | 'driver'
+    type: 'loader' | 'driver' | 'harian'
     date: string
     do_number: string
     description: string
@@ -160,15 +161,19 @@ export function usePayrollSlipPdf() {
       doc.setFontSize(8)
       doc.setFillColor(245, 245, 245)
       doc.rect(margin, yPos, contentWidth, 5, 'F')
-      doc.text('Detail Gaji:', margin + 4, yPos + 3.5)
+      doc.text(data.salaryType === 'per_perjalanan' ? 'Rincian Perjalanan:' : 'Rincian Gaji:', margin + 4, yPos + 3.5)
       yPos += 5
       
       doc.setFont('helvetica', 'normal')
       doc.setFontSize(7)
       for (const detail of data.incentiveDetails) {
-        // Header: Tanggal dan DO Number
+        // Header: Tanggal dan DO Number (DO kosong untuk gaji harian)
         doc.setFont('helvetica', 'bold')
-        doc.text(`${formatDate(detail.date)} - ${detail.do_number}`, margin + 8, yPos + 4)
+        doc.text(
+          detail.do_number ? `${formatDate(detail.date)} - ${detail.do_number}` : formatDate(detail.date),
+          margin + 8,
+          yPos + 4
+        )
         yPos += 4
         
         // Deskripsi
@@ -188,8 +193,13 @@ export function usePayrollSlipPdf() {
       yPos += 2
     }
     
-    row('Gaji', formatCurrency(data.incentive), false)
-    row('Total Pemasukan', formatCurrency(data.incentive), true)
+    if (data.baseSalary > 0) {
+      row(data.salaryType === 'harian' ? 'Upah Harian' : 'Gaji Pokok', formatCurrency(data.baseSalary), false)
+    }
+    if (data.incentive > 0) {
+      row(data.salaryType === 'per_perjalanan' ? 'Total Upah Perjalanan' : 'Insentif', formatCurrency(data.incentive), false)
+    }
+    row('Total Pemasukan', formatCurrency(data.baseSalary + data.incentive), true)
     yPos += 4
 
     sectionHeader('POTONGAN')

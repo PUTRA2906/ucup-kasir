@@ -10,7 +10,8 @@ export interface EnhancedSalesSummary {
   gross_sales: number           // Total penjualan kotor (subtotal sebelum diskon & retur)
   total_discount: number         // Total diskon transaksi
   total_returns: number          // Total nilai retur (harga jual)
-  net_sales: number              // Penjualan bersih = gross_sales - discount - returns
+  total_tax?: number             // Total PPN (kewajiban, bukan pendapatan)
+  net_sales: number              // Penjualan bersih = gross_sales - discount - returns (- PPN inklusif)
 
   // Modal & Laba Kotor (Akrual - semua transaksi)
   raw_cogs: number               // HPP kotor (modal barang terjual)
@@ -350,6 +351,8 @@ export const salesReportEnhancedService = {
     let gross_sales = 0
     let total_discount = 0
     let total_returns = 0
+    let total_tax = 0
+    let tax_inclusive = 0
     let total_items = 0
 
     let raw_cogs = 0
@@ -395,6 +398,12 @@ export const salesReportEnhancedService = {
       gross_sales += txGrossSales
       raw_cogs += txCogs
       total_discount += t.discount || 0
+
+      // PPN: kewajiban, bukan pendapatan. Mode inklusif → PPN terkandung
+      // di harga item sehingga dikurangi dari penjualan bersih.
+      const txTax = t.tax_amount || 0
+      total_tax += txTax
+      if (t.tax_mode === 'inclusive') tax_inclusive += txTax
 
       // ✅ NEW: Filter pembayaran hanya yang dalam periode
       let paymentsInPeriod: any[] = t.payments || []
@@ -469,8 +478,8 @@ export const salesReportEnhancedService = {
       })
     })
 
-    // Perhitungan final
-    const net_sales = gross_sales - total_discount - total_returns
+    // Perhitungan final (PPN inklusif bukan pendapatan)
+    const net_sales = gross_sales - total_discount - total_returns - tax_inclusive
     const net_cogs = raw_cogs - returned_cogs
     const gross_profit = net_sales - net_cogs
     const gross_profit_margin = net_sales > 0 ? (gross_profit / net_sales) * 100 : 0
@@ -482,6 +491,7 @@ export const salesReportEnhancedService = {
       gross_sales,
       total_discount,
       total_returns,
+      total_tax,
       net_sales,
       raw_cogs,
       returned_cogs,
@@ -629,7 +639,7 @@ export const salesReportEnhancedService = {
     const transactionDiscount = txn?.discount || 0
 
     // Get item payment allocations with payment date from transaction_payments
-    let query = supabase
+    const query = supabase
       .from('transaction_item_payments')
       .select(`
         item_id,
@@ -840,7 +850,7 @@ export const salesReportEnhancedService = {
     let txCogs = 0
     let txRevenue = 0
     let totalReturnValue = 0
-    let totalReturnCogs = 0
+    const totalReturnCogs = 0
 
     // Map retur per product_id
     const returnMap = new Map<string, { qty: number; value: number; cogs: number }>()

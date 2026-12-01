@@ -24,6 +24,9 @@ interface InvoiceData {
   subtotal: number
   discount: number
   shipping_cost: number
+  tax_amount?: number
+  tax_rate?: number
+  tax_mode?: 'exclusive' | 'inclusive' | null
   return_amount: number
   total: number
   payments: Array<{
@@ -268,6 +271,15 @@ export function usePdfExport() {
     if (invoice.shipping_cost > 0) {
       doc.text('Pengiriman', labelX, yPos)
       doc.text(`+ ${formatPrice(invoice.shipping_cost)}`, valueX, yPos, { align: 'right' })
+      yPos += 7
+    }
+
+    if ((invoice.tax_amount || 0) > 0) {
+      const taxLabel = invoice.tax_mode === 'inclusive'
+        ? `PPN (${invoice.tax_rate}%, termasuk)`
+        : `PPN (${invoice.tax_rate}%)`
+      doc.text(taxLabel, labelX, yPos)
+      doc.text(formatPrice(invoice.tax_amount || 0), valueX, yPos, { align: 'right' })
       yPos += 7
     }
 

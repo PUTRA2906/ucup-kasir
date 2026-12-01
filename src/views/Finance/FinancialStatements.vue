@@ -774,6 +774,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import { navigateBackOr } from '@/lib/navigation'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import DateField from '@/components/common/DateField.vue'
@@ -1013,8 +1014,7 @@ const tabNote = computed(() => {
 })
 
 const goBack = () => {
-  if (window.history.length > 2) router.back()
-  else router.push('/quick-menu/keuangan')
+  navigateBackOr(router, '/quick-menu/keuangan')
 }
 
 // Anti race-condition

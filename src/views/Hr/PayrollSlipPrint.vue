@@ -95,6 +95,16 @@
             <span>:</span>
             <span class="font-semibold">{{ payroll.status === 'paid' ? 'Dibayar' : 'Draft' }}</span>
           </div>
+          <div class="flex items-baseline gap-2">
+            <span class="w-28 whitespace-nowrap font-semibold">Tipe Gaji</span>
+            <span>:</span>
+            <span class="font-semibold">{{ salaryTypeLabel }}</span>
+          </div>
+          <div v-if="dailyDetail" class="flex items-baseline gap-2">
+            <span class="w-24 whitespace-nowrap font-semibold">Hari Kerja</span>
+            <span>:</span>
+            <span class="font-semibold">{{ dailyDetail.quantity }} hari</span>
+          </div>
         </div>
 
         <!-- Rincian -->
@@ -105,26 +115,40 @@
                 <td colspan="2" class="py-2 text-xs font-bold uppercase tracking-wide">Pemasukan</td>
               </tr>
               <!-- Detail Breakdown Insentif -->
-              <tr v-if="payroll.incentive_details && payroll.incentive_details.length > 0" class="border-b border-gray-300 bg-gray-50">
-                <td colspan="2" class="py-2 pl-2 text-xs font-semibold text-gray-700">Detail Gaji:</td>
+              <tr v-if="perTripDetails.length > 0" class="border-b border-gray-300 bg-gray-50">
+                <td colspan="2" class="py-2 pl-2 text-xs font-semibold text-gray-700">Rincian Perjalanan:</td>
               </tr>
-              <template v-if="payroll.incentive_details && payroll.incentive_details.length > 0">
-                <tr v-for="(detail, idx) in payroll.incentive_details" :key="idx" class="border-b border-gray-200">
+              <template v-if="perTripDetails.length > 0">
+                <tr v-for="(detail, idx) in perTripDetails" :key="idx" class="border-b border-gray-200">
                   <td class="py-1.5 pl-4 text-xs">
-                    <div class="font-medium">{{ formatDate(detail.date) }} - {{ detail.do_number }}</div>
+                    <div class="font-medium">
+                      <template v-if="detail.do_number">{{ formatDate(detail.date) }} - {{ detail.do_number }}</template>
+                      <template v-else>{{ formatDate(detail.date) }}</template>
+                    </div>
                     <div class="text-gray-600">{{ detail.description }}</div>
                   </td>
                   <td class="py-1.5 pr-4 text-right text-xs font-medium">{{ formatCurrency(detail.amount) }}</td>
                 </tr>
               </template>
-              
-              <tr class="border-b border-gray-300">
-                <td class="py-2 pl-2 font-semibold">Gaji</td>
+
+              <tr v-if="payroll.base_salary > 0" class="border-b border-gray-300">
+                <td class="py-2 pl-2 font-semibold">
+                  <template v-if="dailyDetail">
+                    Upah Harian ({{ dailyDetail.quantity }} hari × {{ formatCurrency(dailyDetail.unit_price || 0) }})
+                  </template>
+                  <template v-else>{{ payroll.salary_type === 'harian' ? 'Upah Harian' : 'Gaji Pokok' }}</template>
+                </td>
+                <td class="py-2 pr-4 text-right font-semibold">{{ formatCurrency(payroll.base_salary) }}</td>
+              </tr>
+              <tr v-if="payroll.incentive_amount > 0" class="border-b border-gray-300">
+                <td class="py-2 pl-2 font-semibold">
+                  {{ payroll.salary_type === 'per_perjalanan' ? 'Total Upah Perjalanan' : 'Insentif' }}
+                </td>
                 <td class="py-2 pr-4 text-right font-semibold">{{ formatCurrency(payroll.incentive_amount) }}</td>
               </tr>
               <tr class="border-b-2 border-black bg-gray-50">
                 <td class="py-2 pl-2 font-bold">Total Pemasukan</td>
-                <td class="py-2 pr-4 text-right font-bold">{{ formatCurrency(payroll.incentive_amount) }}</td>
+                <td class="py-2 pr-4 text-right font-bold">{{ formatCurrency(totalIncome) }}</td>
               </tr>
               <tr class="border-b border-black">
                 <td colspan="2" class="py-2 text-xs font-bold uppercase tracking-wide">Potongan</td>
@@ -185,6 +209,7 @@ import { useStoreSettingsStore } from '@/stores/storeSettings'
 import { usePayrollSlipPdf, terbilang } from '@/composables/usePayrollSlipPdf'
 import { isNativeApp } from '@/lib/platform'
 import { useToast } from '@/composables/useToast'
+import { localDateStr } from '@/utils/date'
 import type { Payroll } from '@/types/database'
 
 const route = useRoute()
@@ -212,7 +237,27 @@ const totalIncome = computed(
   () => (payroll.value?.base_salary || 0) + (payroll.value?.incentive_amount || 0)
 )
 
-const todayISO = new Date().toISOString()
+/** Rincian perjalanan (hanya tipe per_perjalanan). Gaji harian memakai baris ringkas. */
+const perTripDetails = computed(() =>
+  (payroll.value?.incentive_details || []).filter((d) => d.type !== 'harian')
+)
+
+const dailyDetail = computed(() => {
+  if (payroll.value?.salary_type !== 'harian') return null
+  const d = payroll.value.incentive_details?.find((x) => x.type === 'harian')
+  return d && d.quantity ? d : null
+})
+
+const salaryTypeLabel = computed(() => {
+  switch (payroll.value?.salary_type) {
+    case 'harian': return 'Harian'
+    case 'per_perjalanan': return 'Per Perjalanan'
+    case 'mingguan': return 'Mingguan'
+    default: return 'Bulanan'
+  }
+})
+
+const todayISO = localDateStr(new Date())
 
 const formatCurrency = (v: number) =>
   new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(v || 0)
@@ -244,6 +289,7 @@ const buildPdfData = () => {
     status: p.status,
     paidAt: p.paid_at,
     notes: p.notes,
+    salaryType: p.salary_type,
     baseSalary: p.base_salary,
     incentive: p.incentive_amount,
     incentiveDetails: p.incentive_details,

@@ -220,7 +220,7 @@
             Hapus Customer
           </button>
           <button
-            @click="router.push('/customers')"
+            @click="navigateBackTo(router, '/customers')"
             class="rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-white/[0.03]"
           >
             Kembali
@@ -746,7 +746,7 @@
     <div v-else class="rounded-3xl border border-dashed border-slate-300 bg-white py-10 text-center text-xs text-slate-400 dark:border-slate-600 dark:bg-slate-800">
       <p>Customer tidak ditemukan</p>
       <button
-        @click="router.push('/customers')"
+        @click="navigateBackTo(router, '/customers')"
         class="mt-3 rounded-2xl bg-blue-600 px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-blue-500 active:scale-95"
       >
         Kembali ke Daftar Customer
@@ -769,6 +769,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { navigateBackTo } from '@/lib/navigation'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import CurrencyInput from '@/components/common/CurrencyInput.vue'
 import DateField from '@/components/common/DateField.vue'
@@ -995,7 +996,7 @@ const confirmDelete = async () => {
   try {
     await customersStore.deleteCustomer(customerId)
     toast.success('Berhasil!', 'Customer berhasil dihapus')
-    router.push('/customers')
+    navigateBackTo(router, '/customers')
   } catch (error) {
     console.error('Error deleting customer:', error)
     toast.error('Gagal!', 'Gagal menghapus customer')

@@ -181,6 +181,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { navigateBackTo } from '@/lib/navigation'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
@@ -395,7 +396,7 @@ function handleBack() {
 
 function leave() {
   showDiscard.value = false
-  router.push('/settings')
+  navigateBackTo(router, '/settings')
 }
 
 onMounted(loadProfile)

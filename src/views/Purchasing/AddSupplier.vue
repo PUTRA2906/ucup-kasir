@@ -171,6 +171,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { navigateBackTo } from '@/lib/navigation'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import CurrencyInput from '@/components/common/CurrencyInput.vue'
 import SelectField from '@/components/common/SelectField.vue'
@@ -220,7 +221,7 @@ const handleSave = async () => {
     })
     
     toast.success('Berhasil!', 'Supplier berhasil ditambahkan')
-    router.push('/purchasing/suppliers')
+    navigateBackTo(router, '/purchasing/suppliers')
   } catch (e: any) {
     formError.value = e.message
   } finally {

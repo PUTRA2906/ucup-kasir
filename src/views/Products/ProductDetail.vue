@@ -225,7 +225,7 @@
             Edit Produk
           </button>
           <button
-            @click="router.push('/products')"
+            @click="navigateBackTo(router, '/products')"
             class="hidden rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 sm:inline-flex dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-white/[0.03]"
           >
             Kembali
@@ -237,7 +237,7 @@
     <div v-else class="rounded-xl border border-gray-200 bg-white p-8 text-center dark:border-gray-800 dark:bg-gray-900">
       <p class="text-gray-600 dark:text-gray-400">Produk tidak ditemukan</p>
       <button
-        @click="router.push('/products')"
+        @click="navigateBackTo(router, '/products')"
         class="mt-4 rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-600"
       >
         Kembali ke Daftar Produk
@@ -260,6 +260,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { navigateBackTo } from '@/lib/navigation'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
@@ -313,7 +314,7 @@ const confirmDelete = async () => {
   try {
     await productsStore.deleteProduct(productId)
     toast.success('Berhasil!', 'Produk berhasil dihapus')
-    router.push('/products')
+    navigateBackTo(router, '/products')
   } catch (error) {
     console.error('Error deleting product:', error)
     toast.error('Gagal!', 'Gagal menghapus produk')

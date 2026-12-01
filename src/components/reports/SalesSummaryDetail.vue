@@ -63,6 +63,15 @@
               ( {{ formatCurrency(summary.total_returns) }} )
             </span>
           </div>
+          <div
+            v-if="(summary.total_tax || 0) > 0"
+            class="flex justify-between items-center px-2 md:px-4 py-1.5 md:py-2 border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-900/50"
+          >
+            <span class="text-[11px] md:text-sm text-gray-600 dark:text-gray-400">PPN (kewajiban)</span>
+            <span class="text-[11px] md:text-sm font-semibold text-gray-600 dark:text-gray-400 whitespace-nowrap">
+              {{ formatCurrency(summary.total_tax || 0) }}
+            </span>
+          </div>
           <div class="flex justify-between items-center px-2 md:px-4 py-2 md:py-3 border-b-2 border-gray-300 dark:border-gray-600 bg-blue-50 dark:bg-blue-500/10">
             <span class="text-[11px] md:text-sm font-bold text-brand-600 dark:text-brand-400">TOTAL PENJUALAN BERSIH</span>
             <span class="text-[11px] md:text-sm font-bold text-brand-600 dark:text-brand-400 whitespace-nowrap">

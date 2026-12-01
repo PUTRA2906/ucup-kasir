@@ -130,7 +130,7 @@
             Hapus Kategori
           </button>
           <button
-            @click="router.push('/categories')"
+            @click="navigateBackTo(router, '/categories')"
             class="rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-white/[0.03]"
           >
             Kembali
@@ -142,7 +142,7 @@
     <div v-else class="rounded-xl border border-gray-200 bg-white p-8 text-center dark:border-gray-800 dark:bg-gray-900">
       <p class="text-gray-600 dark:text-gray-400">Kategori tidak ditemukan</p>
       <button
-        @click="router.push('/categories')"
+        @click="navigateBackTo(router, '/categories')"
         class="mt-4 rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-600"
       >
         Kembali ke Daftar Kategori
@@ -165,6 +165,7 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { navigateBackTo } from '@/lib/navigation'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
@@ -208,7 +209,7 @@ const confirmDelete = async () => {
   try {
     await categoriesStore.deleteCategory(categoryId)
     toast.success('Berhasil!', 'Kategori berhasil dihapus')
-    router.push('/categories')
+    navigateBackTo(router, '/categories')
   } catch (error) {
     console.error('Error deleting category:', error)
     toast.error('Gagal!', 'Gagal menghapus kategori')

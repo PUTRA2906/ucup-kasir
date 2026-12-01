@@ -14,6 +14,8 @@ const DEFAULT_SETTINGS: StoreSettings = {
   store_email: '',
   tax_enabled: false,
   tax_rate: 0,
+  tax_mode: 'exclusive',
+  tax_base: 'after_discount',
   currency: 'IDR',
   receipt_footer: 'Terima kasih atas kunjungan Anda',
   created_at: new Date().toISOString(),
@@ -39,6 +41,10 @@ export const useStoreSettingsStore = defineStore('storeSettings', () => {
   })
   const taxEnabled = computed(() => settings.value.tax_enabled || false)
   const taxRate = computed(() => settings.value.tax_rate || 0)
+  const taxMode = computed<'exclusive' | 'inclusive'>(() => settings.value.tax_mode || 'exclusive')
+  const taxBase = computed<'before_discount' | 'after_discount' | 'after_discount_shipping'>(
+    () => settings.value.tax_base || 'after_discount',
+  )
   const receiptFooter = computed(() => settings.value.receipt_footer || 'Terima kasih atas kunjungan Anda')
   const defaultCreditLimit = computed(() => settings.value.default_credit_limit || 0)
   // Tarif global upah bongkar muat per karung (dipakai di surat jalan & payroll)
@@ -112,6 +118,8 @@ export const useStoreSettingsStore = defineStore('storeSettings', () => {
     storeAddressLine,
     taxEnabled,
     taxRate,
+    taxMode,
+    taxBase,
     receiptFooter,
     defaultCreditLimit,
     loadingRatePerSack,

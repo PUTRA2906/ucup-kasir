@@ -72,6 +72,36 @@
             <label class="mb-1 block text-xs font-medium text-gray-700 dark:text-gray-300">Tanggal Keluar</label>
             <DateField v-model="form.resign_date" title="Tanggal Keluar" button-class="flex w-full items-center justify-between rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-xs text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white" />
           </div>
+          <div>
+            <label class="mb-1 block text-xs font-medium text-gray-700 dark:text-gray-300">Tipe Gaji</label>
+            <SelectField
+              v-model="form.salary_type"
+              :options="[
+                { label: 'Bulanan', value: 'bulanan' },
+                { label: 'Harian', value: 'harian' },
+                { label: 'Per Perjalanan', value: 'per_perjalanan' },
+              ]"
+              title="Pilih Tipe Gaji"
+              button-class="flex w-full items-center justify-between rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-xs text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+            />
+          </div>
+          <div v-if="form.salary_type === 'bulanan' || form.salary_type === 'harian'">
+            <label class="mb-1 block text-xs font-medium text-gray-700 dark:text-gray-300">
+              {{ form.salary_type === 'harian' ? 'Upah per Hari' : 'Gaji Pokok per Bulan' }}
+            </label>
+            <CurrencyInput
+              v-model="form.base_salary"
+              placeholder="0"
+              class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-xs text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+            />
+            <p v-if="form.salary_type === 'harian'" class="mt-1 text-[10px] text-gray-500 dark:text-gray-400">
+              Slip gaji = upah per hari × jumlah hari hadir (absensi) dalam periode.
+            </p>
+          </div>
+          <div v-else class="rounded-xl border border-blue-200 bg-blue-50 px-3 py-2.5 text-[11px] text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300">
+            Upah per perjalanan dihitung otomatis dari surat jalan selesai — ongkos supir (driver fee) dan
+            bagi hasil bongkar muat loader. Buat slip lewat menu <b>Slip Gaji → + Slip</b>.
+          </div>
           <div class="sm:col-span-2">
             <label class="mb-1 block text-xs font-medium text-gray-700 dark:text-gray-300">Catatan</label>
             <textarea v-model="form.notes" rows="2" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-xs text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white" placeholder="Catatan tambahan"></textarea>
@@ -113,12 +143,15 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { navigateBackTo } from '@/lib/navigation'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
 import DateField from '@/components/common/DateField.vue'
 import SelectField from '@/components/common/SelectField.vue'
+import CurrencyInput from '@/components/common/CurrencyInput.vue'
 import { useHrStore } from '@/stores/hr'
+import type { SalaryType } from '@/types/database'
 
 const route = useRoute()
 const router = useRouter()
@@ -142,7 +175,7 @@ const form = reactive({
   join_date: '',
   resign_date: '',
   status: 'aktif',
-  salary_type: 'bulanan',
+  salary_type: 'bulanan' as SalaryType,
   base_salary: 0,
   bank_name: '',
   bank_account_number: '',
@@ -174,7 +207,7 @@ const loadForm = async () => {
     form.join_date = emp.join_date || ''
     form.resign_date = emp.resign_date || ''
     form.status = emp.status
-    form.salary_type = emp.salary_type
+    form.salary_type = emp.salary_type || 'bulanan'
     form.base_salary = emp.base_salary || 0
     form.bank_name = emp.bank_name || ''
     form.bank_account_number = emp.bank_account_number || ''
@@ -195,6 +228,13 @@ const handleSubmit = async () => {
     errorMsg.value = 'Nama karyawan wajib diisi'
     return
   }
+  if (form.salary_type !== 'per_perjalanan' && (Number(form.base_salary) || 0) <= 0) {
+    errorMsg.value =
+      form.salary_type === 'harian'
+        ? 'Upah per hari wajib diisi (lebih dari 0)'
+        : 'Gaji pokok wajib diisi (lebih dari 0)'
+    return
+  }
   const payload: any = {
     name: form.name.trim(),
     gender: form.gender || null,
@@ -210,7 +250,7 @@ const handleSubmit = async () => {
     resign_date: form.resign_date || null,
     status: form.status,
     salary_type: form.salary_type,
-    base_salary: Number(form.base_salary) || 0,
+    base_salary: form.salary_type === 'per_perjalanan' ? 0 : Number(form.base_salary) || 0,
     bank_name: form.bank_name || null,
     bank_account_number: form.bank_account_number || null,
     bank_account_name: form.bank_account_name || null,
@@ -225,7 +265,7 @@ const handleSubmit = async () => {
     } else {
       await store.createEmployee(payload)
     }
-    router.push('/hr/employees')
+    navigateBackTo(router, '/hr/employees')
   } catch (e: any) {
     errorMsg.value = e.message
   }

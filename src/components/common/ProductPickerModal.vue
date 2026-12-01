@@ -30,7 +30,7 @@
               <div>
                 <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Pilih Produk</h2>
                 <p class="text-xs text-gray-500 dark:text-gray-400">
-                  Cari produk untuk ditambahkan ke transaksi
+                  {{ subtitle || 'Cari produk untuk ditambahkan ke transaksi' }}
                 </p>
               </div>
               <button
@@ -120,8 +120,8 @@
                   <div class="min-w-0 flex-1">
                     <p class="truncate text-sm font-medium text-gray-900 dark:text-white">{{ product.name }}</p>
                     <p class="text-xs text-gray-500 dark:text-gray-400">
-                      {{ formatCurrency(product.price_sell) }}
-                      <span :class="product.stock <= 0 ? 'text-error-500' : ''" class="ml-2">
+                      {{ formatCurrency(displayPrice(product)) }}
+                      <span :class="!ignoreStock && product.stock <= 0 ? 'text-error-500' : ''" class="ml-2">
                         Stok: {{ product.stock }}
                       </span>
                     </p>
@@ -134,7 +134,7 @@
                     </p>
                   </div>
                   <span
-                    v-if="product.stock <= 0"
+                    v-if="!ignoreStock && product.stock <= 0"
                     class="flex-shrink-0 rounded-lg bg-error-50 px-3 py-1.5 text-xs font-medium text-error-600 dark:bg-error-500/10 dark:text-error-400"
                   >
                     Habis
@@ -188,6 +188,7 @@ interface ProductOption {
   id: string
   name: string
   price_sell: number
+  price_buy?: number | null
   stock: number
   sku?: string
   barcode?: string
@@ -201,11 +202,20 @@ interface Props {
   singleSelect?: boolean
   /** Jumlah tiap produk yang sudah ada di keranjang — key: product id. */
   cartQuantities?: Record<string, number>
+  /** Field harga yang ditampilkan: harga jual (default) atau harga beli (pembelian). */
+  priceField?: 'price_sell' | 'price_buy'
+  /** Abaikan batas stok — dipakai untuk Purchase Order (pesan walau stok kosong). */
+  ignoreStock?: boolean
+  /** Teks deskripsi di header modal. */
+  subtitle?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {
   singleSelect: false,
   cartQuantities: () => ({}),
+  priceField: 'price_sell',
+  ignoreStock: false,
+  subtitle: '',
 })
 
 const emit = defineEmits<{
@@ -229,7 +239,11 @@ const getRemainingStock = (product: ProductOption) =>
 
 /** Produk bisa dipilih bila ada stok dan sisa stok keranjang masih tersedia. */
 const isSelectable = (product: ProductOption) =>
-  product.stock > 0 && getRemainingStock(product) > 0
+  props.ignoreStock || (product.stock > 0 && getRemainingStock(product) > 0)
+
+/** Harga yang ditampilkan sesuai konteks (jual untuk transaksi, beli untuk PO). */
+const displayPrice = (product: ProductOption) =>
+  (props.priceField === 'price_buy' ? product.price_buy : product.price_sell) ?? 0
 
 watch(
   () => props.modelValue,

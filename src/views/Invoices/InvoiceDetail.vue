@@ -115,7 +115,10 @@
         </div>
       </section>
 
-      <!-- 4. RIWAYAT PEMBAYARAN & KRONOLOGIS -->
+      <!-- 4. PENGIRIMAN & TRACKING -->
+      <TransactionShippingCard :transaction-id="invoiceId" :can-manage="authStore.can('shipping.write')" />
+
+      <!-- 5. RIWAYAT PEMBAYARAN & KRONOLOGIS -->
       <section class="bg-white rounded-3xl border border-gray-200 p-4 space-y-4 shadow-sm text-xs dark:bg-white/[0.03] dark:border-gray-800">
         <div class="flex items-center justify-between pb-2 border-b border-gray-100 dark:border-gray-800/60">
           <span class="text-[11px] font-bold text-gray-700 uppercase tracking-wider flex items-center gap-1.5 dark:text-gray-300">
@@ -230,6 +233,11 @@
             <span class="font-semibold text-gray-700 dark:text-gray-300">+ {{ formatCurrency(transaction.shipping_cost) }}</span>
           </div>
 
+          <div v-if="(transaction.tax_amount || 0) > 0" class="flex justify-between text-gray-600 dark:text-gray-400">
+            <span>PPN {{ transaction.tax_rate }}%{{ transaction.tax_mode === 'inclusive' ? ' (termasuk)' : '' }}</span>
+            <span class="font-semibold text-gray-700 dark:text-gray-300">{{ formatCurrency(transaction.tax_amount) }}</span>
+          </div>
+
           <div class="flex justify-between font-extrabold font-outfit text-gray-900 text-sm pt-2 border-t border-gray-200 dark:text-white dark:border-gray-800">
             <span>Total Bersih Faktur</span>
             <span class="text-brand-500 dark:text-brand-400">{{ formatCurrency(transaction.total) }}</span>
@@ -280,7 +288,7 @@
         </div>
       </section>
 
-      <!-- 5. DOKUMEN BUKTI RETUR -->
+      <!-- 6. DOKUMEN BUKTI RETUR -->
       <section
         v-if="returnsStore.returns.length > 0 || returnsStore.linkedReturns.length > 0"
         class="bg-white rounded-2xl border border-gray-200 p-3.5 space-y-2 text-xs dark:bg-white/[0.03] dark:border-gray-800"
@@ -544,6 +552,10 @@
               <span class="text-gray-600 dark:text-gray-400">Ongkir</span>
               <span class="font-medium text-gray-900 dark:text-white">+ {{ formatCurrency(transaction.shipping_cost) }}</span>
             </div>
+            <div v-if="(transaction.tax_amount || 0) > 0" class="flex justify-between text-sm">
+              <span class="text-gray-600 dark:text-gray-400">PPN {{ transaction.tax_rate }}%{{ transaction.tax_mode === 'inclusive' ? ' (termasuk)' : '' }}</span>
+              <span class="font-medium text-gray-900 dark:text-white">{{ formatCurrency(transaction.tax_amount) }}</span>
+            </div>
             <div class="flex justify-between border-t border-gray-200 pt-2 dark:border-gray-700">
               <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">Total</span>
               <span class="text-lg font-bold text-brand-600 dark:text-brand-400">{{ formatCurrency(transaction.total) }}</span>
@@ -625,12 +637,17 @@
             </button>
           </div>
           <button
-            @click="router.push(backUrl)"
+            @click="navigateBackTo(router, backUrl)"
             class="rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-white/[0.03]"
           >
             Kembali
           </button>
         </div>
+      </div>
+
+      <!-- Pengiriman & Tracking -->
+      <div class="mt-6">
+        <TransactionShippingCard :transaction-id="invoiceId" :can-manage="authStore.can('shipping.write')" />
       </div>
 
       <!-- Keterangan Retur -->
@@ -682,7 +699,7 @@
     <div v-else class="rounded-xl border border-gray-200 bg-white p-8 text-center dark:border-gray-800 dark:bg-gray-900">
       <p class="text-gray-600 dark:text-gray-400">Invoice tidak ditemukan</p>
       <button
-        @click="router.push(backUrl)"
+        @click="navigateBackTo(router, backUrl)"
         class="mt-4 rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-600"
       >
         Kembali ke Daftar Invoice
@@ -746,6 +763,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { navigateBackTo } from '@/lib/navigation'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import MobilePageHeader from '@/components/common/MobilePageHeader.vue'
@@ -753,6 +771,8 @@ import PaymentModal from '@/components/common/PaymentModal.vue'
 import PaymentAllocationModal from '@/components/PaymentAllocationModal.vue'
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
 import ReturnModal from '@/components/common/ReturnModal.vue'
+import TransactionShippingCard from '@/components/shipping/TransactionShippingCard.vue'
+import { useAuthStore } from '@/stores/auth'
 import { useTransactionsStore } from '@/stores/transactions'
 import { useReturnsStore } from '@/stores/returns'
 import { useCustomersStore } from '@/stores/customers'
@@ -763,6 +783,7 @@ import { usePdfExport } from '@/composables/usePdfExport'
 
 const router = useRouter()
 const route = useRoute()
+const authStore = useAuthStore()
 const transactionsStore = useTransactionsStore()
 const returnsStore = useReturnsStore()
 const customersStore = useCustomersStore()
@@ -1073,6 +1094,9 @@ const handlePrintPdf = async () => {
       subtotal: originalSubtotal.value,
       discount: transaction.value.discount || 0,
       shipping_cost: transaction.value.shipping_cost || 0,
+      tax_amount: transaction.value.tax_amount || 0,
+      tax_rate: transaction.value.tax_rate || 0,
+      tax_mode: transaction.value.tax_mode ?? null,
       return_amount: returnAmount.value,
       total: transaction.value.total,
       payments: transaction.value.payments || [],
@@ -1120,6 +1144,9 @@ const handleShareWhatsApp = async () => {
       subtotal: originalSubtotal.value,
       discount: transaction.value.discount || 0,
       shipping_cost: transaction.value.shipping_cost || 0,
+      tax_amount: transaction.value.tax_amount || 0,
+      tax_rate: transaction.value.tax_rate || 0,
+      tax_mode: transaction.value.tax_mode ?? null,
       return_amount: returnAmount.value,
       total: transaction.value.total,
       payments: transaction.value.payments || [],

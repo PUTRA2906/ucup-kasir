@@ -8,7 +8,7 @@
       <!-- ============ DESKTOP: Header ============ -->
       <div class="hidden items-center gap-2 md:flex">
         <button
-          @click="router.push('/customer-invoices')"
+          @click="navigateBackTo(router, '/customer-invoices')"
           class="flex-shrink-0 inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white p-1.5 text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03]"
         >
           <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -115,7 +115,7 @@
       >
         <p class="text-gray-600 dark:text-gray-400">Belum ada customer di kecamatan {{ kecamatan }}</p>
         <button
-          @click="router.push('/customer-invoices')"
+          @click="navigateBackTo(router, '/customer-invoices')"
           class="mt-4 rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600"
         >
           Kembali Pilih Kecamatan
@@ -219,6 +219,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { navigateBackTo } from '@/lib/navigation'
 import { MessageCircle, Plus, Search } from 'lucide-vue-next'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'

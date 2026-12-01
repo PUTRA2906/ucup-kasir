@@ -75,7 +75,7 @@ export const dailyCashService = {
 
     let cashOut = 0
     let tunai_out = 0
-    let transfer_out = 0
+    const transfer_out = 0
 
     if (cashAccountIds.length > 0) {
       // `entry_date` bertipe timestamptz dan disimpan DENGAN jam

@@ -247,25 +247,44 @@ export const hrService = {
   },
 
   /**
-   * Generate payroll untuk 1 karyawan via RPC
-   * Backend akan auto-hitung base_salary, incentive dari surat jalan
+   * Generate payroll untuk 1 karyawan via RPC.
+   * - bulanan : base_salary (gaji pokok per periode)
+   * - harian  : base_salary (upah/hari) × p_days (fallback: hitung absensi hadir)
+   * - per_perjalanan: ditolak RPC — gunakan generatePayrollFromDeliveries()
    */
   async generatePayroll(
     employeeId: string,
     periodStart: string,
     periodEnd: string,
-    kasbonDeduction: number = 0
+    kasbonDeduction: number = 0,
+    days: number | null = null,
+    postJournal: boolean = true
   ): Promise<Payroll> {
     const { data, error } = await supabase.rpc('generate_payroll_for_employee', {
       p_employee_id: employeeId,
       p_period_start: periodStart,
       p_period_end: periodEnd,
       p_kasbon_deduction: kasbonDeduction,
+      p_days: days,
+      p_post_journal: postJournal,
     })
     if (error) throw error
-    
+
     // Fetch ulang untuk join employee
     return this.getPayroll(data.id) as Promise<Payroll>
+  },
+
+  /** Jumlah hari hadir (absensi) karyawan dalam rentang tanggal. */
+  async countPresentDays(employeeId: string, startDate: string, endDate: string): Promise<number> {
+    const { count, error } = await supabase
+      .from('attendance')
+      .select('id', { count: 'exact', head: true })
+      .eq('employee_id', employeeId)
+      .gte('attendance_date', startDate)
+      .lte('attendance_date', endDate)
+      .eq('status', 'hadir')
+    if (error) throw error
+    return count || 0
   },
 
   async updatePayroll(id: string, updates: Partial<Payroll>): Promise<Payroll> {

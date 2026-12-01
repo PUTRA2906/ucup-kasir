@@ -132,6 +132,7 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { navigateBackTo } from '@/lib/navigation'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
@@ -171,7 +172,7 @@ const handleSubmit = async () => {
     })
     toast.success('Berhasil!', 'Kategori berhasil diperbarui')
     setTimeout(() => {
-      router.push('/categories')
+      navigateBackTo(router, '/categories')
     }, 1000)
   } catch (error) {
     console.error('Error updating category:', error)
@@ -182,7 +183,7 @@ const handleSubmit = async () => {
 }
 
 const handleConfirmCancel = () => {
-  router.push('/categories')
+  navigateBackTo(router, '/categories')
 }
 
 onMounted(async () => {

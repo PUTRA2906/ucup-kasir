@@ -7,7 +7,8 @@ export interface SalesSummary {
   shipping_cost: number          // Ongkos Kirim
   total_discount: number         // Total Diskon
   total_returns: number          // Total Nilai Retur (harga jual)
-  net_sales: number              // Penjualan Bersih = gross_sales - discount - returns
+  total_tax?: number             // Total PPN (kewajiban, bukan pendapatan)
+  net_sales: number              // Penjualan Bersih = gross_sales - discount - returns (- PPN inklusif)
 
   // Modal & Laba
   raw_cogs: number               // HPP Kotor (modal semua barang terjual)
@@ -180,6 +181,8 @@ export const salesReportService = {
     let shipping_cost = 0         // Ongkos Kirim
     let total_discount = 0        // Total Diskon
     let total_returns = 0         // Total Nilai Retur (dari tabel returns)
+    let total_tax = 0             // Total PPN (informasi)
+    let tax_inclusive = 0         // PPN yang sudah terkandung di harga (mode inklusif)
     let totalItems = 0
 
     // Hitung penjualan ASLI dari transaction_items (sebelum retur mengurangi transactions.subtotal)
@@ -193,6 +196,12 @@ export const salesReportService = {
 
       shipping_cost += t.shipping_cost || 0
       total_discount += t.discount || 0
+
+      const txTax = t.tax_amount || 0
+      total_tax += txTax
+      // Mode eksklusif: harga item belum termasuk PPN → tidak perlu dikurangi.
+      // Mode inklusif: harga item sudah termasuk PPN → kurangi agar net_sales = pendapatan.
+      if (t.tax_mode === 'inclusive') tax_inclusive += txTax
     })
 
     // Hitung total retur dari tabel returns (sumber kebenaran tunggal)
@@ -200,8 +209,9 @@ export const salesReportService = {
       total_returns += parseFloat(r.total_refund || 0)
     })
 
-    // Penjualan Bersih = Penjualan Kotor - Diskon - Retur
-    const net_sales = gross_sales - total_discount - total_returns
+    // Penjualan Bersih = Penjualan Kotor - Diskon - Retur (- PPN inklusif)
+    // PPN bukan pendapatan; pada mode inklusif PPN terkandung di harga item.
+    const net_sales = gross_sales - total_discount - total_returns - tax_inclusive
 
     // Hitung modal (HPP)
     let raw_cogs = 0
@@ -358,6 +368,7 @@ export const salesReportService = {
       shipping_cost,
       total_discount,
       total_returns,
+      total_tax,
       net_sales,
       raw_cogs,
       returned_cogs,
@@ -403,7 +414,8 @@ export const salesReportService = {
       const dateStr = t.created_at.split('T')[0]
       const existing = dailyMap.get(dateStr)
       if (existing) {
-        existing.revenue += t.total || 0
+        // Pendapatan = total tagihan − PPN (PPN kewajiban, bukan pendapatan)
+        existing.revenue += (t.total || 0) - (t.tax_amount || 0)
         existing.transactions += 1
         t.items?.forEach((item) => {
           existing.items += item.quantity || 0

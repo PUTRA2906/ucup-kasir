@@ -6,6 +6,7 @@
     <MobileScreenHeader title="Slip Gaji" :subtitle="`${filteredPayrolls.length} slip gaji`" class="mb-4">
       <template #actions>
         <button
+          v-can="'hr.write'"
           @click="showCreateForm = true"
           class="shrink-0 rounded-2xl bg-blue-600 px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-blue-500 active:scale-95"
         >
@@ -18,6 +19,7 @@
     <div class="mb-4 hidden items-center justify-between md:flex">
       <h2 class="text-lg font-bold text-gray-900 dark:text-white">Daftar Slip Gaji</h2>
       <button
+        v-can="'hr.write'"
         @click="showCreateForm = true"
         class="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-500"
       >
@@ -72,8 +74,9 @@
             <th class="px-4 py-3 font-semibold text-gray-700 dark:text-gray-300">Kode</th>
             <th class="px-4 py-3 font-semibold text-gray-700 dark:text-gray-300">Karyawan</th>
             <th class="px-4 py-3 font-semibold text-gray-700 dark:text-gray-300">Periode</th>
-            <th class="px-4 py-3 text-right font-semibold text-gray-700 dark:text-gray-300">Gaji</th>
-            <th class="px-4 py-3 text-right font-semibold text-gray-700 dark:text-gray-300">Insentif</th>
+            <th class="px-4 py-3 font-semibold text-gray-700 dark:text-gray-300">Tipe</th>
+            <th class="px-4 py-3 text-right font-semibold text-gray-700 dark:text-gray-300">Gaji Pokok</th>
+            <th class="px-4 py-3 text-right font-semibold text-gray-700 dark:text-gray-300">Insentif / Jalan</th>
             <th class="px-4 py-3 text-right font-semibold text-gray-700 dark:text-gray-300">Kasbon</th>
             <th class="px-4 py-3 text-right font-semibold text-gray-700 dark:text-gray-300">Net</th>
             <th class="px-4 py-3 font-semibold text-gray-700 dark:text-gray-300">Status</th>
@@ -89,6 +92,11 @@
             <td class="px-4 py-3 font-mono text-[10px] font-medium text-gray-900 dark:text-white">{{ p.period_code }}</td>
             <td class="px-4 py-3 text-gray-900 dark:text-white">{{ p.employee?.name || '-' }}</td>
             <td class="px-4 py-3 text-gray-600 dark:text-gray-400">{{ formatDate(p.period_start) }} - {{ formatDate(p.period_end) }}</td>
+            <td class="px-4 py-3">
+              <span class="rounded-full px-2 py-0.5 text-[10px] font-medium" :class="salaryTypeBadge(p.salary_type)">
+                {{ salaryTypeLabel(p.salary_type) }}
+              </span>
+            </td>
             <td class="px-4 py-3 text-right font-medium text-gray-900 dark:text-white">{{ formatCurrency(p.base_salary) }}</td>
             <td class="px-4 py-3 text-right font-medium text-emerald-600 dark:text-emerald-400">{{ formatCurrency(p.incentive_amount) }}</td>
             <td class="px-4 py-3 text-right font-medium text-red-600 dark:text-red-400">{{ formatCurrency(p.kasbon_deduction) }}</td>
@@ -139,6 +147,9 @@
             <p class="mt-0.5 truncate text-sm font-bold text-slate-900 dark:text-white">{{ p.employee?.name || '-' }}</p>
           </div>
           <div class="flex flex-shrink-0 items-center gap-1.5">
+            <span class="rounded-md px-1.5 py-0.5 text-[10px] font-bold" :class="salaryTypeBadge(p.salary_type)">
+              {{ salaryTypeLabel(p.salary_type) }}
+            </span>
             <span class="rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase" :class="getStatusBadge(p.status)">
               {{ p.status === 'paid' ? 'Dibayar' : 'Draft' }}
             </span>
@@ -169,10 +180,14 @@
         <div v-else class="mt-2.5 space-y-2.5">
           <div class="border-t border-slate-100 pt-2.5 dark:border-slate-700">
             <p class="mb-1.5 text-[11px] text-slate-500 dark:text-slate-400">{{ formatDate(p.period_start) }} - {{ formatDate(p.period_end) }}</p>
-            <div class="grid grid-cols-2 divide-x divide-slate-100 rounded-2xl bg-slate-50 py-2 text-center dark:divide-slate-700 dark:bg-slate-700/40">
+            <div class="grid grid-cols-3 divide-x divide-slate-100 rounded-2xl bg-slate-50 py-2 text-center dark:divide-slate-700 dark:bg-slate-700/40">
               <div>
-                <p class="text-[10px] font-medium text-slate-500 dark:text-slate-400">Gaji</p>
-                <p class="mt-0.5 text-xs font-extrabold text-slate-900 dark:text-white">{{ formatCurrency(p.incentive_amount) }}</p>
+                <p class="text-[10px] font-medium text-slate-500 dark:text-slate-400">Gaji Pokok</p>
+                <p class="mt-0.5 text-xs font-extrabold text-slate-900 dark:text-white">{{ formatCurrency(p.base_salary) }}</p>
+              </div>
+              <div>
+                <p class="text-[10px] font-medium text-slate-500 dark:text-slate-400">Insentif</p>
+                <p class="mt-0.5 text-xs font-extrabold text-emerald-600 dark:text-emerald-400">{{ formatCurrency(p.incentive_amount) }}</p>
               </div>
               <div>
                 <p class="text-[10px] font-medium text-slate-500 dark:text-slate-400">Pot. Kasbon</p>
@@ -190,7 +205,7 @@
               class="mt-2 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700"
             >
               <p class="border-b border-slate-100 bg-slate-50 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:border-slate-700 dark:bg-slate-700/40 dark:text-slate-400">
-                Pengiriman Dibayar ({{ p.delivery_items.length }})
+                Rincian Perjalanan ({{ p.delivery_items.length }})
               </p>
               <div class="divide-y divide-slate-100 dark:divide-slate-700/60">
                 <div
@@ -211,9 +226,9 @@
               </div>
             </div>
 
-            <!-- Detail Gaji -->
+            <!-- Detail Gaji (harian: hari × upah; per_perjalanan sudah tampil di atas) -->
             <div
-              v-if="p.incentive_details && p.incentive_details.length > 0"
+              v-if="p.salary_type !== 'per_perjalanan' && p.incentive_details && p.incentive_details.length > 0"
               class="mt-2 overflow-hidden rounded-xl bg-slate-50 dark:bg-slate-700/40"
             >
               <p class="border-b border-slate-100 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:border-slate-700 dark:text-slate-400">
@@ -231,12 +246,14 @@
                         <span
                           :class="detail.type === 'loader'
                             ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400'
-                            : 'bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-400'"
+                            : detail.type === 'harian'
+                              ? 'bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-400'
+                              : 'bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-400'"
                           class="rounded px-1.5 py-0.5 text-[9px] font-bold uppercase"
                         >
-                          {{ detail.type === 'loader' ? 'Loader' : 'Driver' }}
+                          {{ detail.type === 'loader' ? 'Loader' : detail.type === 'harian' ? 'Harian' : 'Driver' }}
                         </span>
-                        <span class="text-[10px] font-semibold text-slate-700 dark:text-slate-300">
+                        <span v-if="detail.do_number" class="text-[10px] font-semibold text-slate-700 dark:text-slate-300">
                           {{ detail.do_number }}
                         </span>
                         <span class="text-[9px] text-slate-400 dark:text-slate-500">
@@ -282,7 +299,7 @@
     </div>
 
     <!-- Create Form Modal -->
-    <CreatePayrollFromDeliveries v-if="showCreateForm" @close="showCreateForm = false" @created="handleCreated" />
+    <CreatePayrollModal v-if="showCreateForm" @close="showCreateForm = false" @created="handleCreated" />
   </AdminLayout>
 </template>
 
@@ -295,7 +312,7 @@ import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
 import DateRangeField from '@/components/common/DateRangeField.vue'
-import CreatePayrollFromDeliveries from '@/components/hr/CreatePayrollFromDeliveries.vue'
+import CreatePayrollModal from '@/components/hr/CreatePayrollModal.vue'
 import { useHrStore } from '@/stores/hr'
 
 const { confirm } = useConfirm()
@@ -349,6 +366,23 @@ const getStatusBadge = (status: string) => {
   return status === 'paid'
     ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-400'
     : 'bg-gray-100 text-gray-700 dark:bg-gray-900 dark:text-gray-400'
+}
+
+const salaryTypeLabel = (t?: string) => {
+  switch (t) {
+    case 'harian': return 'Harian'
+    case 'per_perjalanan': return 'Per Jalan'
+    case 'mingguan': return 'Mingguan'
+    default: return 'Bulanan'
+  }
+}
+
+const salaryTypeBadge = (t?: string) => {
+  switch (t) {
+    case 'harian': return 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400'
+    case 'per_perjalanan': return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400'
+    default: return 'bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-400'
+  }
 }
 
 const toggleExpand = (id: string) => {

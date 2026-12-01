@@ -388,6 +388,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { navigateBackOr } from '@/lib/navigation'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import DateField from '@/components/common/DateField.vue'
@@ -435,8 +436,7 @@ const goBack = () => {
     ledger.value = { balance: 0, entries: [] }
     return
   }
-  if (window.history.length > 2) router.back()
-  else router.push('/quick-menu/keuangan')
+  navigateBackOr(router, '/quick-menu/keuangan')
 }
 
 /** Buka halaman jurnal dengan pencarian nomor jurnal baris yang diketuk. */

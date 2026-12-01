@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
+import { navigateBackOr } from '@/lib/navigation'
 import { financeServiceAdapter as financeService } from '@/services'
 import { useToast } from '@/composables/useToast'
 import { useConfirm } from '@/composables/useConfirm'
@@ -79,8 +80,7 @@ const toggleExpanded = (id: string) => {
 const isExpanded = (id: string) => expandedIds.value.includes(id)
 
 const goBack = () => {
-  if (window.history.length > 2) router.back()
-  else router.push('/quick-menu/keuangan')
+  navigateBackOr(router, '/quick-menu/keuangan')
 }
 
 const fetchPeriods = async () => {

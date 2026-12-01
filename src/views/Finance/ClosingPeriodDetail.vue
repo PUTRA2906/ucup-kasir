@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { navigateBackOr } from '@/lib/navigation'
 import { financeServiceAdapter as financeService } from '@/services'
 import { useToast } from '@/composables/useToast'
 import { useConfirm } from '@/composables/useConfirm'
@@ -108,7 +109,7 @@ const loadData = async () => {
     const data = await financeService.getClosingPeriod(closingId.value)
     if (!data) {
       toast.error('Gagal', 'Periode tutup buku tidak ditemukan')
-      router.push('/finance/closing-periods')
+      router.replace('/finance/closing-periods')
       return
     }
     closingPeriod.value = data
@@ -154,7 +155,7 @@ const handleReopen = async () => {
   try {
     await financeService.reopenPeriod(closingId.value)
     toast.success('Berhasil', 'Periode berhasil dibuka kembali')
-    router.push('/finance/closing-periods')
+    router.replace('/finance/closing-periods')
   } catch (error: unknown) {
     toast.error('Gagal Membuka Periode', error instanceof Error ? error.message : 'Terjadi kesalahan')
   } finally {
@@ -163,8 +164,7 @@ const handleReopen = async () => {
 }
 
 const goBack = () => {
-  if (window.history.length > 2) router.back()
-  else router.push('/finance/closing-periods')
+  navigateBackOr(router, '/finance/closing-periods')
 }
 
 onMounted(() => {

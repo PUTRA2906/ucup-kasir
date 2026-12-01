@@ -281,6 +281,14 @@
                 <span class="text-[10px] font-bold text-gray-700 dark:text-gray-300">Subtotal</span>
                 <span class="text-[11px] font-extrabold text-gray-900 dark:text-white">{{ formatCurrency(subtotal - totalReturnAmount) }}</span>
               </div>
+              <div v-if="shipping > 0" class="flex items-center justify-between">
+                <span class="text-[10px] text-gray-500 dark:text-gray-400">Ongkir</span>
+                <span class="text-[10px] font-semibold text-gray-900 dark:text-white">+ {{ formatCurrency(shipping) }}</span>
+              </div>
+              <div v-if="taxResult.tax > 0" class="flex items-center justify-between">
+                <span class="text-[10px] text-gray-500 dark:text-gray-400">PPN {{ settingsStore.taxRate }}%{{ settingsStore.taxMode === 'inclusive' ? ' (termasuk)' : '' }}</span>
+                <span class="text-[10px] font-semibold text-gray-900 dark:text-white">{{ formatCurrency(taxResult.tax) }}</span>
+              </div>
             </div>
           </div>
 
@@ -299,6 +307,33 @@
                 />
               </div>
             </div>
+
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-medium text-gray-500 dark:text-gray-400">Ongkir</span>
+              <div class="relative w-36">
+                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] text-gray-500">Rp</span>
+                <input
+                  :value="shippingInput ? formatNumber(parseInt(shippingInput)) : ''"
+                  @input="shippingInput = ($event.target as HTMLInputElement).value.replace(/\D/g, '')"
+                  type="text"
+                  inputmode="numeric"
+                  placeholder="0"
+                  class="w-full rounded-xl border border-gray-300 bg-gray-50 py-1.5 pl-8 pr-2.5 text-right text-xs text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:placeholder-gray-500"
+                />
+              </div>
+            </div>
+
+            <label
+              v-if="!settingsStore.taxEnabled && settingsStore.taxRate > 0"
+              class="flex cursor-pointer items-center gap-2 text-[11px] font-semibold text-gray-600 dark:text-gray-300"
+            >
+              <input
+                v-model="applyTax"
+                type="checkbox"
+                class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700"
+              />
+              Kenakan PPN {{ settingsStore.taxRate }}%
+            </label>
 
             <div v-if="payment && payment.amount > 0" class="flex items-center justify-between">
               <span class="text-[11px] font-medium text-gray-500 dark:text-gray-400">Uang Diterima (Bayar)</span>
@@ -554,10 +589,39 @@
                     />
                   </div>
                 </div>
+                <div class="flex items-center justify-between gap-3">
+                  <span class="text-sm text-gray-600 dark:text-gray-400">Ongkir</span>
+                  <div class="flex items-center gap-1">
+                    <span class="text-xs text-gray-400 dark:text-gray-600">Rp</span>
+                    <input
+                      :value="shippingInput ? formatNumber(parseInt(shippingInput)) : ''"
+                      @input="shippingInput = ($event.target as HTMLInputElement).value.replace(/\D/g, '')"
+                      type="text"
+                      inputmode="numeric"
+                      placeholder="0"
+                      class="w-28 rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-right text-sm text-gray-900 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                    />
+                  </div>
+                </div>
                 <div v-if="totalReturnAmount > 0" class="flex justify-between text-sm">
                   <span class="text-error-600 dark:text-error-400">Potongan Retur</span>
                   <span class="font-medium text-error-600 dark:text-error-400">- {{ formatCurrency(totalReturnAmount) }}</span>
                 </div>
+                <div v-if="taxResult.tax > 0" class="flex justify-between text-sm">
+                  <span class="text-gray-600 dark:text-gray-400">PPN {{ settingsStore.taxRate }}%{{ settingsStore.taxMode === 'inclusive' ? ' (termasuk)' : '' }}</span>
+                  <span class="font-medium text-gray-900 dark:text-white">{{ formatCurrency(taxResult.tax) }}</span>
+                </div>
+                <label
+                  v-if="!settingsStore.taxEnabled && settingsStore.taxRate > 0"
+                  class="flex cursor-pointer items-center gap-2 text-sm text-gray-600 dark:text-gray-400"
+                >
+                  <input
+                    v-model="applyTax"
+                    type="checkbox"
+                    class="h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-2 focus:ring-brand-500 dark:border-gray-600 dark:bg-gray-700"
+                  />
+                  Kenakan PPN {{ settingsStore.taxRate }}%
+                </label>
                 <div class="flex justify-between border-t border-gray-200 pt-2 dark:border-gray-700">
                   <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Total Bersih</span>
                   <span class="text-lg font-bold text-brand-600 dark:text-brand-400">{{ formatCurrency(netTotal) }}</span>
@@ -713,8 +777,10 @@ import { useProductsStore } from '@/stores/products'
 import { useCustomersStore } from '@/stores/customers'
 import { useTransactionsStore } from '@/stores/transactions'
 import { useReturnsStore } from '@/stores/returns'
+import { useStoreSettingsStore } from '@/stores/storeSettings'
 import { useToast } from '@/composables/useToast'
 import { useConfirm } from '@/composables/useConfirm'
+import { useSalesTax } from '@/composables/useSalesTax'
 
 const router = useRouter()
 const route = useRoute()
@@ -722,11 +788,15 @@ const productsStore = useProductsStore()
 const customersStore = useCustomersStore()
 const transactionsStore = useTransactionsStore()
 const returnsStore = useReturnsStore()
+const settingsStore = useStoreSettingsStore()
 const toast = useToast()
 const { confirm } = useConfirm()
+const { computeSalesTax } = useSalesTax()
 
 const selectedCustomerId = ref((route.params.customerId as string) || '')
 const discountInput = ref('')
+const shippingInput = ref('')
+const applyTax = ref(false)
 const notes = ref('')
 const isSubmitting = ref(false)
 const showProductPicker = ref(false)
@@ -778,9 +848,29 @@ const totalReturnAmount = computed(() =>
   returnItems.value.reduce((sum, item) => sum + item.subtotal, 0)
 )
 
-const netTotal = computed(() =>
-  Math.max(subtotal.value - discount.value - totalReturnAmount.value, 0)
+const shipping = computed(() => parseInt(shippingInput.value.replace(/\D/g, '')) || 0)
+
+// PPN aktif bila setting global menyalakan PPN, atau kasir mengaktifkan
+// toggle per-transaksi (hanya tersedia saat global nonaktif).
+const taxActive = computed(
+  () => (settingsStore.taxEnabled || applyTax.value) && settingsStore.taxRate > 0
 )
+
+const taxResult = computed(() =>
+  computeSalesTax({
+    gross: subtotal.value,
+    discount: discount.value,
+    returnAmount: totalReturnAmount.value,
+    shipping: shipping.value,
+    enabled: taxActive.value,
+    rate: settingsStore.taxRate,
+    mode: settingsStore.taxMode,
+    base: settingsStore.taxBase,
+  })
+)
+
+// Total yang harus dibayar (termasuk PPN).
+const netTotal = computed(() => taxResult.value.total)
 
 interface Payment {
   amount: number
@@ -817,7 +907,8 @@ const discount = computed(() => {
   return parseInt(discountInput.value.replace(/\D/g, '')) || 0
 })
 
-const total = computed(() => Math.max(subtotal.value - discount.value, 0))
+// Dipakai teks ringkasan pembayaran desktop (sisa / kembalian).
+const total = computed(() => netTotal.value)
 
 const formatCurrency = (value: number) =>
   new Intl.NumberFormat('id-ID', {
@@ -993,6 +1084,8 @@ const handleSubmit = async () => {
       paid_amount: payment.value?.amount || 0,
       discount: discount.value,
       return_amount: totalReturnAmount.value,
+      shipping_cost: shipping.value,
+      apply_tax: taxActive.value,
       notes: notes.value.trim() || undefined,
       transaction_date: new Date(transactionDate.value).toISOString(),
       items: cartItems.map((item) => ({
@@ -1062,6 +1155,7 @@ onMounted(async () => {
     await Promise.all([
       productsStore.fetchProducts(),
       customersStore.fetchCustomers(),
+      settingsStore.loaded ? Promise.resolve() : settingsStore.fetchSettings(),
     ])
   } catch (error) {
     console.error('Error loading data:', error)

@@ -218,6 +218,7 @@ import { useConfirm } from '@/composables/useConfirm'
 import { useToast } from '@/composables/useToast'
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { navigateBackTo } from '@/lib/navigation'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
@@ -369,6 +370,12 @@ const formatDateTime = (d: string) => {
 }
 
 const changeStatus = async (status: 'draft' | 'disiapkan' | 'dikirim' | 'selesai') => {
+  // Sopir & kendaraan wajib lengkap sebelum pengiriman disiapkan.
+  if (status === 'disiapkan' && (!order.value?.driver_id || !order.value?.vehicle_id)) {
+    toast.warning('Perhatian', 'Lengkapi sopir & kendaraan terlebih dahulu')
+    router.push(`/shipping/deliveries/edit/${doId}?return=${encodeURIComponent(route.fullPath)}`)
+    return
+  }
   try {
     await store.updateDeliveryStatus(doId, status)
     await store.getDeliveryOrder(doId)
@@ -382,7 +389,7 @@ const handleDelete = async () => {
   try {
     await store.deleteDeliveryOrder(doId)
     toast.success('Berhasil!', 'Surat jalan berhasil dihapus')
-    router.push('/shipping/deliveries')
+    navigateBackTo(router, '/shipping/deliveries')
   } catch (e: any) {
     toast.error('Gagal!', e.message)
   }

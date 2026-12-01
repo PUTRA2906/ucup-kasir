@@ -15,6 +15,8 @@
           :realized-profit="realizedProfit"
           :unrealized-profit="unrealizedProfit"
           :net-sales="salesReportStore.summary.net_sales"
+          :period-start="salesReportStore.startDate"
+          :period-end="salesReportStore.endDate"
           :transactions="transactionsStore.transactions"
           :pending-shipments-count="pendingShipmentsCount"
           @toggle-visibility="toggleFinancialVisibility"

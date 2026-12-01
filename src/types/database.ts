@@ -85,6 +85,14 @@ export interface Transaction {
   discount: number
   return_amount?: number
   shipping_cost?: number
+  /** Mode PPN saat transaksi dibuat (null/undefined = tanpa PPN). */
+  tax_mode?: 'exclusive' | 'inclusive'
+  /** Tarif PPN efektif (%) saat transaksi dibuat. */
+  tax_rate?: number
+  /** Dasar Pengenaan Pajak (DPP) dalam rupiah. */
+  tax_base_amount?: number
+  /** Nilai PPN (sudah termasuk dalam `total`). */
+  tax_amount?: number
   total: number
   payment_method: string
   paid_amount: number
@@ -123,6 +131,8 @@ export interface TransactionInput {
   discount: number
   shipping_cost?: number
   return_amount?: number
+  /** Kenakan PPN pada transaksi ini (dipakai bila setting global nonaktif). */
+  apply_tax?: boolean
   notes?: string
   transaction_date?: string
   transaction_status?: 'disiapkan' | 'dikirim' | 'selesai'
@@ -173,6 +183,10 @@ export interface StoreSettings {
   store_email?: string
   tax_enabled?: boolean
   tax_rate?: number
+  /** Mode PPN: exclusive (ditambahkan) / inclusive (sudah termasuk). */
+  tax_mode?: 'exclusive' | 'inclusive'
+  /** Dasar pengenaan PPN. */
+  tax_base?: 'before_discount' | 'after_discount' | 'after_discount_shipping'
   default_credit_limit?: number
   loading_rate_per_sack?: number
   /** Tarif bongkar per karung (default untuk item muatan). */
@@ -711,6 +725,9 @@ export interface PurchaseReturnInput {
 // Master departemen/jabatan sudah dihapus — tidak ada tabel relasi lagi.
 export type PositionName = 'supir' | 'loader'
 
+/** Tipe gaji karyawan. 'per_perjalanan' = upah dihitung dari surat jalan. */
+export type SalaryType = 'bulanan' | 'harian' | 'mingguan' | 'per_perjalanan'
+
 export interface Employee {
   id: string
   store_id?: string
@@ -728,7 +745,8 @@ export interface Employee {
   join_date?: string
   resign_date?: string
   status: 'aktif' | 'cuti' | 'nonaktif' | 'keluar'
-  salary_type: 'bulanan' | 'harian' | 'mingguan'
+  salary_type: SalaryType
+  /** Gaji pokok (bulanan) atau upah per hari (harian). Tidak dipakai per_perjalanan. */
   base_salary: number
   bank_name?: string
   bank_account_number?: string
@@ -775,12 +793,14 @@ export interface Payroll {
   period_code: string
   period_start: string
   period_end: string
+  /** Tipe gaji slip ini: bulanan / harian / per_perjalanan (mingguan legacy). */
+  salary_type?: SalaryType
   base_salary: number
   incentive_amount: number
   kasbon_deduction: number
   total_net: number
   incentive_details?: Array<{
-    type: 'loader' | 'driver'
+    type: 'loader' | 'driver' | 'harian'
     date: string
     do_number: string
     description: string

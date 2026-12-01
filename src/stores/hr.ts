@@ -171,13 +171,16 @@ export const useHrStore = defineStore('hr', () => {
 
   /**
    * Generate payroll untuk 1 karyawan
-   * Backend akan auto-hitung: base_salary, incentive dari surat jalan
+   * - bulanan : gaji pokok
+   * - harian  : upah/hari × days (fallback: absensi hadir)
    */
   async function generatePayroll(
     employeeId: string,
     periodStart: string,
     periodEnd: string,
-    kasbonDeduction: number = 0
+    kasbonDeduction: number = 0,
+    days: number | null = null,
+    postJournal: boolean = true
   ) {
     loading.value = true
     error.value = null
@@ -186,7 +189,9 @@ export const useHrStore = defineStore('hr', () => {
         employeeId,
         periodStart,
         periodEnd,
-        kasbonDeduction
+        kasbonDeduction,
+        days,
+        postJournal
       )
       payrolls.value.unshift(created)
       return created
@@ -195,6 +200,16 @@ export const useHrStore = defineStore('hr', () => {
       throw e
     } finally {
       loading.value = false
+    }
+  }
+
+  /** Jumlah hari hadir (absensi) dalam rentang tanggal. */
+  async function countPresentDays(employeeId: string, startDate: string, endDate: string) {
+    try {
+      return await hrServiceAdapter.countPresentDays(employeeId, startDate, endDate)
+    } catch (e: any) {
+      error.value = e.message
+      throw e
     }
   }
 
@@ -406,6 +421,7 @@ export const useHrStore = defineStore('hr', () => {
     fetchPayrolls,
     getPayroll,
     generatePayroll,
+    countPresentDays,
     getPayableDeliveries,
     generatePayrollFromDeliveries,
     updatePayroll,

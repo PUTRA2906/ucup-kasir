@@ -52,7 +52,12 @@
           </div>
           <div class="border-b border-gray-200 p-4 dark:border-gray-700">
             <p class="text-[10px] text-gray-500 dark:text-gray-400">Tipe Gaji</p>
-            <p class="mt-0.5 text-xs font-medium text-gray-900 dark:text-white">{{ data.salary_type || '-' }}</p>
+            <p class="mt-0.5 text-xs font-medium text-gray-900 dark:text-white">
+              {{ salaryTypeLabel(data.salary_type) }}
+              <span v-if="data.salary_type !== 'per_perjalanan' && data.base_salary > 0" class="block text-[10px] font-normal text-gray-500 dark:text-gray-400">
+                {{ formatCurrency(data.base_salary) }}{{ data.salary_type === 'harian' ? ' / hari' : ' / bulan' }}
+              </span>
+            </p>
           </div>
         </div>
       </div>
@@ -176,7 +181,7 @@
               <div>
                 <p class="text-xs font-medium text-gray-900 dark:text-white">{{ p.period_code }}</p>
                 <p class="text-[10px] text-gray-500 dark:text-gray-400">
-                  {{ formatDate(p.period_start) }} - {{ formatDate(p.period_end) }} · Gaji: {{ formatCurrency(p.base_salary) }}
+                  {{ formatDate(p.period_start) }} - {{ formatDate(p.period_end) }} · {{ salaryTypeLabel(p.salary_type) }}
                 </p>
               </div>
               <div class="text-right">
@@ -218,6 +223,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { navigateBackTo } from '@/lib/navigation'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
@@ -243,7 +249,7 @@ const handleDelete = async () => {
   try {
     await store.deleteEmployee(data.value.id)
     toast.success('Terhapus!', 'Karyawan berhasil dihapus')
-    router.push('/hr/employees')
+    navigateBackTo(router, '/hr/employees')
   } catch (e: any) {
     toast.error('Gagal!', e.message)
   }
@@ -275,6 +281,15 @@ const getAttendanceBadge = (status: string) => {
     case 'cuti': return 'bg-purple-100 text-purple-700 dark:bg-purple-500/20 dark:text-purple-400'
     case 'alpa': return 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-400'
     default: return 'bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400'
+  }
+}
+
+const salaryTypeLabel = (t?: string) => {
+  switch (t) {
+    case 'harian': return 'Harian'
+    case 'per_perjalanan': return 'Per Perjalanan'
+    case 'mingguan': return 'Mingguan'
+    default: return 'Bulanan'
   }
 }
 

@@ -130,6 +130,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { navigateBackTo } from '@/lib/navigation'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import CurrencyInput from '@/components/common/CurrencyInput.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
@@ -221,7 +222,7 @@ const handleSave = async () => {
   saving.value = true
   try {
     await store.createGoodsReceipt(input)
-    router.push('/purchasing/grns')
+    navigateBackTo(router, '/purchasing/grns')
   } catch (e: any) {
     formError.value = e.message
   } finally {

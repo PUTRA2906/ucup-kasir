@@ -251,6 +251,18 @@
             />
           </label>
 
+          <label class="block">
+            <span class="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">Ongkir (Rp, opsional)</span>
+            <input
+              :value="shippingInput ? formatNumber(parseInt(shippingInput)) : ''"
+              @input="shippingInput = ($event.target as HTMLInputElement).value.replace(/\D/g, '')"
+              type="text"
+              inputmode="numeric"
+              placeholder="0"
+              class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 font-semibold text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+            />
+          </label>
+
           <div>
             <span class="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">Status pembayaran</span>
             <div class="grid grid-cols-3 gap-2">
@@ -367,6 +379,25 @@
               <span>Retur</span>
               <span class="font-semibold text-slate-700 dark:text-slate-200">- {{ formatCurrency(totalReturnAmount) }}</span>
             </div>
+            <div v-if="shipping > 0" class="flex justify-between text-slate-500 dark:text-slate-400">
+              <span>Ongkir</span>
+              <span class="font-semibold text-slate-700 dark:text-slate-200">+ {{ formatCurrency(shipping) }}</span>
+            </div>
+            <div v-if="taxResult.tax > 0" class="flex justify-between text-slate-500 dark:text-slate-400">
+              <span>PPN {{ settingsStore.taxRate }}%{{ settingsStore.taxMode === 'inclusive' ? ' (termasuk)' : '' }}</span>
+              <span class="font-semibold text-slate-700 dark:text-slate-200">{{ formatCurrency(taxResult.tax) }}</span>
+            </div>
+            <label
+              v-if="!settingsStore.taxEnabled && settingsStore.taxRate > 0"
+              class="flex cursor-pointer items-center gap-2 pt-1 text-[11px] font-semibold text-slate-600 dark:text-slate-300"
+            >
+              <input
+                v-model="applyTax"
+                type="checkbox"
+                class="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-2 focus:ring-blue-500 dark:border-slate-600 dark:bg-slate-700"
+              />
+              Kenakan PPN {{ settingsStore.taxRate }}%
+            </label>
             <div class="flex justify-between border-t border-slate-200 pt-1.5 text-sm font-extrabold text-slate-900 dark:border-slate-700 dark:text-white">
               <span>Total</span>
               <span>{{ formatCurrency(netTotal) }}</span>
@@ -667,10 +698,39 @@
                     />
                   </div>
                 </div>
+                <div class="flex items-center justify-between gap-3">
+                  <span class="text-sm text-gray-600 dark:text-gray-400">Ongkir</span>
+                  <div class="flex items-center gap-1">
+                    <span class="text-xs text-gray-400 dark:text-gray-600">Rp</span>
+                    <input
+                      :value="shippingInput ? formatNumber(parseInt(shippingInput)) : ''"
+                      @input="shippingInput = ($event.target as HTMLInputElement).value.replace(/\D/g, '')"
+                      type="text"
+                      inputmode="numeric"
+                      placeholder="0"
+                      class="w-28 rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-right text-sm text-gray-900 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                    />
+                  </div>
+                </div>
                 <div v-if="totalReturnAmount > 0" class="flex justify-between text-sm">
                   <span class="text-error-600 dark:text-error-400">Potongan Retur</span>
                   <span class="font-medium text-error-600 dark:text-error-400">- {{ formatCurrency(totalReturnAmount) }}</span>
                 </div>
+                <div v-if="taxResult.tax > 0" class="flex justify-between text-sm">
+                  <span class="text-gray-600 dark:text-gray-400">PPN {{ settingsStore.taxRate }}%{{ settingsStore.taxMode === 'inclusive' ? ' (termasuk)' : '' }}</span>
+                  <span class="font-medium text-gray-900 dark:text-white">{{ formatCurrency(taxResult.tax) }}</span>
+                </div>
+                <label
+                  v-if="!settingsStore.taxEnabled && settingsStore.taxRate > 0"
+                  class="flex cursor-pointer items-center gap-2 text-sm text-gray-600 dark:text-gray-400"
+                >
+                  <input
+                    v-model="applyTax"
+                    type="checkbox"
+                    class="h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-2 focus:ring-brand-500 dark:border-gray-600 dark:bg-gray-700"
+                  />
+                  Kenakan PPN {{ settingsStore.taxRate }}%
+                </label>
                 <div class="flex justify-between border-t border-gray-200 pt-2 dark:border-gray-700">
                   <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Total Bersih</span>
                   <span class="text-lg font-bold text-brand-600 dark:text-brand-400">{{ formatCurrency(netTotal) }}</span>
@@ -848,6 +908,7 @@ import { useReturnsStore } from '@/stores/returns'
 import { usePriceMatrixStore, type PriceSource } from '@/stores/priceMatrix'
 import { useToast } from '@/composables/useToast'
 import { useConfirm } from '@/composables/useConfirm'
+import { useSalesTax } from '@/composables/useSalesTax'
 
 const router = useRouter()
 const route = useRoute()
@@ -859,9 +920,12 @@ const returnsStore = useReturnsStore()
 const priceMatrixStore = usePriceMatrixStore()
 const toast = useToast()
 const { confirm } = useConfirm()
+const { computeSalesTax } = useSalesTax()
 
 const selectedCustomerId = ref((route.query.customer as string) || '')
 const discountInput = ref('')
+const shippingInput = ref('')
+const applyTax = ref(false)
 const notes = ref('')
 const isSubmitting = ref(false)
 const isDelivered = ref(false) // Checkbox barang sudah dikirim
@@ -914,9 +978,29 @@ const totalReturnAmount = computed(() =>
   returnItems.value.reduce((sum, item) => sum + item.subtotal, 0)
 )
 
-const netTotal = computed(() =>
-  Math.max(subtotal.value - discount.value - totalReturnAmount.value, 0)
+const shipping = computed(() => parseInt(shippingInput.value.replace(/\D/g, '')) || 0)
+
+// PPN aktif bila setting global menyalakan PPN, atau kasir mengaktifkan
+// toggle per-transaksi (hanya tersedia saat global nonaktif).
+const taxActive = computed(
+  () => (settingsStore.taxEnabled || applyTax.value) && settingsStore.taxRate > 0
 )
+
+const taxResult = computed(() =>
+  computeSalesTax({
+    gross: subtotal.value,
+    discount: discount.value,
+    returnAmount: totalReturnAmount.value,
+    shipping: shipping.value,
+    enabled: taxActive.value,
+    rate: settingsStore.taxRate,
+    mode: settingsStore.taxMode,
+    base: settingsStore.taxBase,
+  })
+)
+
+// Total yang harus dibayar (termasuk PPN) — dipakai semua alur pembayaran.
+const netTotal = computed(() => taxResult.value.total)
 
 interface Payment {
   amount: number
@@ -1077,7 +1161,8 @@ const discount = computed(() => {
   return parseInt(discountInput.value.replace(/\D/g, '')) || 0
 })
 
-const total = computed(() => Math.max(subtotal.value - discount.value, 0))
+// Dipakai teks ringkasan pembayaran desktop (sisa / kembalian).
+const total = computed(() => netTotal.value)
 
 const formatCurrency = (value: number) =>
   new Intl.NumberFormat('id-ID', {
@@ -1369,7 +1454,7 @@ const handleSubmit = async () => {
         .reduce((sum, t) => sum + (t.remaining_amount || 0), 0)
 
       // Tentukan limit kredit efektif
-      let creditLimit = selectedCustomer.value.credit_limit || 0
+      const creditLimit = selectedCustomer.value.credit_limit || 0
 
       // Jika limit customer = 0, cek default dari settings (asumsi ada di localStorage atau fetch)
       // Untuk sementara kita skip default settings check, langsung 0 = unlimited
@@ -1421,6 +1506,8 @@ const handleSubmit = async () => {
       paid_amount: effectivePayment.amount,
       discount: discount.value,
       return_amount: totalReturnAmount.value,
+      shipping_cost: shipping.value,
+      apply_tax: taxActive.value,
       notes: notes.value.trim() || undefined,
       transaction_status: isDelivered.value ? 'selesai' : 'disiapkan', // Set status berdasarkan checkbox
       transaction_date: (() => {

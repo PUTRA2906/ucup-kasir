@@ -63,6 +63,22 @@
               chevron
               @click="openEditor('taxRate')"
             />
+            <MobileListRow
+              label="Mode PPN"
+              description="Ditambahkan di atas harga atau sudah termasuk"
+              icon-path="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"
+              :value="taxModeLabel"
+              chevron
+              @click="openEditor('taxMode')"
+            />
+            <MobileListRow
+              label="Dasar PPN"
+              description="Nilai yang dikenakan pajak"
+              icon-path="M3 3v18h18M7 14l4-4 4 4 5-6"
+              :value="taxBaseLabel"
+              chevron
+              @click="openEditor('taxBase')"
+            />
           </MobileListSection>
 
           <!-- Kredit & Piutang -->
@@ -323,6 +339,85 @@
         </div>
       </div>
 
+      <!-- Pajak / PPN -->
+      <div class="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
+        <div class="border-b border-gray-200 px-6 py-4 dark:border-gray-700">
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Pajak / PPN</h3>
+          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Pengaturan PPN pada transaksi penjualan</p>
+        </div>
+        <div class="space-y-5 p-6">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm font-medium text-gray-700 dark:text-gray-300">Aktifkan PPN</p>
+              <p class="text-xs text-gray-500 dark:text-gray-400">
+                Jika aktif, semua transaksi otomatis dikenakan PPN. Jika nonaktif, kasir bisa menyalakan PPN per transaksi.
+              </p>
+            </div>
+            <button
+              @click="toggleTax"
+              :disabled="savingTax"
+              :class="[
+                'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 disabled:opacity-50',
+                settingsStore.taxEnabled ? 'bg-brand-500' : 'bg-gray-200 dark:bg-gray-700',
+              ]"
+            >
+              <span
+                :class="[
+                  'pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out',
+                  settingsStore.taxEnabled ? 'translate-x-5' : 'translate-x-0',
+                ]"
+              />
+            </button>
+          </div>
+
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">Tarif PPN (%)</label>
+            <input
+              v-model="desktopTaxRateInput"
+              type="number"
+              inputmode="decimal"
+              min="0"
+              max="100"
+              placeholder="0"
+              class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+            />
+          </div>
+
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">Mode PPN</label>
+            <SelectField
+              v-model="desktopTaxMode"
+              :options="taxModeOptions"
+              title="Mode PPN"
+              button-class="flex h-11 w-full items-center justify-between rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+            />
+            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+              Exclusive: PPN ditambahkan di atas harga. Inclusive: harga sudah termasuk PPN.
+            </p>
+          </div>
+
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">Dasar PPN</label>
+            <SelectField
+              v-model="desktopTaxBase"
+              :options="taxBaseOptions"
+              title="Dasar PPN"
+              button-class="flex h-11 w-full items-center justify-between rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+            />
+          </div>
+
+          <div class="flex justify-end pt-1">
+            <button
+              @click="saveTaxSection"
+              :disabled="savingTax"
+              class="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-5 py-2 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-50"
+            >
+              {{ savingTax ? 'Menyimpan...' : 'Simpan' }}
+            </button>
+          </div>
+        </div>
+      </div>
+
       <!-- Keluar -->
       <div class="overflow-hidden rounded-2xl border border-red-200 bg-white dark:border-red-900/30 dark:bg-gray-900">
         <div class="flex items-center justify-between gap-4 p-6">
@@ -382,10 +477,13 @@
           </button>
         </div>
 
-        <label class="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
+        <label
+          v-if="editor.field !== 'taxMode' && editor.field !== 'taxBase'"
+          class="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300"
+        >
           {{ editor.hint }}
         </label>
-        <div class="relative">
+        <div v-if="editor.field !== 'taxMode' && editor.field !== 'taxBase'" class="relative">
           <span
             v-if="editor.field === 'taxRate'"
             class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-xs font-semibold text-slate-400"
@@ -396,6 +494,15 @@
             :inputmode="editor.field === 'taxRate' ? 'decimal' : 'text'"
             class="w-full rounded-xl border border-slate-300 bg-white py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
             :class="editor.field === 'taxRate' ? 'pl-8 pr-3' : 'px-3'"
+          />
+        </div>
+
+        <div v-if="editor.field === 'taxMode' || editor.field === 'taxBase'" class="mt-1">
+          <SelectField
+            v-model="editor.value"
+            :options="editor.field === 'taxMode' ? taxModeOptions : taxBaseOptions"
+            :title="editor.title"
+            button-class="flex h-11 w-full items-center justify-between rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
           />
         </div>
 
@@ -422,7 +529,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, watch, onMounted, onUnmounted } from 'vue'
+import { ref, reactive, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
@@ -437,6 +544,7 @@ import { useNavigationStack } from '@/composables/useNavigationStack'
 import { useTheme } from '@/components/layout/ThemeProvider.vue'
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
 import LoadingOverlay from '@/components/common/LoadingOverlay.vue'
+import SelectField from '@/components/common/SelectField.vue'
 import { LogoutIcon } from '@/icons'
 
 const settingsStore = useStoreSettingsStore()
@@ -450,8 +558,30 @@ const loading = ref(false)
 const showLogoutConfirm = ref(false)
 const savingTax = ref(false)
 
+/* ---------- Form Pajak (desktop) ---------- */
+const desktopTaxRateInput = ref('0')
+const desktopTaxMode = ref<string>('exclusive')
+const desktopTaxBase = ref<string>('after_discount')
+
+/* ---------- Opsi PPN ---------- */
+const taxModeOptions = [
+  { label: 'Exclusive (ditambahkan di atas harga)', value: 'exclusive' },
+  { label: 'Inclusive (sudah termasuk harga)', value: 'inclusive' },
+]
+const taxBaseOptions = [
+  { label: 'Subtotal setelah diskon (tanpa ongkir)', value: 'after_discount' },
+  { label: 'Subtotal sebelum diskon', value: 'before_discount' },
+  { label: 'Subtotal setelah diskon + ongkir', value: 'after_discount_shipping' },
+]
+const taxModeLabel = computed(
+  () => taxModeOptions.find((o) => o.value === settingsStore.taxMode)?.label || 'Exclusive',
+)
+const taxBaseLabel = computed(
+  () => taxBaseOptions.find((o) => o.value === settingsStore.taxBase)?.label || 'Setelah diskon',
+)
+
 /* ---------- Editor nilai pengaturan (mobile) ---------- */
-type EditorField = 'taxRate' | 'receiptFooter' | null
+type EditorField = 'taxRate' | 'taxMode' | 'taxBase' | 'receiptFooter' | null
 
 const editor = reactive({
   field: null as EditorField,
@@ -467,6 +597,16 @@ const openEditor = (field: Exclude<EditorField, null>) => {
     editor.title = 'Tarif PPN'
     editor.hint = 'Persentase pajak (0–100)'
     editor.value = String(settingsStore.taxRate ?? 0)
+  } else if (field === 'taxMode') {
+    editor.field = field
+    editor.title = 'Mode PPN'
+    editor.hint = 'Pilih cara PPN dihitung'
+    editor.value = settingsStore.taxMode
+  } else if (field === 'taxBase') {
+    editor.field = field
+    editor.title = 'Dasar PPN'
+    editor.hint = 'Pilih nilai yang dikenakan pajak'
+    editor.value = settingsStore.taxBase
   } else {
     editor.field = field
     editor.title = 'Catatan Kaki Struk'
@@ -501,6 +641,14 @@ const saveEditor = async () => {
       }
       await settingsStore.updateSettings({ tax_rate: rate })
       toast.success('Berhasil!', 'Tarif PPN disimpan')
+    } else if (editor.field === 'taxMode') {
+      await settingsStore.updateSettings({ tax_mode: editor.value as 'exclusive' | 'inclusive' })
+      toast.success('Berhasil!', 'Mode PPN disimpan')
+    } else if (editor.field === 'taxBase') {
+      await settingsStore.updateSettings({
+        tax_base: editor.value as 'before_discount' | 'after_discount' | 'after_discount_shipping',
+      })
+      toast.success('Berhasil!', 'Dasar PPN disimpan')
     } else if (editor.field === 'receiptFooter') {
       await settingsStore.updateSettings({ receipt_footer: editor.value.trim() })
       toast.success('Berhasil!', 'Catatan kaki struk disimpan')
@@ -519,6 +667,30 @@ const toggleTax = async () => {
   try {
     await settingsStore.updateSettings({ tax_enabled: !settingsStore.taxEnabled })
     toast.success('Berhasil!', settingsStore.taxEnabled ? 'PPN diaktifkan' : 'PPN dinonaktifkan')
+  } catch (error: any) {
+    toast.error('Gagal!', error.message || 'Gagal menyimpan pengaturan PPN')
+  } finally {
+    savingTax.value = false
+  }
+}
+
+const saveTaxSection = async () => {
+  const rate = Number(desktopTaxRateInput.value)
+  if (!Number.isFinite(rate) || rate < 0 || rate > 100) {
+    toast.error('Gagal!', 'Tarif PPN harus antara 0 dan 100')
+    return
+  }
+  savingTax.value = true
+  try {
+    await settingsStore.updateSettings({
+      tax_rate: rate,
+      tax_mode: desktopTaxMode.value as 'exclusive' | 'inclusive',
+      tax_base: desktopTaxBase.value as
+        | 'before_discount'
+        | 'after_discount'
+        | 'after_discount_shipping',
+    })
+    toast.success('Berhasil!', 'Pengaturan PPN disimpan')
   } catch (error: any) {
     toast.error('Gagal!', error.message || 'Gagal menyimpan pengaturan PPN')
   } finally {
@@ -598,6 +770,9 @@ onMounted(async () => {
   formData.store_phone = s.store_phone || ''
   formData.store_email = s.store_email || ''
   formData.receipt_footer = s.receipt_footer || ''
+  desktopTaxRateInput.value = String(settingsStore.taxRate ?? 0)
+  desktopTaxMode.value = settingsStore.taxMode
+  desktopTaxBase.value = settingsStore.taxBase
 
   loading.value = false
 })

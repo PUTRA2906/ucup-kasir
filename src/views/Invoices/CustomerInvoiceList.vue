@@ -70,7 +70,7 @@
       >
         <p class="text-gray-600 dark:text-gray-400">Customer tidak ditemukan</p>
         <button
-          @click="router.push(`/customer-invoices/${encodeURIComponent(kecamatan)}`)"
+          @click="navigateBackTo(router, `/customer-invoices/${encodeURIComponent(kecamatan)}`)"
           class="mt-4 rounded-xl bg-brand-500 px-4 py-2 text-sm font-bold text-white hover:bg-brand-600"
         >
           Kembali Pilih Customer
@@ -260,7 +260,7 @@
       >
         <p class="text-gray-600 dark:text-gray-400">Customer tidak ditemukan</p>
         <button
-          @click="router.push(`/customer-invoices/${encodeURIComponent(kecamatan)}`)"
+          @click="navigateBackTo(router, `/customer-invoices/${encodeURIComponent(kecamatan)}`)"
           class="mt-4 rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600"
         >
           Kembali Pilih Customer
@@ -293,7 +293,7 @@
             <!-- Tombol untuk desktop -->
             <div class="flex-shrink-0 self-start items-center gap-2">
               <button
-                @click="router.push(`/customer-invoices/${encodeURIComponent(kecamatan)}`)"
+                @click="navigateBackTo(router, `/customer-invoices/${encodeURIComponent(kecamatan)}`)"
                 class="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03]"
               >
                 ← Ganti Customer
@@ -512,6 +512,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { navigateBackTo } from '@/lib/navigation'
 import DataTable from '@/components/tables/DataTable.vue'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'

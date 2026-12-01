@@ -5,7 +5,7 @@
       <div class="mx-auto flex max-w-3xl items-center justify-end px-4 py-4 sm:px-6">
         <div class="flex gap-2">
           <button
-            @click="router.push(`/transactions/${transactionId}`)"
+            @click="navigateBackTo(router, `/transactions/${transactionId}`)"
             class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-white/[0.03]"
           >
             Kembali
@@ -38,7 +38,7 @@
     <div v-else-if="!transaction" class="mx-auto max-w-3xl px-4 py-16 text-center">
       <p class="text-gray-600 dark:text-gray-400">Transaksi tidak ditemukan</p>
       <button
-        @click="router.push('/transactions')"
+        @click="navigateBackTo(router, '/transactions')"
         class="mt-4 rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-600"
       >
         Kembali ke Daftar Transaksi
@@ -189,6 +189,13 @@
               <span>Pengiriman</span>
               <span class="font-semibold">+ {{ formatPrice(shippingCost) }}</span>
             </div>
+            <div
+              v-if="(transaction.tax_amount || 0) > 0"
+              class="flex justify-between border-t border-gray-400 py-2"
+            >
+              <span>PPN {{ transaction.tax_rate }}%{{ transaction.tax_mode === 'inclusive' ? ' (termasuk)' : '' }}</span>
+              <span class="font-semibold">{{ formatPrice(transaction.tax_amount) }}</span>
+            </div>
             <div class="flex justify-between border-t border-gray-400 py-2">
               <span class="font-bold">TOTAL TAGIHAN</span>
               <span class="font-bold">{{ formatPrice(transaction.total) }}</span>
@@ -244,6 +251,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { navigateBackTo } from '@/lib/navigation'
 import { useTransactionsStore } from '@/stores/transactions'
 import { useCustomersStore } from '@/stores/customers'
 import { useReturnsStore } from '@/stores/returns'

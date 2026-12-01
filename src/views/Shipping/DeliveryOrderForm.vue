@@ -203,8 +203,9 @@
       <!-- Aksi -->
       <div class="sticky bottom-0 flex gap-2 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-[0_8px_24px_rgba(112,125,170,0.16)] backdrop-blur dark:border-slate-700 dark:bg-slate-900/95 dark:shadow-none">
         <button @click="router.back()" class="flex-1 rounded-2xl border border-slate-200 bg-white py-3 text-xs font-bold text-slate-700 transition active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">Batal</button>
-        <button @click="handleSave('disiapkan')" :disabled="shipping.loading" class="flex-1 rounded-2xl bg-emerald-600 py-3 text-xs font-bold text-white transition hover:bg-emerald-500 active:scale-95 disabled:opacity-50">{{ shipping.loading ? 'Menyimpan...' : 'Simpan & Siapkan' }}</button>
-        <button @click="handleSave('draft')" :disabled="shipping.loading" class="flex-1 rounded-2xl bg-blue-600 py-3 text-xs font-bold text-white transition hover:bg-blue-500 active:scale-95 disabled:opacity-50">Simpan Draft</button>
+        <button @click="handleSave" :disabled="shipping.loading" class="flex-[2] rounded-2xl bg-blue-600 py-3 text-xs font-bold text-white transition hover:bg-blue-500 active:scale-95 disabled:opacity-50">
+          {{ shipping.loading ? 'Menyimpan...' : (isEdit ? 'Simpan Perubahan' : 'Simpan Draft Pengiriman') }}
+        </button>
       </div>
     </div>
 
@@ -451,12 +452,9 @@ const applyDefaultCrew = () => {
   }
 }
 
-const handleSave = async (status: 'draft' | 'disiapkan') => {
-  // Draft boleh disimpan belum lengkap; siapkan wajib sopir + kendaraan
-  if (status === 'disiapkan') {
-    if (!form.driver_id) return toast.warning('Perhatian', 'Pilih sopir terlebih dahulu')
-    if (!form.vehicle_id) return toast.warning('Perhatian', 'Pilih kendaraan terlebih dahulu')
-  }
+const handleSave = async () => {
+  // Form ini selalu menyimpan sebagai draft. Sopir/kendaraan boleh kosong saat
+  // draft dan dilengkapi nanti dari halaman detail pengiriman.
   // Item tanpa product_id tetap boleh (produk teks bebas); cukup nama & qty
   const validLoad = loadItems.value.filter((li) => li.product_name.trim() && li.quantity > 0)
 
@@ -479,7 +477,6 @@ const handleSave = async (status: 'draft' | 'disiapkan') => {
       driver_name: driverOptions.value.find((d) => d.id === form.driver_id)?.name || null,
       driver_fee: form.driver_fee || 0,
       notes: form.notes || null,
-      status,
     }
 
     let targetId: string
@@ -487,7 +484,8 @@ const handleSave = async (status: 'draft' | 'disiapkan') => {
       await shipping.updateDeliveryOrder(doId, payload)
       targetId = doId
     } else {
-      const created = await shipping.createDeliveryOrder(payload)
+      // Surat jalan baru selalu masuk sebagai draft
+      const created = await shipping.createDeliveryOrder({ ...payload, status: 'draft' })
       targetId = created.id
     }
 
@@ -502,7 +500,17 @@ const handleSave = async (status: 'draft' | 'disiapkan') => {
       targetId,
       validLoad.map((li) => ({ product_name: li.product_name.trim(), quantity: li.quantity, unit_price: li.unit_price || 0 }))
     )
-    router.replace(`/shipping/deliveries/${targetId}`)
+    await shipping.fetchDeliveryOrders()
+
+    toast.success('Berhasil!', isEdit.value ? 'Surat jalan diperbarui' : 'Draft pengiriman dibuat')
+
+    // Kembali ke halaman asal (detail transaksi / invoice) bila diminta
+    const returnTo = typeof route.query.return === 'string' ? route.query.return : ''
+    if (returnTo) {
+      router.replace(returnTo)
+    } else {
+      router.replace(`/shipping/deliveries/${targetId}`)
+    }
   } catch (e: any) {
     toast.error('Gagal!', e.message)
   }
@@ -561,6 +569,10 @@ onMounted(async () => {
           unit_price: row.unit_price,
         }
       })
+
+      // Draft yang dibuat dari detail transaksi belum punya sopir/kendaraan —
+      // isi default agar tinggal disesuaikan.
+      applyDefaultCrew()
     }
   }
 })

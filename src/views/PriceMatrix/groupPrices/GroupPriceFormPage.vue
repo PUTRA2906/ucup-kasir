@@ -109,6 +109,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { navigateBackTo } from '@/lib/navigation'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import MobilePageHeader from '@/components/common/MobilePageHeader.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
@@ -208,7 +209,7 @@ const handleSubmit = async()=>{
     const total = toInsert.length + toUpdate.length
     priceMatrixStore.invalidate()
     toast.success('Berhasil', isEdit.value ? `${total} harga grup diperbarui` : `${total} harga grup ditambahkan`)
-    router.push('/price-matrix/group-prices')
+    navigateBackTo(router, '/price-matrix/group-prices')
   }catch(e:any){
     if(e?.code==='23505') toast.error('Gagal', 'Sudah ada harga grup untuk produk ini pada periode tersebut')
     else toast.error('Gagal', e.message||'Gagal menyimpan')
@@ -219,7 +220,7 @@ const handleSubmit = async()=>{
 const confirmLeaveOpen = ref(false)
 useAutoNavigationStack(confirmLeaveOpen, 'group-price-form-leave')
 const handleBack=()=>{ if(form.value.group_id || rows.value.length) confirmLeaveOpen.value=true; else doLeave() }
-const doLeave=()=>{ confirmLeaveOpen.value=false; router.push('/price-matrix/group-prices') }
+const doLeave=()=>{ confirmLeaveOpen.value=false; navigateBackTo(router, '/price-matrix/group-prices') }
 
 const loadLookups = async()=>{
   try{ groups.value = await priceMatrixService.getGroups() }catch{}

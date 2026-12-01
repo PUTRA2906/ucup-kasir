@@ -19,6 +19,7 @@ import { itemPaymentService } from './itemPaymentService'
 import { dailyCashService } from './dailyCash'
 import { dailyBankService } from './dailyBank'
 import { agingReceivablesService } from './agingReceivables'
+import { reportExtrasService } from './reportExtras'
 
 // ============================================================
 // Service adapters.
@@ -99,4 +100,5 @@ export const itemPaymentServiceAdapter = withInvalidation(itemPaymentService, 'i
 export const dailyCashServiceAdapter = withInvalidation(dailyCashService, 'dailyCash')
 export const dailyBankServiceAdapter = withInvalidation(dailyBankService, 'dailyBank')
 export const agingReceivablesServiceAdapter = withInvalidation(agingReceivablesService, 'agingReceivables')
+export const reportExtrasServiceAdapter = withInvalidation(reportExtrasService, 'reportExtras')
 export type { StockMovement, StockAdjustment, StockOpname, StockAlert }

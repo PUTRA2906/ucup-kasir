@@ -107,6 +107,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { navigateBackTo } from '@/lib/navigation'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import MobilePageHeader from '@/components/common/MobilePageHeader.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
@@ -183,7 +184,7 @@ const handleSubmit = async () => {
     else await priceMatrixService.createPriceTier(payload)
     priceMatrixStore.invalidate()
     toast.success('Berhasil', isEdit.value ? 'Harga tier diperbarui' : 'Harga tier ditambahkan')
-    router.push('/price-matrix/tiers')
+    navigateBackTo(router, '/price-matrix/tiers')
   } catch (e: any) {
     toast.error('Gagal', e.message || 'Gagal menyimpan')
   } finally { saving.value = false }
@@ -197,7 +198,7 @@ const handleBack = () => {
   if (form.value.product_id || form.value.tier_price) { confirmLeaveOpen.value = true; pendingLeave.value = true }
   else doLeave()
 }
-const doLeave = () => { confirmLeaveOpen.value=false; pendingLeave.value=false; router.push('/price-matrix/tiers') }
+const doLeave = () => { confirmLeaveOpen.value=false; pendingLeave.value=false; navigateBackTo(router, '/price-matrix/tiers') }
 
 const loadProducts = async () => {
   try {

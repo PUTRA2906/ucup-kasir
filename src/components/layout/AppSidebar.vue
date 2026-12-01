@@ -280,6 +280,7 @@ const allMenuGroups = [
         name: "Laporan",
         icon: PieChartIcon,
         subItems: [
+          { name: "Semua Laporan", path: "/reports", pro: false, permission: "report.sales.read" },
           { name: "Keuntungan Harian", path: "/reports/daily-profit", pro: false, permission: "report.sales.read" },
           { name: "Laporan Penjualan", path: "/reports/sales", pro: false, permission: "report.sales.read" },
           { name: "Laporan Laba Rugi", path: "/reports/profit-loss", pro: false, permission: "report.sales.read" },

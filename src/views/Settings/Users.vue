@@ -454,6 +454,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { navigateBackOr } from '@/lib/navigation'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import SelectField from '@/components/common/SelectField.vue'
@@ -551,8 +552,7 @@ function roleBadge(role: string): string {
 }
 
 function goBack(): void {
-  if (window.history.length > 2) router.back()
-  else router.push('/settings')
+  navigateBackOr(router, '/settings')
 }
 
 async function load(): Promise<void> {

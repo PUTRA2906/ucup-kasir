@@ -23,6 +23,8 @@ const DEFAULT_SETTINGS: Omit<StoreSettings, 'id' | 'created_at' | 'updated_at'> 
   store_email: '',
   tax_enabled: false,
   tax_rate: 0,
+  tax_mode: 'exclusive',
+  tax_base: 'after_discount',
   currency: 'IDR',
   receipt_footer: 'Terima kasih atas kunjungan Anda',
   default_credit_limit: 0,
@@ -52,6 +54,10 @@ function fromStoreRow(r: any): StoreSettings {
     store_email: r.email ?? undefined,
     tax_enabled: !!r.tax_enabled,
     tax_rate: Number(r.tax_rate ?? 0),
+    tax_mode: r.tax_mode === 'inclusive' ? 'inclusive' : 'exclusive',
+    tax_base: r.tax_base === 'before_discount' || r.tax_base === 'after_discount_shipping'
+      ? r.tax_base
+      : 'after_discount',
     default_credit_limit: Number(r.default_credit_limit ?? 0),
     loading_rate_per_sack: Number(r.loading_rate_per_sack ?? 0),
     unloading_rate_per_sack: Number(r.unloading_rate_per_sack ?? 0),
@@ -83,6 +89,8 @@ function toStorePatch(updates: StoreSettingsUpdate): Record<string, unknown> {
   if (updates.store_email !== undefined) patch.email = updates.store_email
   if (updates.tax_enabled !== undefined) patch.tax_enabled = updates.tax_enabled
   if (updates.tax_rate !== undefined) patch.tax_rate = updates.tax_rate
+  if (updates.tax_mode !== undefined) patch.tax_mode = updates.tax_mode
+  if (updates.tax_base !== undefined) patch.tax_base = updates.tax_base
   if (updates.default_credit_limit !== undefined) patch.default_credit_limit = updates.default_credit_limit
   if (updates.loading_rate_per_sack !== undefined) patch.loading_rate_per_sack = updates.loading_rate_per_sack
   if (updates.unloading_rate_per_sack !== undefined) patch.unloading_rate_per_sack = updates.unloading_rate_per_sack

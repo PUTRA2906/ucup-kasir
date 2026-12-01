@@ -168,7 +168,7 @@
       <div v-else class="flex flex-col items-center justify-center px-4 py-16 text-center">
         <p class="text-xs text-slate-500 dark:text-slate-400">Produk tidak ditemukan</p>
         <button
-          @click="router.push('/stock')"
+          @click="navigateBackTo(router, '/stock')"
           class="mt-4 rounded-full bg-blue-600 px-3.5 py-1.5 text-[11px] font-bold text-white"
         >
           Kembali ke Stok
@@ -181,7 +181,7 @@
       <div class="flex flex-col items-center justify-center py-16 text-center">
         <p class="text-gray-500 dark:text-gray-400">Halaman ini khusus tampilan mobile.</p>
         <button
-          @click="router.push('/stock')"
+          @click="navigateBackTo(router, '/stock')"
           class="mt-4 rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white"
         >
           Ke Halaman Stok
@@ -201,6 +201,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { navigateBackTo } from '@/lib/navigation'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
 import StockAdjustmentModal from './StockAdjustmentModal.vue'

@@ -183,6 +183,8 @@ export const transactionsService = {
       p_items: input.items,
       p_return_amount: input.return_amount || 0,
       p_transaction_date: effectiveTransactionDate,
+      p_shipping_cost: input.shipping_cost || 0,
+      p_apply_tax: input.apply_tax || false,
     })
 
     if (error) throw error

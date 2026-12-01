@@ -384,21 +384,30 @@ const router = createRouter({
       },
     },
     {
-      path: '/reports',
-      name: 'Reports Menu',
-      component: () => import('../views/Reports/ReportsIndex.vue'),
-      meta: {
-        permission: 'report.sales.read',
-        title: 'Laporan',
-      },
-    },
-    {
       path: '/reports/sales',
       name: 'Sales Report',
       component: () => import('../views/Reports/SalesReport.vue'),
       meta: {
         permission: 'report.sales.read',
         title: 'Laporan Penjualan',
+      },
+    },
+    {
+      path: '/reports/products',
+      name: 'Product Sales Report',
+      component: () => import('../views/Reports/ProductSalesReport.vue'),
+      meta: {
+        permission: 'report.sales.read',
+        title: 'Laporan Produk Terjual',
+      },
+    },
+    {
+      path: '/reports/returns',
+      name: 'Sales Returns Report',
+      component: () => import('../views/Reports/SalesReturnsReport.vue'),
+      meta: {
+        permission: 'report.sales.read',
+        title: 'Laporan Retur Penjualan',
       },
     },
     {
@@ -417,6 +426,78 @@ const router = createRouter({
       meta: {
         permission: 'report.sales.read',
         title: 'Laporan Keuntungan Harian',
+      },
+    },
+    {
+      path: '/reports/transaction-profit',
+      name: 'Transaction Profit Report',
+      component: () => import('../views/Reports/TransactionProfitReport.vue'),
+      meta: {
+        permission: 'report.sales.read',
+        title: 'Laba Per Transaksi',
+      },
+    },
+    {
+      path: '/reports/transaction-profit/:id',
+      name: 'Transaction Profit Detail',
+      component: () => import('../views/Reports/TransactionProfitDetail.vue'),
+      meta: {
+        permission: 'report.sales.read',
+        title: 'Detail Laba Transaksi',
+      },
+    },
+    {
+      path: '/reports/purchases',
+      name: 'Purchase Report',
+      component: () => import('../views/Reports/PurchaseReport.vue'),
+      meta: {
+        permission: 'purchasing.read',
+        title: 'Laporan Pembelian',
+      },
+    },
+    {
+      path: '/reports/aging-payables',
+      name: 'Aging Payables Report',
+      component: () => import('../views/Reports/AgingPayablesReport.vue'),
+      meta: {
+        permission: 'purchasing.read',
+        title: 'Laporan Hutang Usaha',
+      },
+    },
+    {
+      path: '/reports/stock-value',
+      name: 'Stock Value Report',
+      component: () => import('../views/Reports/StockValueReport.vue'),
+      meta: {
+        permission: 'stock.read',
+        title: 'Laporan Nilai Persediaan',
+      },
+    },
+    {
+      path: '/reports/tax',
+      name: 'Tax Report',
+      component: () => import('../views/Reports/TaxReport.vue'),
+      meta: {
+        permission: 'report.sales.read',
+        title: 'Laporan PPN',
+      },
+    },
+    {
+      path: '/reports/payroll',
+      name: 'Payroll Report',
+      component: () => import('../views/Reports/PayrollReport.vue'),
+      meta: {
+        permission: 'hr.read',
+        title: 'Laporan Penggajian',
+      },
+    },
+    {
+      path: '/reports/shipping',
+      name: 'Shipping Report',
+      component: () => import('../views/Reports/ShippingReport.vue'),
+      meta: {
+        permission: 'shipping.read',
+        title: 'Laporan Pengiriman',
       },
     },
     {
@@ -587,12 +668,6 @@ const router = createRouter({
       name: 'Monthly Cash Report',
       component: () => import('../views/Reports/MonthlyCashReport.vue'),
       meta: { permission: 'finance.read', title: 'Mutasi Kas Bulanan' },
-    },
-    {
-      path: '/reports/aging-receivables',
-      name: 'Aging Receivables Report',
-      component: () => import('../views/Reports/AgingReceivablesReport.vue'),
-      meta: { permission: 'report.sales.read', title: 'Laporan Piutang Menua' },
     },
     {
       path: '/reports/aging-receivables',

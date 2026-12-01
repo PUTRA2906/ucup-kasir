@@ -1,5 +1,6 @@
 import { getCurrentInstance } from 'vue'
 import { useRouter } from 'vue-router'
+import { navigateBackTo } from '@/lib/navigation'
 
 interface MobileBackOptions {
   /** Route tujuan eksplisit (prioritas tertinggi). */
@@ -31,7 +32,7 @@ export function useMobileBackNavigation(getOptions: () => MobileBackOptions) {
     const { backTo, fallbackRoute } = getOptions()
 
     if (backTo) {
-      router.push(backTo)
+      navigateBackTo(router, backTo)
       return
     }
 
@@ -41,13 +42,16 @@ export function useMobileBackNavigation(getOptions: () => MobileBackOptions) {
     }
 
     if (fallbackRoute) {
-      router.push(fallbackRoute)
+      router.replace(fallbackRoute)
       return
     }
 
     // Turunkan parent path, mis. /products/:id → /products
     const currentPath = router.currentRoute.value.path
-    router.push(currentPath.split('/').slice(0, -1).join('/') || '/')
+    const parentPath = currentPath.split('/').slice(0, -1).join('/') || '/'
+    const parentResolved = router.resolve(parentPath).matched.length > 0
+
+    router.replace(parentResolved ? parentPath : '/')
   }
 
   return { hasCustomHandler, canGoBackInApp, navigateBack }

@@ -51,7 +51,7 @@
           <p class="text-[10px] font-medium text-gray-500 dark:text-gray-400">Total Laba Kotor Transaksi</p>
           <p class="mt-1 text-2xl font-black text-gray-900 dark:text-white">{{ formatCurrency(tx.transaction_profit) }}</p>
           <p class="mt-0.5 text-[10px] text-gray-500 dark:text-gray-400">
-            Penjualan {{ formatCurrency(tx.total || 0) }} • HPP {{ formatCurrency(tx.transaction_cogs) }} • Margin {{ tx.profit_margin.toFixed(1) }}%
+            Penjualan {{ formatCurrency((tx.total || 0) - (tx.tax_amount || 0)) }} • HPP {{ formatCurrency(tx.transaction_cogs) }} • Margin {{ tx.profit_margin.toFixed(1) }}%
           </p>
         </div>
 
@@ -167,6 +167,16 @@
               <span class="text-gray-500 dark:text-gray-400">Total Penjualan</span>
               <span class="font-medium text-gray-900 dark:text-white">{{ formatCurrency(tx.total) }}</span>
             </div>
+            <template v-if="(tx.tax_amount || 0) > 0">
+              <div class="flex justify-between">
+                <span class="text-gray-500 dark:text-gray-400">PPN {{ tx.tax_rate }}%{{ tx.tax_mode === 'inclusive' ? ' (termasuk)' : '' }}</span>
+                <span class="font-medium text-gray-900 dark:text-white">{{ formatCurrency(tx.tax_amount || 0) }}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-gray-500 dark:text-gray-400">Pendapatan (tanpa PPN)</span>
+                <span class="font-medium text-gray-900 dark:text-white">{{ formatCurrency((tx.total || 0) - (tx.tax_amount || 0)) }}</span>
+              </div>
+            </template>
             <div v-if="tx.discount > 0" class="flex justify-between">
               <span class="text-gray-500 dark:text-gray-400">Diskon</span>
               <span class="font-medium text-error-600 dark:text-error-400">-{{ formatCurrency(tx.discount) }}</span>

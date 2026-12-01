@@ -521,6 +521,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted, onActivated, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { navigateBackOr } from '@/lib/navigation'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import DateField from '@/components/common/DateField.vue'
@@ -540,8 +541,7 @@ const toast = useToast()
 const deletingId = ref<string | null>(null)
 
 const goBack = () => {
-  if (window.history.length > 2) router.back()
-  else router.push('/quick-menu/keuangan')
+  navigateBackOr(router, '/quick-menu/keuangan')
 }
 
 const reload = async () => {

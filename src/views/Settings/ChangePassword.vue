@@ -166,6 +166,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { navigateBackTo } from '@/lib/navigation'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import { useAuthStore } from '@/stores/auth'
@@ -324,7 +325,7 @@ async function save() {
 }
 
 function goBack() {
-  router.push('/settings')
+  navigateBackTo(router, '/settings')
 }
 
 onBeforeUnmount(() => {

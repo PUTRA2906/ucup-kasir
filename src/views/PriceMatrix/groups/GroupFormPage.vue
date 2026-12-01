@@ -78,6 +78,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { navigateBackTo } from '@/lib/navigation'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import MobilePageHeader from '@/components/common/MobilePageHeader.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
@@ -125,7 +126,7 @@ const handleSubmit = async()=>{
     else await priceMatrixService.createGroup(payload, memberIds)
     priceMatrixStore.invalidate()
     toast.success('Berhasil', isEdit.value ? 'Grup diperbarui' : 'Grup ditambahkan')
-    router.push('/price-matrix/groups')
+    navigateBackTo(router, '/price-matrix/groups')
   }catch(e:any){
     if(e?.code==='23505') toast.error('Gagal', 'Nama grup sudah dipakai')
     else toast.error('Gagal', e.message||'Gagal menyimpan')
@@ -136,7 +137,7 @@ const handleSubmit = async()=>{
 const confirmLeaveOpen = ref(false)
 useAutoNavigationStack(confirmLeaveOpen, 'customer-group-form-leave')
 const handleBack=()=>{ if(form.value.name || members.value.length) confirmLeaveOpen.value=true; else doLeave() }
-const doLeave=()=>{ confirmLeaveOpen.value=false; router.push('/price-matrix/groups') }
+const doLeave=()=>{ confirmLeaveOpen.value=false; navigateBackTo(router, '/price-matrix/groups') }
 
 const loadEdit = async()=>{
   if(!id.value) return
