@@ -15,6 +15,11 @@
       </template>
     </MobileScreenHeader>
 
+    <!-- Tab navigasi HR (mobile) -->
+    <div class="mb-3">
+      <HrTabs active="payroll" />
+    </div>
+
     <!-- Desktop Header -->
     <div class="mb-4 hidden items-center justify-between md:flex">
       <h2 class="text-lg font-bold text-gray-900 dark:text-white">Daftar Slip Gaji</h2>
@@ -57,13 +62,13 @@
     <!-- Empty State: mobile -->
     <div v-else-if="filteredPayrolls.length === 0" class="rounded-3xl border border-dashed border-slate-300 bg-white py-10 text-center text-xs text-slate-400 md:hidden dark:border-slate-600 dark:bg-slate-800">
       <p>Belum ada slip gaji.</p>
-      <button @click="showCreateForm = true" class="mt-3 rounded-full bg-blue-600 px-3.5 py-1.5 text-[11px] font-bold text-white">+ Buat Slip Gaji</button>
+      <button v-can="'hr.write'" @click="showCreateForm = true" class="mt-3 rounded-full bg-blue-600 px-3.5 py-1.5 text-[11px] font-bold text-white">+ Buat Slip Gaji</button>
     </div>
 
     <!-- Empty State: desktop -->
     <div v-else-if="filteredPayrolls.length === 0" class="hidden rounded-2xl border border-gray-200 bg-white p-10 text-center md:block dark:border-gray-800 dark:bg-gray-900">
       <p class="text-sm text-gray-500 dark:text-gray-400">Belum ada slip gaji.</p>
-      <button @click="showCreateForm = true" class="mt-3 rounded-xl bg-blue-600 px-4 py-2 text-xs font-medium text-white hover:bg-blue-500">+ Buat Slip Gaji</button>
+      <button v-can="'hr.write'" @click="showCreateForm = true" class="mt-3 rounded-xl bg-blue-600 px-4 py-2 text-xs font-medium text-white hover:bg-blue-500">+ Buat Slip Gaji</button>
     </div>
 
     <!-- Desktop Table -->
@@ -313,6 +318,7 @@ import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
 import DateRangeField from '@/components/common/DateRangeField.vue'
 import CreatePayrollModal from '@/components/hr/CreatePayrollModal.vue'
+import HrTabs from '@/components/hr/HrTabs.vue'
 import { useHrStore } from '@/stores/hr'
 
 const { confirm } = useConfirm()
@@ -395,10 +401,15 @@ const toggleExpand = (id: string) => {
 }
 
 const handlePostJournal = async (id: string) => {
-  if (!(await confirm('Post jurnal akuntansi untuk slip gaji ini? Status akan berubah menjadi "Dibayar".'))) return
+  if (
+    !(await confirm(
+      'Bayar gaji ini dan posting jurnal akuntansi? Jurnal beban (Beban Gaji / Hutang Gaji) dan jurnal pembayaran (Hutang Gaji / Kas) akan dibuat, status berubah menjadi "Dibayar".'
+    ))
+  )
+    return
   try {
     await store.postPayrollJournal(id)
-    toast.success('Berhasil!', 'Jurnal akuntansi berhasil diposting')
+    toast.success('Berhasil!', 'Gaji dibayar. Jurnal beban & pembayaran berhasil diposting')
   } catch (e: any) {
     toast.error('Gagal!', e.message)
   }

@@ -47,15 +47,16 @@
           </div>
 
           <div class="mt-3 space-y-3">
-            <!-- Tanggal + No. Jurnal (otomatis) -->
+            <!-- Tanggal + Jam + No. Jurnal (otomatis) -->
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <label class="mb-1 block text-[11px] font-semibold text-gray-700 dark:text-gray-300">
-                  Tanggal Transaksi <span class="text-red-500">*</span>
+                  Tanggal &amp; Jam Transaksi <span class="text-red-500">*</span>
                 </label>
                 <DateField
                   v-model="form.entry_date"
-                  title="Tanggal Jurnal"
+                  title="Tanggal & Jam Jurnal"
+                  show-time
                   button-class="flex w-full items-center justify-between rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                 />
               </div>
@@ -257,12 +258,25 @@ interface Line {
   amount: number | null
 }
 
+/** Nilai awal: tanggal lokal hari ini + jam sekarang (WIB, sesuai jam device). */
+const nowLocalDateTime = (): string => {
+  const d = new Date()
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${localTodayStr()}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
 const form = ref<{ entry_date: string; description: string; lines: Line[] }>({
-  // Tanggal lokal — jangan toISOString() (UTC = kemarin sebelum jam 07:00 WIB)
-  entry_date: localTodayStr(),
+  // Tanggal + jam lokal — jangan toISOString() (UTC = kemarin sebelum jam 07:00 WIB)
+  entry_date: nowLocalDateTime(),
   description: '',
   lines: [{ account_id: '', mode: 'debit', amount: null }],
 })
+
+/** Pisahkan nilai DateField 'YYYY-MM-DDTHH:mm' jadi tanggal bisnis + jam posting. */
+const splitEntryDateTime = (value: string): { date: string; time: string | null } => {
+  const [date, time] = value.split('T')
+  return { date: date || '', time: time ? time.slice(0, 5) : null }
+}
 
 const modeOptions = [
   { label: 'Debit', value: 'debit' },
@@ -334,8 +348,13 @@ const handleSubmit = async () => {
     formError.value = 'Tanggal transaksi wajib diisi'
     return
   }
-  if (isNaN(new Date(form.value.entry_date + 'T00:00:00').getTime())) {
+  const { date: entryDate, time: entryTime } = splitEntryDateTime(form.value.entry_date)
+  if (isNaN(new Date(`${entryDate}T00:00:00`).getTime())) {
     formError.value = 'Tanggal tidak valid'
+    return
+  }
+  if (!entryTime) {
+    formError.value = 'Jam jurnal wajib dipilih'
     return
   }
   if (!form.value.description.trim()) {
@@ -363,9 +382,9 @@ const handleSubmit = async () => {
 
   // Periode yang sudah ditutup tidak boleh menerima jurnal baru
   try {
-    const closed = await store.checkPeriodClosed(form.value.entry_date)
+    const closed = await store.checkPeriodClosed(entryDate)
     if (closed) {
-      formError.value = `Periode tanggal ${form.value.entry_date} sudah ditutup. Buka kembali periode tersebut di menu Tutup Buku jika perlu mencatat jurnal.`
+      formError.value = `Periode tanggal ${entryDate} sudah ditutup. Buka kembali periode tersebut di menu Tutup Buku jika perlu mencatat jurnal.`
       toast.error('Periode Tertutup', 'Tanggal jurnal berada di periode yang sudah ditutup.')
       return
     }
@@ -375,9 +394,10 @@ const handleSubmit = async () => {
 
   saving.value = true
   try {
-    // Kirim tanggal saja (DATE string YYYY-MM-DD) tanpa konversi timezone
+    // Kirim tanggal bisnis (YYYY-MM-DD) + jam (HH:mm) — server menyimpannya apa adanya
     await store.createJournal({
-      entry_date: form.value.entry_date,
+      entry_date: entryDate,
+      entry_time: entryTime,
       description: form.value.description.trim(),
       lines: filled.map((l) => ({
         account_id: l.account_id,

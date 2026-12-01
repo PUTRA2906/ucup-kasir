@@ -201,7 +201,7 @@
                 <span class="min-w-0">
                   <span class="block text-[11px] font-semibold text-gray-800 dark:text-gray-200">Posting jurnal otomatis</span>
                   <span class="block text-[10px] text-gray-500 dark:text-gray-400">
-                    Debit Beban Gaji, kredit Hutang Gaji. Slip langsung berstatus Dibayar.
+                    Jurnal beban (Beban Gaji / Hutang Gaji) + jurnal pembayaran (Hutang Gaji / Kas). Slip langsung berstatus Dibayar.
                   </span>
                 </span>
               </label>

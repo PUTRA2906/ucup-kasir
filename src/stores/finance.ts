@@ -168,7 +168,7 @@ export const useFinanceStore = defineStore('finance', () => {
   }
 
 
-  async function deleteJournal(id: string) {
+  async function deleteJournal(id: string, confirmWithdrawal = false) {
     loading.value = true
     error.value = null
 
@@ -176,7 +176,7 @@ export const useFinanceStore = defineStore('finance', () => {
     const oldJournal = index !== -1 ? { ...journals.value[index] } : null
 
     try {
-      await financeServiceAdapter.deleteJournal(id)
+      await financeServiceAdapter.deleteJournal(id, confirmWithdrawal)
       journals.value = journals.value.filter((j) => j.id !== id)
     } catch (e: any) {
       // Tidak perlu rollback: kalau throw, filter di atas tidak pernah jalan.
@@ -345,6 +345,48 @@ export const useFinanceStore = defineStore('finance', () => {
     }
   }
 
+  /** Laporan Laba Terealisasi (akrual, realisasi cohort, dan kas masuk). */
+  async function getRealizedProfitStatement(startDate: string, endDate: string) {
+    loading.value = true
+    error.value = null
+    try {
+      return await financeServiceAdapter.getRealizedProfitStatement(startDate, endDate)
+    } catch (e: any) {
+      error.value = e.message
+      throw e
+    } finally {
+      loading.value = false
+    }
+  }
+
+  /** Laporan Piutang: mutasi periode (awal → akhir) + aging per pelanggan. */
+  async function getReceivablesStatement(startDate: string, endDate: string) {
+    loading.value = true
+    error.value = null
+    try {
+      return await financeServiceAdapter.getReceivablesStatement(startDate, endDate)
+    } catch (e: any) {
+      error.value = e.message
+      throw e
+    } finally {
+      loading.value = false
+    }
+  }
+
+  /** Analitik tren keuangan bulanan + perbandingan periode. */
+  async function getFinancialTrend(startDate: string, endDate: string, months = 12) {
+    loading.value = true
+    error.value = null
+    try {
+      return await financeServiceAdapter.getFinancialTrend(startDate, endDate, months)
+    } catch (e: any) {
+      error.value = e.message
+      throw e
+    } finally {
+      loading.value = false
+    }
+  }
+
   /** Total pendapatan/beban periode (untuk preview tutup buku). */
   async function getPeriodProfitLoss(startDate: string, endDate: string) {
     loading.value = true
@@ -462,6 +504,9 @@ export const useFinanceStore = defineStore('finance', () => {
     getProfitSummary,
     getPeriodActivity,
     getFinancialStatements,
+    getRealizedProfitStatement,
+    getReceivablesStatement,
+    getFinancialTrend,
     getPeriodProfitLoss,
     getClosingPeriods,
     getClosingPeriod,

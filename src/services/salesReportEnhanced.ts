@@ -624,10 +624,10 @@ export const salesReportEnhancedService = {
     startDate?: string,
     endDate?: string
   ): Promise<{ realizedProfit: number; unrealizedProfit: number }> {
-    // Get transaction data untuk ambil diskon
+    // Get transaction data untuk ambil diskon + total terbayar
     const { data: txn, error: txError } = await supabase
       .from('transactions')
-      .select('discount')
+      .select('discount, paid_amount')
       .eq('id', transactionId)
       .single()
 
@@ -637,8 +637,11 @@ export const salesReportEnhancedService = {
     }
 
     const transactionDiscount = txn?.discount || 0
+    const totalPaid = Number(txn?.paid_amount || 0)
 
-    // Get item payment allocations with payment date from transaction_payments
+    // Get item payment allocations with payment date from transaction_payments.
+    // Ambil SEMUA alokasi (tanpa filter periode) supaya bisa tahu sisa tiap
+    // item untuk top-up FIFO bila ada pembayaran lama yang belum teralokasi.
     const query = supabase
       .from('transaction_item_payments')
       .select(`
@@ -656,26 +659,69 @@ export const salesReportEnhancedService = {
       return this.calculateRealizedProfitFallback(items, returns)
     }
 
-    // Filter berdasarkan payment_date (dari join)
-    let itemPayments = itemPaymentsRaw || []
-    if (startDate || endDate) {
-      itemPayments = itemPayments.filter((ip: any) => {
-        const paymentDate = ip.payment?.payment_date
-        if (!paymentDate) return false
-
-        if (startDate && paymentDate < startDate) return false
-        if (endDate && paymentDate > endDate) return false
-
-        return true
-      })
+    const allAllocations = itemPaymentsRaw || []
+    const inPeriod = (paymentDate: string | null | undefined) => {
+      if (!startDate && !endDate) return true
+      if (!paymentDate) return false
+      if (startDate && paymentDate < startDate) return false
+      if (endDate && paymentDate > endDate) return false
+      return true
     }
 
-    // Map: item_id -> total_paid
+    // Alokasi kumulatif per item (semua waktu) — untuk menghitung sisa item.
+    const allPaidByItem = new Map<string, number>()
+    // Alokasi yang jatuh di periode laporan — yang dihitung sebagai laba riil.
     const paidByItem = new Map<string, number>()
-    itemPayments.forEach((ip: any) => {
-      const existing = paidByItem.get(ip.item_id) || 0
-      paidByItem.set(ip.item_id, existing + Number(ip.allocated_amount))
-    })
+    let inPeriodAllocated = 0
+    for (const ip of allAllocations as any[]) {
+      const amount = Number(ip.allocated_amount || 0)
+      allPaidByItem.set(ip.item_id, (allPaidByItem.get(ip.item_id) || 0) + amount)
+      if (inPeriod(ip.payment?.payment_date)) {
+        paidByItem.set(ip.item_id, (paidByItem.get(ip.item_id) || 0) + amount)
+        inPeriodAllocated += amount
+      }
+    }
+
+    // Uang yang masuk pada periode laporan. Tanpa filter periode = seluruh
+    // paid_amount transaksi.
+    let paidInPeriod = totalPaid
+    if (startDate || endDate) {
+      const { data: payments, error: payErr } = await supabase
+        .from('transaction_payments')
+        .select('amount, payment_date')
+        .eq('transaction_id', transactionId)
+      if (!payErr) {
+        paidInPeriod = (payments || []).reduce((sum, p: any) => {
+          return inPeriod(p.payment_date) ? sum + Number(p.amount || 0) : sum
+        }, 0)
+      }
+    }
+
+    // FIFO TOP-UP: pembayaran cicilan lama (sebelum auto-alokasi) tidak punya
+    // baris transaction_item_payments. Selisih antara uang masuk dan yang
+    // teralokasi ditambahkan FIFO ke item tertua yang belum lunas — sama
+    // seperti allocate_payment_to_items() — supaya laba riil langsung
+    // terealisasi saat uang masuk, tidak menunggu transaksi lunas.
+    const unallocated = paidInPeriod - inPeriodAllocated
+    if (unallocated > 0.01) {
+      const orderedItems = [...items].sort((a: any, b: any) => {
+        const ta = a.created_at ? String(a.created_at) : ''
+        const tb = b.created_at ? String(b.created_at) : ''
+        return ta < tb ? -1 : ta > tb ? 1 : 0
+      })
+      let remaining = unallocated
+      for (const item of orderedItems) {
+        if (remaining <= 0.01) break
+        const subtotal = Number(item.subtotal || 0)
+        const alreadyPaid = allPaidByItem.get(item.id) || 0
+        const itemRemaining = subtotal - alreadyPaid
+        if (itemRemaining <= 0.01) continue
+        const topUp = Math.min(remaining, itemRemaining)
+        paidByItem.set(item.id, (paidByItem.get(item.id) || 0) + topUp)
+        allPaidByItem.set(item.id, alreadyPaid + topUp)
+        remaining -= topUp
+      }
+    }
 
     const { realizedProfit, unrealizedProfit } = computeRealizedProfit({
       items,

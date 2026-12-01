@@ -14,6 +14,11 @@
       </template>
     </MobileScreenHeader>
 
+    <!-- Tab navigasi HR (mobile) -->
+    <div class="mb-3">
+      <HrTabs active="loans" />
+    </div>
+
     <!-- Desktop Header -->
     <div class="mb-4 hidden items-center justify-between md:flex">
       <h2 class="text-lg font-bold text-gray-900 dark:text-white">Daftar Kasbon Karyawan</h2>
@@ -308,6 +313,7 @@ import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
 import SelectField from '@/components/common/SelectField.vue'
 import DateField from '@/components/common/DateField.vue'
 import CurrencyInput from '@/components/common/CurrencyInput.vue'
+import HrTabs from '@/components/hr/HrTabs.vue'
 import { useHrStore } from '@/stores/hr'
 import type { EmployeeLoanInsert } from '@/types/database'
 

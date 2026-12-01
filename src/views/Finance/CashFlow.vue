@@ -273,7 +273,7 @@ import MobilePageHeader from '@/components/common/MobilePageHeader.vue'
 import DateField from '@/components/common/DateField.vue'
 import { useFinanceStore } from '@/stores/finance'
 import { useAutoNavigationStack } from '@/composables/useAutoNavigationStack'
-import { localTodayStr, localDateOffsetStr, localDateStr, parseBusinessDate } from '@/utils/date'
+import { businessTimeFromIso, localTodayStr, localDateOffsetStr, localDateStr, parseBusinessDate } from '@/utils/date'
 
 const store = useFinanceStore()
 
@@ -325,9 +325,10 @@ const formatCurrency = (value: number) =>
 const formatDate = (dateString: string) => {
   // Tanggal bisnis jurnal = bagian tanggal UTC dari entry_date.
   const d = parseBusinessDate(dateString)
-  return d
-    ? d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
-    : dateString
+  if (!d) return dateString
+  const date = d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+  const time = businessTimeFromIso(dateString)
+  return time ? `${date} · ${time}` : date
 }
 
 const formatDateRange = () => {

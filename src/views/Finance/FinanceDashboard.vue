@@ -584,7 +584,7 @@ import { useFinanceStore } from '@/stores/finance'
 import { useNavigationStack } from '@/composables/useNavigationStack'
 import { useToast } from '@/composables/useToast'
 import { usePermission } from '@/composables/usePermission'
-import { localTodayStr, localDateOffsetStr, localDateStr, parseBusinessDate } from '@/utils/date'
+import { businessTimeFromIso, localTodayStr, localDateOffsetStr, localDateStr, parseBusinessDate } from '@/utils/date'
 import { financeServiceAdapter as financeService } from '@/services'
 import type { ClosingPeriod } from '@/types/database'
 
@@ -753,11 +753,12 @@ const formatCurrency = (value: number) =>
   }).format(value || 0)
 
 const formatDateTime = (dateString: string) => {
-  // Tanggal bisnis jurnal = bagian tanggal UTC dari entry_date.
+  // Tanggal bisnis = bagian tanggal UTC; jam dibaca literal (jam WIB).
   const d = parseBusinessDate(dateString)
-  return d
-    ? d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
-    : dateString
+  const time = businessTimeFromIso(dateString)
+  if (!d) return dateString
+  const date = d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+  return time ? `${date} · ${time}` : date
 }
 
 // Register/unregister modal di navigation stack

@@ -40,11 +40,12 @@ export function localDateFromIso(iso: string): string {
  *
  * Kenapa berbasis hari UTC, bukan hari lokal:
  * `post_journal`/`post_adjusting_journal` menyimpan
- * `entry_date := p_entry_date::date + CURRENT_TIME`, dan seluruh fungsi SQL
+ * `entry_date := p_entry_date::date + jam`, dan seluruh fungsi SQL
  * (cek tutup buku, jurnal penutup) memakai `entry_date::date` — yaitu bagian
  * tanggal dalam UTC. Jadi **bagian tanggal UTC adalah tanggal bisnis**.
- * Memakai rentang lokal (WIB) akan menggeser batas 7 jam dan membuat jurnal
- * pagi/siang jatuh ke hari yang salah.
+ * Bagian jam berisi jam WIB (wall clock) yang dibaca literal di UI.
+ * Memakai rentang lokal (WIB) untuk filter akan menggeser batas 7 jam dan
+ * membuat jurnal pagi/siang jatuh ke hari yang salah.
  *
  * JANGAN kirim string 'YYYY-MM-DD' mentah ke PostgREST untuk kolom ini:
  * PostgREST me-cast ke `D 00:00:00+00`, sehingga `.gte(date).lte(date)` hanya
@@ -66,7 +67,7 @@ export function businessDayRangeIso(date: string): { start: string; end: string 
 /**
  * Tanggal bisnis ('YYYY-MM-DD') dari `entry_date` jurnal.
  *
- * `entry_date` disimpan sebagai `tanggal_bisnis::date + CURRENT_TIME`, jadi
+ * `entry_date` disimpan sebagai `tanggal_bisnis::date + jam WIB`, jadi
  * bagian tanggal dalam **UTC** adalah tanggal bisnisnya. Mengonversi ke zona
  * lokal (mis. WIB) bisa menggeser jurnal yang dibuat dini hari ke hari
  * berikutnya — jangan pakai `localDateFromIso` untuk kolom ini.
@@ -91,4 +92,31 @@ export function parseBusinessDate(iso: string | null | undefined): Date | null {
   const [y, m, d] = ymd.split('-').map(Number)
   if (!y || !m || !d) return null
   return new Date(y, m - 1, d, 12, 0, 0, 0)
+}
+
+/**
+ * Jam bisnis ('HH:mm') dari `entry_date` jurnal.
+ *
+ * `entry_date` menyimpan tanggal bisnis + jam WIB apa adanya di bagian UTC
+ * (pseudo-UTC), jadi jam dibaca literal dari string — jangan pakai
+ * `new Date(...).toLocaleTimeString()` yang mengonversi ke zona device.
+ */
+export function businessTimeFromIso(iso: string | null | undefined): string {
+  if (!iso) return ''
+  const normalized = String(iso).replace(' ', 'T')
+  const m = /^\d{4}-\d{2}-\d{2}T(\d{2}):(\d{2})/.exec(normalized)
+  return m ? `${m[1]}:${m[2]}` : ''
+}
+
+/**
+ * Parse `entry_date` jurnal jadi `Date` LOKAL dengan tanggal + jam bisnis apa
+ * adanya (tanpa konversi zona). Cocok untuk format tanggal-jam bersama.
+ */
+export function parseBusinessDateTime(iso: string | null | undefined): Date | null {
+  if (!iso) return null
+  const normalized = String(iso).replace(' ', 'T')
+  const m = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/.exec(normalized)
+  if (!m) return null
+  const [, y, mo, d, hh = '0', mm = '0'] = m
+  return new Date(Number(y), Number(mo) - 1, Number(d), Number(hh), Number(mm), 0, 0)
 }

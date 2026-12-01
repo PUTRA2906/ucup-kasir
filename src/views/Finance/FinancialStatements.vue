@@ -75,6 +75,17 @@
               <svg v-if="report.key === 'income'" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M4 19V5m0 14h16M7 15l4-5 3 3 5-7" />
               </svg>
+              <svg v-else-if="report.key === 'realized'" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
+              </svg>
+              <svg v-else-if="report.key === 'receivables'" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 8a2 2 0 012-2h14a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V8z" />
+                <path d="M3 10h18M16 14h2" />
+              </svg>
+              <svg v-else-if="report.key === 'trend'" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 17l5-6 4 3 6-8 3 4" />
+                <path d="M3 21h18" />
+              </svg>
               <svg v-else-if="report.key === 'equity'" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 3l9 5-9 5-9-5 9-5z" />
                 <path d="M3 13l9 5 9-5" />
@@ -163,7 +174,19 @@
               </div>
               <div>
                 <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Laba Rugi</p>
-                <p class="mt-1">Menghitung aktivitas pendapatan dan beban pada periode terpilih. HPP memakai akun berkode 5-50xx, beban lain dianggap beban operasional. Kolom % dihitung terhadap total pendapatan.</p>
+                <p class="mt-1">Menghitung aktivitas pendapatan dan beban pada periode terpilih. HPP memakai akun berkode 5-50xx, beban lain dianggap beban operasional.</p>
+              </div>
+              <div>
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Laba Terealisasi</p>
+                <p class="mt-1">Laba akrual = laba dari penjualan yang terjadi di periode (pendapatan bersih − HPP). Realisasi = bagian laba itu yang sudah dibayar pelanggan; sisanya tertahan di piutang. Kas laba = laba dari uang pembayaran yang benar-benar masuk selama periode, termasuk pelunasan penjualan periode sebelumnya.</p>
+              </div>
+              <div>
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Piutang</p>
+                <p class="mt-1">Mutasi piutang: <b>piutang awal + penjualan kredit − pembayaran diterima − retur = sisa akhir</b>. Dihitung dari peristiwa transaksi & pembayaran (bukan <i>remaining_amount</i> saat ini) agar akurat untuk periode lampau. Rincian per pelanggan dikelompokkan menurut umur tagihan: 0–3 bulan, 3–6 bulan, 6 bulan–1 tahun, dan lebih dari 1 tahun. Disusun dari data penjualan, bukan jurnal.</p>
+              </div>
+              <div>
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Tren Keuangan</p>
+                <p class="mt-1">Grafik 12 bulan terakhir dari jurnal posted (tanpa jurnal penutup/penyesuaian). Perbandingan periode memakai rentang sama panjang tepat sebelum periode terpilih; selisih persen “—” berarti pembanding nol.</p>
               </div>
               <div>
                 <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Perubahan Ekuitas</p>
@@ -224,6 +247,11 @@
                 <p class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">{{ periodLabel }}</p>
               </div>
 
+              <!-- Grafik tren (mobile) -->
+              <div v-if="mobileReport === 'trend' && trend" class="border-b border-slate-100 px-2 pb-2 pt-3 dark:border-slate-700/60">
+                <VueApexCharts type="area" height="200" :options="trendChartOptions" :series="trendSeries" />
+              </div>
+
               <table class="w-full border-collapse text-[11px]">
                 <!-- ===== LABA RUGI ===== -->
                 <template v-if="mobileReport === 'income'">
@@ -231,12 +259,11 @@
                     <tr class="bg-slate-50 text-[10px] text-slate-500 dark:bg-slate-900/60 dark:text-slate-400">
                       <th class="px-3 py-2.5 text-left font-bold">Keterangan</th>
                       <th class="px-3 py-2.5 text-right font-bold">Rp</th>
-                      <th class="w-14 px-3 py-2.5 text-right font-bold">%</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr class="bg-slate-50 dark:bg-slate-900/60">
-                      <td colspan="3" class="px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Pendapatan</td>
+                      <td colspan="2" class="px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Pendapatan</td>
                     </tr>
                     <tr
                       v-for="row in income.revenue"
@@ -248,21 +275,19 @@
                       <td class="whitespace-nowrap px-3 py-2.5 text-right align-top font-semibold tabular-nums" :class="amountClass(row.amount)">
                         {{ formatNumber(row.amount) }}
                       </td>
-                      <td class="whitespace-nowrap px-3 py-2.5 text-right align-top text-[10px] tabular-nums text-slate-400">{{ percent(row.amount) }}</td>
                     </tr>
                     <tr v-if="income.revenue.length === 0" class="border-t border-slate-100 dark:border-slate-700/60">
-                      <td colspan="3" class="px-3 py-2.5 text-slate-400 dark:text-slate-500">Tidak ada</td>
+                      <td colspan="2" class="px-3 py-2.5 text-slate-400 dark:text-slate-500">Tidak ada</td>
                     </tr>
                     <tr class="border-t border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900/60">
                       <td class="px-3 py-2.5 font-bold text-slate-800 dark:text-slate-200">Total Pendapatan</td>
                       <td class="whitespace-nowrap px-3 py-2.5 text-right font-extrabold tabular-nums" :class="amountClass(income.total_revenue)">
                         {{ formatNumber(income.total_revenue) }}
                       </td>
-                      <td class="whitespace-nowrap px-3 py-2.5 text-right text-[10px] tabular-nums text-slate-400">{{ percent(income.total_revenue) }}</td>
                     </tr>
 
                     <tr class="bg-slate-50 dark:bg-slate-900/60">
-                      <td colspan="3" class="px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Harga Pokok Penjualan</td>
+                      <td colspan="2" class="px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Harga Pokok Penjualan</td>
                     </tr>
                     <tr
                       v-for="row in income.cogs"
@@ -274,21 +299,19 @@
                       <td class="whitespace-nowrap px-3 py-2.5 text-right align-top font-semibold tabular-nums" :class="amountClass(row.amount)">
                         {{ formatNumber(row.amount) }}
                       </td>
-                      <td class="whitespace-nowrap px-3 py-2.5 text-right align-top text-[10px] tabular-nums text-slate-400">{{ percent(row.amount) }}</td>
                     </tr>
                     <tr v-if="income.cogs.length === 0" class="border-t border-slate-100 dark:border-slate-700/60">
-                      <td colspan="3" class="px-3 py-2.5 text-slate-400 dark:text-slate-500">Tidak ada</td>
+                      <td colspan="2" class="px-3 py-2.5 text-slate-400 dark:text-slate-500">Tidak ada</td>
                     </tr>
                     <tr class="border-t border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900/60">
                       <td class="px-3 py-2.5 font-bold text-slate-800 dark:text-slate-200">Laba Kotor</td>
                       <td class="whitespace-nowrap px-3 py-2.5 text-right font-extrabold tabular-nums" :class="amountClass(income.gross_profit)">
                         {{ formatNumber(income.gross_profit) }}
                       </td>
-                      <td class="whitespace-nowrap px-3 py-2.5 text-right text-[10px] tabular-nums text-slate-400">{{ percent(income.gross_profit) }}</td>
                     </tr>
 
                     <tr class="bg-slate-50 dark:bg-slate-900/60">
-                      <td colspan="3" class="px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Beban Operasional</td>
+                      <td colspan="2" class="px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Beban Operasional</td>
                     </tr>
                     <tr
                       v-for="row in income.operating_expenses"
@@ -300,17 +323,15 @@
                       <td class="whitespace-nowrap px-3 py-2.5 text-right align-top font-semibold tabular-nums" :class="amountClass(row.amount)">
                         {{ formatNumber(row.amount) }}
                       </td>
-                      <td class="whitespace-nowrap px-3 py-2.5 text-right align-top text-[10px] tabular-nums text-slate-400">{{ percent(row.amount) }}</td>
                     </tr>
                     <tr v-if="income.operating_expenses.length === 0" class="border-t border-slate-100 dark:border-slate-700/60">
-                      <td colspan="3" class="px-3 py-2.5 text-slate-400 dark:text-slate-500">Tidak ada</td>
+                      <td colspan="2" class="px-3 py-2.5 text-slate-400 dark:text-slate-500">Tidak ada</td>
                     </tr>
                     <tr class="border-t border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900/60">
                       <td class="px-3 py-2.5 font-bold text-slate-800 dark:text-slate-200">Total Beban Operasional</td>
                       <td class="whitespace-nowrap px-3 py-2.5 text-right font-extrabold tabular-nums" :class="amountClass(income.total_operating_expenses)">
                         {{ formatNumber(income.total_operating_expenses) }}
                       </td>
-                      <td class="whitespace-nowrap px-3 py-2.5 text-right text-[10px] tabular-nums text-slate-400">{{ percent(income.total_operating_expenses) }}</td>
                     </tr>
                     <tr class="border-t-2 border-slate-200" :class="income.net_profit < 0 ? 'bg-rose-50 dark:bg-rose-500/10' : 'bg-emerald-50 dark:bg-emerald-500/10'">
                       <td class="px-3 py-2.5 font-extrabold" :class="income.net_profit < 0 ? 'text-rose-700 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'">
@@ -319,8 +340,284 @@
                       <td class="whitespace-nowrap px-3 py-2.5 text-right font-extrabold tabular-nums" :class="income.net_profit < 0 ? 'text-rose-700 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'">
                         {{ formatNumber(income.net_profit) }}
                       </td>
-                      <td class="whitespace-nowrap px-3 py-2.5 text-right text-[10px] tabular-nums" :class="income.net_profit < 0 ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400'">
-                        {{ percent(income.net_profit) }}
+                    </tr>
+                  </tbody>
+                </template>
+
+                <!-- ===== LABA TEREALISASI ===== -->
+                <template v-else-if="mobileReport === 'realized'">
+                  <thead>
+                    <tr class="bg-slate-50 text-[10px] text-slate-500 dark:bg-slate-900/60 dark:text-slate-400">
+                      <th class="px-3 py-2.5 text-left font-bold">Keterangan</th>
+                      <th class="px-3 py-2.5 text-right font-bold">Rp</th>
+                    </tr>
+                  </thead>
+                  <tbody v-if="realized">
+                    <!-- Akrual -->
+                    <tr class="bg-slate-50 dark:bg-slate-900/60">
+                      <td colspan="2" class="px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Penjualan Periode (Akrual)</td>
+                    </tr>
+                    <tr class="border-t border-slate-100 dark:border-slate-700/60">
+                      <td class="px-3 py-2.5 pl-5 font-semibold text-slate-900 dark:text-white">Pendapatan bersih</td>
+                      <td class="whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums text-slate-900 dark:text-white">{{ formatNumber(realized.net_sales) }}</td>
+                    </tr>
+                    <tr class="border-t border-slate-100 dark:border-slate-700/60">
+                      <td class="px-3 py-2.5 pl-5 font-semibold text-slate-900 dark:text-white">HPP bersih</td>
+                      <td class="whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums text-slate-900 dark:text-white">{{ formatNumber(realized.net_cogs) }}</td>
+                    </tr>
+                    <tr class="border-t border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900/60">
+                      <td class="px-3 py-2.5 font-bold text-slate-800 dark:text-slate-200">Laba kotor akrual</td>
+                      <td class="whitespace-nowrap px-3 py-2.5 text-right font-extrabold tabular-nums" :class="amountClass(realized.accrual_profit)">{{ formatNumber(realized.accrual_profit) }}</td>
+                    </tr>
+
+                    <!-- Realisasi cohort -->
+                    <tr class="bg-slate-50 dark:bg-slate-900/60">
+                      <td colspan="2" class="px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Realisasi atas Penjualan Periode</td>
+                    </tr>
+                    <tr class="border-t border-slate-100 dark:border-slate-700/60">
+                      <td class="px-3 py-2.5 pl-5 font-semibold text-emerald-700 dark:text-emerald-400">Sudah dibayar (terealisasi)</td>
+                      <td class="whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">{{ formatNumber(realized.realized_from_period) }}</td>
+                    </tr>
+                    <tr class="border-t border-slate-100 dark:border-slate-700/60">
+                      <td class="px-3 py-2.5 pl-5 font-semibold text-amber-700 dark:text-amber-400">Tertahan (piutang)</td>
+                      <td class="whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums text-amber-700 dark:text-amber-400">{{ formatNumber(realized.unrealized_from_period) }}</td>
+                    </tr>
+                    <tr class="border-t border-slate-100 dark:border-slate-700/60">
+                      <td class="px-3 py-2.5 pl-5 text-slate-500 dark:text-slate-400">Tingkat realisasi</td>
+                      <td class="whitespace-nowrap px-3 py-2.5 text-right text-slate-500 tabular-nums dark:text-slate-400">{{ realized.realization_rate.toFixed(1) }}%</td>
+                    </tr>
+
+                    <!-- Kas laba masuk -->
+                    <tr class="bg-slate-50 dark:bg-slate-900/60">
+                      <td colspan="2" class="px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Kas Laba Masuk Periode Ini</td>
+                    </tr>
+                    <tr class="border-t border-slate-100 dark:border-slate-700/60">
+                      <td class="px-3 py-2.5 pl-5 font-semibold text-slate-900 dark:text-white">Kas pembayaran diterima</td>
+                      <td class="whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums text-slate-900 dark:text-white">{{ formatNumber(realized.cash_received) }}</td>
+                    </tr>
+                    <tr class="border-t-2 border-slate-200" :class="realized.cash_realized_profit < 0 ? 'bg-rose-50 dark:bg-rose-500/10' : 'bg-emerald-50 dark:bg-emerald-500/10'">
+                      <td class="px-3 py-2.5 font-extrabold" :class="realized.cash_realized_profit < 0 ? 'text-rose-700 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'">Laba terealisasi (kas)</td>
+                      <td class="whitespace-nowrap px-3 py-2.5 text-right font-extrabold tabular-nums" :class="realized.cash_realized_profit < 0 ? 'text-rose-700 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'">{{ formatNumber(realized.cash_realized_profit) }}</td>
+                    </tr>
+                    <tr>
+                      <td colspan="2" class="px-3 py-2 text-[10px] leading-relaxed text-slate-400 dark:text-slate-500">
+                        Termasuk pelunasan penjualan periode sebelumnya. Berbeda dari realisasi atas penjualan periode (cohort) di atas.
+                      </td>
+                    </tr>
+                  </tbody>
+                  <tbody v-else>
+                    <tr>
+                      <td colspan="2" class="px-3 py-6 text-center text-slate-400 dark:text-slate-500">
+                        <span v-if="realizedError" class="text-red-500">{{ realizedError }}</span>
+                        <template v-else>
+                          <span class="inline-block h-5 w-5 animate-spin rounded-full border-2 border-blue-500 border-t-transparent align-middle"></span>
+                          <span class="ml-2 align-middle">Menyusun laporan…</span>
+                        </template>
+                      </td>
+                    </tr>
+                  </tbody>
+                </template>
+
+                <!-- ===== LAPORAN PIUTANG ===== -->
+                <template v-else-if="mobileReport === 'receivables'">
+                  <thead>
+                    <tr class="bg-slate-50 text-[10px] text-slate-500 dark:bg-slate-900/60 dark:text-slate-400">
+                      <th class="px-3 py-2.5 text-left font-bold">Keterangan</th>
+                      <th class="px-3 py-2.5 text-right font-bold">Rp</th>
+                    </tr>
+                  </thead>
+                  <tbody v-if="receivables">
+                    <!-- Mutasi piutang periode -->
+                    <template v-if="receivables.movement">
+                      <tr class="bg-slate-50 dark:bg-slate-900/60">
+                        <td colspan="2" class="px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Mutasi Piutang Periode</td>
+                      </tr>
+                      <tr class="border-t border-slate-100 dark:border-slate-700/60">
+                        <td class="px-3 py-2.5 pl-5 font-semibold text-slate-900 dark:text-white">
+                          Piutang awal
+                          <span class="block text-[10px] font-normal text-slate-400 dark:text-slate-500">Per {{ formatDateShort(receivables.movement.period_start) }}</span>
+                        </td>
+                        <td class="whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums text-slate-900 dark:text-white">{{ formatNumber(receivables.movement.opening_balance) }}</td>
+                      </tr>
+                      <tr class="border-t border-slate-100 dark:border-slate-700/60">
+                        <td class="px-3 py-2.5 pl-5 font-semibold text-slate-900 dark:text-white">
+                          + Penjualan kredit
+                          <span class="block text-[10px] font-normal text-slate-400 dark:text-slate-500">Tagihan baru periode ini</span>
+                        </td>
+                        <td class="whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums text-slate-900 dark:text-white">{{ formatNumber(receivables.movement.new_receivables) }}</td>
+                      </tr>
+                      <tr class="border-t border-slate-100 dark:border-slate-700/60">
+                        <td class="px-3 py-2.5 pl-5 font-semibold text-emerald-700 dark:text-emerald-400">
+                          − Pembayaran diterima
+                          <span class="block text-[10px] font-normal text-emerald-600/70 dark:text-emerald-400/70">Cicilan & pelunasan masuk</span>
+                        </td>
+                        <td class="whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">{{ formatNumber(receivables.movement.payments_received) }}</td>
+                      </tr>
+                      <tr v-if="receivables.movement.returns > 0" class="border-t border-slate-100 dark:border-slate-700/60">
+                        <td class="px-3 py-2.5 pl-5 font-semibold text-emerald-700 dark:text-emerald-400">
+                          − Retur penjualan
+                          <span class="block text-[10px] font-normal text-emerald-600/70 dark:text-emerald-400/70">Mengurangi tagihan pelanggan</span>
+                        </td>
+                        <td class="whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">{{ formatNumber(receivables.movement.returns) }}</td>
+                      </tr>
+                      <tr class="border-t-2 border-slate-200 bg-rose-50 dark:border-slate-700 dark:bg-rose-500/10">
+                        <td class="px-3 py-2.5 font-extrabold text-rose-700 dark:text-rose-400">
+                          = Sisa piutang akhir
+                          <span class="block text-[10px] font-normal text-rose-600/70 dark:text-rose-400/70">Per {{ formatDateShort(receivables.movement.period_end) }} · {{ receivables.customer_count }} pelanggan</span>
+                        </td>
+                        <td class="whitespace-nowrap px-3 py-2.5 text-right font-extrabold tabular-nums text-rose-700 dark:text-rose-400">{{ formatNumber(receivables.movement.closing_balance) }}</td>
+                      </tr>
+                    </template>
+                    <tr v-else class="border-t border-slate-100 dark:border-slate-700/60">
+                      <td class="px-3 py-2.5 pl-5 font-semibold text-slate-900 dark:text-white">
+                        Total piutang belum lunas
+                        <span class="block text-[10px] font-normal text-slate-400 dark:text-slate-500">Per {{ formatDateShort(receivables.as_of_date) }}</span>
+                      </td>
+                      <td class="whitespace-nowrap px-3 py-2.5 text-right font-extrabold tabular-nums text-rose-600 dark:text-rose-400">{{ formatNumber(receivables.grand_total) }}</td>
+                    </tr>
+
+                    <tr class="bg-slate-50 dark:bg-slate-900/60">
+                      <td colspan="2" class="px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Umur Piutang</td>
+                    </tr>
+                    <tr class="border-t border-slate-100 dark:border-slate-700/60">
+                      <td class="px-3 py-2.5 pl-5 font-semibold text-emerald-700 dark:text-emerald-400">0–3 bulan</td>
+                      <td class="whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">{{ formatNumber(receivables.total_current) }}</td>
+                    </tr>
+                    <tr class="border-t border-slate-100 dark:border-slate-700/60">
+                      <td class="px-3 py-2.5 pl-5 font-semibold text-amber-700 dark:text-amber-400">3–6 bulan</td>
+                      <td class="whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums text-amber-700 dark:text-amber-400">{{ formatNumber(receivables.total_3_6) }}</td>
+                    </tr>
+                    <tr class="border-t border-slate-100 dark:border-slate-700/60">
+                      <td class="px-3 py-2.5 pl-5 font-semibold text-orange-700 dark:text-orange-400">6 bulan – 1 tahun</td>
+                      <td class="whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums text-orange-700 dark:text-orange-400">{{ formatNumber(receivables.total_6_12) }}</td>
+                    </tr>
+                    <tr class="border-t border-slate-100 dark:border-slate-700/60">
+                      <td class="px-3 py-2.5 pl-5 font-semibold text-rose-700 dark:text-rose-400">&gt; 1 tahun</td>
+                      <td class="whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums text-rose-700 dark:text-rose-400">{{ formatNumber(receivables.total_over1year) }}</td>
+                    </tr>
+
+                    <tr class="bg-slate-50 dark:bg-slate-900/60">
+                      <td colspan="2" class="px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Rincian per Pelanggan</td>
+                    </tr>
+                    <tr
+                      v-for="row in receivables.rows"
+                      :key="row.customer_id || row.customer_name"
+                      class="border-t border-slate-100 dark:border-slate-700/60"
+                      :class="row.customer_id ? 'cursor-pointer active:bg-blue-50 dark:active:bg-blue-500/10' : ''"
+                      @click="openCustomerInvoice(row)"
+                    >
+                      <td class="px-3 py-2.5 pl-5 align-top font-semibold leading-snug text-slate-900 dark:text-white">
+                        {{ row.customer_name }}
+                        <span class="block text-[10px] font-normal text-slate-400 dark:text-slate-500">
+                          {{ row.kecamatan }} · sejak {{ formatDateShort(row.oldest_date) }}
+                        </span>
+                      </td>
+                      <td class="whitespace-nowrap px-3 py-2.5 text-right align-top font-semibold tabular-nums text-rose-600 dark:text-rose-400">
+                        {{ formatNumber(row.total) }}
+                      </td>
+                    </tr>
+                    <tr v-if="receivables.rows.length === 0" class="border-t border-slate-100 dark:border-slate-700/60">
+                      <td colspan="2" class="px-3 py-2.5 text-slate-400 dark:text-slate-500">Tidak ada piutang. Semua tagihan lunas 🎉</td>
+                    </tr>
+                  </tbody>
+                  <tbody v-else>
+                    <tr>
+                      <td colspan="2" class="px-3 py-6 text-center text-slate-400 dark:text-slate-500">
+                        <span v-if="receivablesError" class="text-red-500">{{ receivablesError }}</span>
+                        <template v-else>
+                          <span class="inline-block h-5 w-5 animate-spin rounded-full border-2 border-blue-500 border-t-transparent align-middle"></span>
+                          <span class="ml-2 align-middle">Menyusun laporan…</span>
+                        </template>
+                      </td>
+                    </tr>
+                  </tbody>
+                </template>
+
+                <!-- ===== TREN KEUANGAN ===== -->
+                <template v-else-if="mobileReport === 'trend'">
+                  <tbody v-if="trend">
+                    <!-- Perbandingan periode -->
+                    <tr class="bg-slate-50 dark:bg-slate-900/60">
+                      <td colspan="2" class="px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Perbandingan Periode</td>
+                    </tr>
+                    <tr class="border-t border-slate-100 dark:border-slate-700/60">
+                      <td class="px-3 py-2.5 pl-5 text-[11px] text-slate-500 dark:text-slate-400">Periode ini</td>
+                      <td class="whitespace-nowrap px-3 py-2.5 text-right text-[11px] font-semibold text-slate-700 dark:text-slate-200">{{ formatDateShort(trend.comparison.current_start) }} – {{ formatDateShort(trend.comparison.current_end) }}</td>
+                    </tr>
+                    <tr class="border-t border-slate-100 dark:border-slate-700/60">
+                      <td class="px-3 py-2.5 pl-5 text-[11px] text-slate-500 dark:text-slate-400">Pembanding</td>
+                      <td class="whitespace-nowrap px-3 py-2.5 text-right text-[11px] font-semibold text-slate-700 dark:text-slate-200">{{ formatDateShort(trend.comparison.previous_start) }} – {{ formatDateShort(trend.comparison.previous_end) }}</td>
+                    </tr>
+
+                    <!-- Pendapatan -->
+                    <tr class="border-t border-slate-100 dark:border-slate-700/60">
+                      <td class="px-3 py-2.5 pl-5 font-semibold text-slate-900 dark:text-white">Pendapatan</td>
+                      <td class="whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums text-slate-900 dark:text-white">{{ formatNumber(trend.comparison.current.revenue) }}</td>
+                    </tr>
+                    <tr class="border-t border-slate-100 dark:border-slate-700/60">
+                      <td class="px-3 py-2.5 pl-5 text-[11px] text-slate-500 dark:text-slate-400">vs pembanding</td>
+                      <td class="whitespace-nowrap px-3 py-2.5 text-right text-[11px] tabular-nums">
+                        <span class="text-slate-500 dark:text-slate-400">{{ formatNumber(trend.comparison.previous.revenue) }}</span>
+                        <span class="ml-1.5 font-bold" :class="deltaClass(trend.comparison.revenue_delta)">{{ pctLabel(trend.comparison.revenue_delta_pct) }}</span>
+                      </td>
+                    </tr>
+
+                    <!-- Beban -->
+                    <tr class="border-t border-slate-100 dark:border-slate-700/60">
+                      <td class="px-3 py-2.5 pl-5 font-semibold text-slate-900 dark:text-white">Beban</td>
+                      <td class="whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums text-slate-900 dark:text-white">{{ formatNumber(trend.comparison.current.expenses) }}</td>
+                    </tr>
+                    <tr class="border-t border-slate-100 dark:border-slate-700/60">
+                      <td class="px-3 py-2.5 pl-5 text-[11px] text-slate-500 dark:text-slate-400">vs pembanding</td>
+                      <td class="whitespace-nowrap px-3 py-2.5 text-right text-[11px] tabular-nums">
+                        <span class="text-slate-500 dark:text-slate-400">{{ formatNumber(trend.comparison.previous.expenses) }}</span>
+                        <span class="ml-1.5 font-bold" :class="deltaClass(-trend.comparison.expenses_delta)">{{ pctLabel(trend.comparison.expenses_delta_pct) }}</span>
+                      </td>
+                    </tr>
+
+                    <!-- Laba bersih -->
+                    <tr class="border-t-2 border-slate-200" :class="trend.comparison.current.net_profit < 0 ? 'bg-rose-50 dark:bg-rose-500/10' : 'bg-emerald-50 dark:bg-emerald-500/10'">
+                      <td class="px-3 py-2.5 font-extrabold" :class="trend.comparison.current.net_profit < 0 ? 'text-rose-700 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'">
+                        {{ trend.comparison.current.net_profit < 0 ? 'Rugi bersih' : 'Laba bersih' }}
+                      </td>
+                      <td class="whitespace-nowrap px-3 py-2.5 text-right font-extrabold tabular-nums" :class="trend.comparison.current.net_profit < 0 ? 'text-rose-700 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'">{{ formatNumber(trend.comparison.current.net_profit) }}</td>
+                    </tr>
+                    <tr class="border-t border-slate-100 dark:border-slate-700/60">
+                      <td class="px-3 py-2.5 pl-5 text-[11px] text-slate-500 dark:text-slate-400">vs pembanding</td>
+                      <td class="whitespace-nowrap px-3 py-2.5 text-right text-[11px] tabular-nums">
+                        <span class="text-slate-500 dark:text-slate-400">{{ formatNumber(trend.comparison.previous.net_profit) }}</span>
+                        <span class="ml-1.5 font-bold" :class="deltaClass(trend.comparison.net_profit_delta)">{{ pctLabel(trend.comparison.net_profit_delta_pct) }}</span>
+                      </td>
+                    </tr>
+
+                    <!-- Tabel bulanan -->
+                    <tr class="bg-slate-50 dark:bg-slate-900/60">
+                      <td colspan="2" class="px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Tren 12 Bulan</td>
+                    </tr>
+                    <tr
+                      v-for="p in [...trend.points].reverse()"
+                      :key="p.month"
+                      class="border-t border-slate-100 dark:border-slate-700/60"
+                    >
+                      <td class="px-3 py-2 pl-5 text-[11px] font-semibold text-slate-700 dark:text-slate-200">{{ trendMonthLabel(p.month) }}</td>
+                      <td class="whitespace-nowrap px-3 py-2 text-right text-[11px] tabular-nums">
+                        <span class="text-slate-500 dark:text-slate-400">{{ formatNumber(p.revenue) }}</span>
+                        <span class="mx-1 text-slate-300 dark:text-slate-600">/</span>
+                        <span :class="p.net_profit < 0 ? 'font-bold text-rose-600 dark:text-rose-400' : 'font-bold text-emerald-600 dark:text-emerald-400'">{{ formatNumber(p.net_profit) }}</span>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td colspan="2" class="px-3 py-2 text-[10px] leading-relaxed text-slate-400 dark:text-slate-500">Format: pendapatan / laba bersih.</td>
+                    </tr>
+                  </tbody>
+                  <tbody v-else>
+                    <tr>
+                      <td colspan="2" class="px-3 py-6 text-center text-slate-400 dark:text-slate-500">
+                        <span v-if="trendError" class="text-red-500">{{ trendError }}</span>
+                        <template v-else>
+                          <span class="inline-block h-5 w-5 animate-spin rounded-full border-2 border-blue-500 border-t-transparent align-middle"></span>
+                          <span class="ml-2 align-middle">Menyusun tren…</span>
+                        </template>
                       </td>
                     </tr>
                   </tbody>
@@ -549,6 +846,22 @@
             </div>
           </div>
 
+          <!-- Pilih bulan & tahun -->
+          <div class="mt-2 grid grid-cols-2 gap-2">
+            <SelectField
+              v-model="selectedMonth"
+              :options="monthOptions"
+              title="Pilih Bulan"
+              button-class="flex w-full items-center justify-between gap-2 rounded-xl border border-gray-300 bg-white px-2.5 py-2 text-[11px] font-medium text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+            />
+            <SelectField
+              v-model="selectedYear"
+              :options="yearOptions"
+              title="Pilih Tahun"
+              button-class="flex w-full items-center justify-between gap-2 rounded-xl border border-gray-300 bg-white px-2.5 py-2 text-[11px] font-medium text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+            />
+          </div>
+
           <div class="mt-2.5 flex gap-1.5 overflow-x-auto pb-0.5">
             <button
               v-for="preset in periodPresets"
@@ -649,7 +962,7 @@
           </div>
 
           <!-- Tab -->
-          <div class="grid grid-cols-3 gap-1 rounded-xl bg-gray-100 p-1 dark:bg-gray-800">
+          <div class="grid grid-cols-6 gap-1 rounded-xl bg-gray-100 p-1 dark:bg-gray-800">
             <button
               v-for="t in tabs"
               :key="t.key"
@@ -670,6 +983,291 @@
             :statement="statements.income_statement"
             @select-account="openLedger"
           />
+          <div
+            v-else-if="tab === 'realized'"
+            class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900"
+          >
+            <div class="border-b border-gray-200 bg-gradient-to-br from-emerald-50 to-white px-3.5 py-3 dark:border-gray-700 dark:from-emerald-500/10 dark:to-gray-900">
+              <h3 class="text-sm font-bold text-gray-900 dark:text-white">Laporan Laba Terealisasi</h3>
+              <p class="mt-0.5 text-[10px] text-gray-500 dark:text-gray-400">{{ periodLabel }}</p>
+            </div>
+
+            <div v-if="realizedLoading && !realized" class="flex items-center justify-center py-10">
+              <div class="h-8 w-8 animate-spin rounded-full border-4 border-emerald-500 border-t-transparent"></div>
+            </div>
+            <div v-else-if="realizedError" class="p-4">
+              <p class="text-sm text-red-600 dark:text-red-400">{{ realizedError }}</p>
+              <button class="mt-2 rounded-lg border border-red-300 px-3 py-1.5 text-xs font-medium text-red-600 dark:border-red-500/40 dark:text-red-400" @click="fetchRealized">Coba Lagi</button>
+            </div>
+            <div v-else-if="realized" class="space-y-3 px-3.5 py-3">
+              <!-- Akrual -->
+              <div>
+                <p class="mb-1 text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Penjualan Periode (Akrual)</p>
+                <div class="flex justify-between py-1 text-xs">
+                  <span class="text-gray-600 dark:text-gray-300">Pendapatan bersih</span>
+                  <span class="font-semibold tabular-nums text-gray-900 dark:text-white">{{ formatCurrency(realized.net_sales) }}</span>
+                </div>
+                <div class="flex justify-between py-1 text-xs">
+                  <span class="text-gray-600 dark:text-gray-300">HPP bersih</span>
+                  <span class="font-semibold tabular-nums text-gray-900 dark:text-white">{{ formatCurrency(realized.net_cogs) }}</span>
+                </div>
+                <div class="mt-1 flex justify-between border-t border-gray-200 py-1.5 text-xs dark:border-gray-700">
+                  <span class="font-bold text-gray-800 dark:text-gray-200">Laba kotor akrual</span>
+                  <span class="font-extrabold tabular-nums" :class="realized.accrual_profit < 0 ? 'text-red-600 dark:text-red-400' : 'text-gray-900 dark:text-white'">{{ formatCurrency(realized.accrual_profit) }}</span>
+                </div>
+              </div>
+
+              <!-- Realisasi cohort -->
+              <div class="rounded-xl bg-gray-50 p-2.5 dark:bg-white/[0.03]">
+                <p class="mb-1 text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Realisasi atas Penjualan Periode</p>
+                <div class="flex justify-between py-1 text-xs">
+                  <span class="text-emerald-700 dark:text-emerald-400">Sudah dibayar (terealisasi)</span>
+                  <span class="font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">{{ formatCurrency(realized.realized_from_period) }}</span>
+                </div>
+                <div class="flex justify-between py-1 text-xs">
+                  <span class="text-amber-700 dark:text-amber-400">Tertahan (piutang)</span>
+                  <span class="font-semibold tabular-nums text-amber-700 dark:text-amber-400">{{ formatCurrency(realized.unrealized_from_period) }}</span>
+                </div>
+                <div class="flex justify-between py-1 text-xs">
+                  <span class="text-gray-500 dark:text-gray-400">Tingkat realisasi</span>
+                  <span class="tabular-nums text-gray-500 dark:text-gray-400">{{ realized.realization_rate.toFixed(1) }}%</span>
+                </div>
+              </div>
+
+              <!-- Kas laba masuk -->
+              <div>
+                <p class="mb-1 text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Kas Laba Masuk Periode Ini</p>
+                <div class="flex justify-between py-1 text-xs">
+                  <span class="text-gray-600 dark:text-gray-300">Kas pembayaran diterima</span>
+                  <span class="font-semibold tabular-nums text-gray-900 dark:text-white">{{ formatCurrency(realized.cash_received) }}</span>
+                </div>
+                <div class="mt-1 flex justify-between rounded-lg px-2.5 py-2 text-sm" :class="realized.cash_realized_profit < 0 ? 'bg-red-50 dark:bg-red-500/10' : 'bg-emerald-50 dark:bg-emerald-500/10'">
+                  <span class="font-extrabold" :class="realized.cash_realized_profit < 0 ? 'text-red-700 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'">Laba terealisasi (kas)</span>
+                  <span class="font-extrabold tabular-nums" :class="realized.cash_realized_profit < 0 ? 'text-red-700 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'">{{ formatCurrency(realized.cash_realized_profit) }}</span>
+                </div>
+                <p class="mt-1.5 text-[10px] leading-relaxed text-gray-400 dark:text-gray-500">
+                  Termasuk pelunasan penjualan periode sebelumnya. Berbeda dari realisasi atas penjualan periode (cohort) di atas.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div
+            v-else-if="tab === 'receivables'"
+            class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900"
+          >
+            <div class="border-b border-gray-200 bg-gradient-to-br from-rose-50 to-white px-3.5 py-3 dark:border-gray-700 dark:from-rose-500/10 dark:to-gray-900">
+              <h3 class="text-sm font-bold text-gray-900 dark:text-white">Laporan Piutang</h3>
+              <p class="mt-0.5 text-[10px] text-gray-500 dark:text-gray-400">Per {{ formatDateShort(receivables?.as_of_date || periodEnd) }}</p>
+            </div>
+
+            <div v-if="receivablesLoading && !receivables" class="flex items-center justify-center py-10">
+              <div class="h-8 w-8 animate-spin rounded-full border-4 border-rose-500 border-t-transparent"></div>
+            </div>
+            <div v-else-if="receivablesError" class="p-4">
+              <p class="text-sm text-red-600 dark:text-red-400">{{ receivablesError }}</p>
+              <button class="mt-2 rounded-lg border border-red-300 px-3 py-1.5 text-xs font-medium text-red-600 dark:border-red-500/40 dark:text-red-400" @click="fetchReceivables">Coba Lagi</button>
+            </div>
+            <div v-else-if="receivables" class="px-3.5 py-3">
+              <!-- Mutasi piutang periode -->
+              <div v-if="receivables.movement" class="mb-3 rounded-xl border border-gray-200 p-3 dark:border-gray-700">
+                <p class="mb-2 text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                  Mutasi Piutang · {{ formatDateShort(receivables.movement.period_start) }} – {{ formatDateShort(receivables.movement.period_end) }}
+                </p>
+                <div class="flex justify-between py-1 text-xs">
+                  <span class="text-gray-600 dark:text-gray-300">Piutang awal</span>
+                  <span class="font-semibold tabular-nums text-gray-900 dark:text-white">{{ formatCurrency(receivables.movement.opening_balance) }}</span>
+                </div>
+                <div class="flex justify-between py-1 text-xs">
+                  <span class="text-gray-600 dark:text-gray-300">+ Penjualan kredit</span>
+                  <span class="font-semibold tabular-nums text-gray-900 dark:text-white">{{ formatCurrency(receivables.movement.new_receivables) }}</span>
+                </div>
+                <div class="flex justify-between py-1 text-xs">
+                  <span class="text-emerald-700 dark:text-emerald-400">− Pembayaran diterima</span>
+                  <span class="font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">{{ formatCurrency(receivables.movement.payments_received) }}</span>
+                </div>
+                <div v-if="receivables.movement.returns > 0" class="flex justify-between py-1 text-xs">
+                  <span class="text-emerald-700 dark:text-emerald-400">− Retur penjualan</span>
+                  <span class="font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">{{ formatCurrency(receivables.movement.returns) }}</span>
+                </div>
+                <div class="mt-1 flex justify-between rounded-lg bg-rose-50 px-2.5 py-2 text-sm dark:bg-rose-500/10">
+                  <span class="font-extrabold text-rose-700 dark:text-rose-400">= Sisa piutang akhir</span>
+                  <span class="font-extrabold tabular-nums text-rose-700 dark:text-rose-400">{{ formatCurrency(receivables.movement.closing_balance) }}</span>
+                </div>
+              </div>
+
+              <!-- Ringkasan -->
+              <div class="mb-3 flex items-end justify-between rounded-xl bg-rose-50 px-3 py-2.5 dark:bg-rose-500/10">
+                <div>
+                  <p class="text-[10px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">Total Piutang</p>
+                  <p class="mt-0.5 text-lg font-black leading-none text-rose-700 dark:text-rose-300">{{ formatCurrency(receivables.grand_total) }}</p>
+                </div>
+                <p class="text-[11px] font-semibold text-rose-600 dark:text-rose-400">{{ receivables.customer_count }} pelanggan</p>
+              </div>
+
+              <!-- Umur piutang -->
+              <div class="grid grid-cols-2 gap-2">
+                <div class="rounded-lg border border-emerald-200 bg-emerald-50/60 px-2.5 py-2 dark:border-emerald-500/30 dark:bg-emerald-500/10">
+                  <p class="text-[9px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">0–3 bulan</p>
+                  <p class="mt-0.5 text-xs font-bold tabular-nums text-gray-900 dark:text-white">{{ formatCurrency(receivables.total_current) }}</p>
+                </div>
+                <div class="rounded-lg border border-amber-200 bg-amber-50/60 px-2.5 py-2 dark:border-amber-500/30 dark:bg-amber-500/10">
+                  <p class="text-[9px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">3–6 bulan</p>
+                  <p class="mt-0.5 text-xs font-bold tabular-nums text-gray-900 dark:text-white">{{ formatCurrency(receivables.total_3_6) }}</p>
+                </div>
+                <div class="rounded-lg border border-orange-200 bg-orange-50/60 px-2.5 py-2 dark:border-orange-500/30 dark:bg-orange-500/10">
+                  <p class="text-[9px] font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400">6 bln–1 thn</p>
+                  <p class="mt-0.5 text-xs font-bold tabular-nums text-gray-900 dark:text-white">{{ formatCurrency(receivables.total_6_12) }}</p>
+                </div>
+                <div class="rounded-lg border border-rose-200 bg-rose-50/60 px-2.5 py-2 dark:border-rose-500/30 dark:bg-rose-500/10">
+                  <p class="text-[9px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">&gt;1 tahun</p>
+                  <p class="mt-0.5 text-xs font-bold tabular-nums text-gray-900 dark:text-white">{{ formatCurrency(receivables.total_over1year) }}</p>
+                </div>
+              </div>
+
+              <!-- Rincian per pelanggan -->
+              <p class="mb-1 mt-3 text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Rincian per Pelanggan</p>
+              <div class="max-h-[420px] overflow-y-auto rounded-lg border border-gray-200 dark:border-gray-700">
+                <table class="w-full text-xs">
+                  <thead class="sticky top-0 bg-gray-50 dark:bg-gray-800">
+                    <tr class="text-[9px] uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                      <th class="px-2.5 py-2 text-left font-bold">Pelanggan</th>
+                      <th class="px-2.5 py-2 text-right font-bold">Total</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
+                    <tr
+                      v-for="row in receivables.rows"
+                      :key="row.customer_id || row.customer_name"
+                      class="hover:bg-gray-50 dark:hover:bg-white/[0.02]"
+                      :class="row.customer_id ? 'cursor-pointer' : ''"
+                      @click="openCustomerInvoice(row)"
+                    >
+                      <td class="px-2.5 py-2">
+                        <p class="font-semibold text-gray-900 dark:text-white">{{ row.customer_name }}</p>
+                        <p class="text-[10px] text-gray-400 dark:text-gray-500">{{ row.kecamatan }} · sejak {{ formatDateShort(row.oldest_date) }}</p>
+                      </td>
+                      <td class="whitespace-nowrap px-2.5 py-2 text-right font-semibold tabular-nums text-rose-600 dark:text-rose-400">{{ formatCurrency(row.total) }}</td>
+                    </tr>
+                    <tr v-if="receivables.rows.length === 0">
+                      <td colspan="2" class="px-2.5 py-6 text-center text-gray-400 dark:text-gray-500">Tidak ada piutang. Semua tagihan lunas 🎉</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div
+            v-else-if="tab === 'trend'"
+            class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900"
+          >
+            <div class="border-b border-gray-200 bg-gradient-to-br from-blue-50 to-white px-3.5 py-3 dark:border-gray-700 dark:from-blue-500/10 dark:to-gray-900">
+              <h3 class="text-sm font-bold text-gray-900 dark:text-white">Analitik Tren Keuangan</h3>
+              <p class="mt-0.5 text-[10px] text-gray-500 dark:text-gray-400">Tren bulanan &amp; perbandingan periode</p>
+            </div>
+
+            <div v-if="trendLoading && !trend" class="flex items-center justify-center py-10">
+              <div class="h-8 w-8 animate-spin rounded-full border-4 border-blue-500 border-t-transparent"></div>
+            </div>
+            <div v-else-if="trendError" class="p-4">
+              <p class="text-sm text-red-600 dark:text-red-400">{{ trendError }}</p>
+              <button class="mt-2 rounded-lg border border-red-300 px-3 py-1.5 text-xs font-medium text-red-600 dark:border-red-500/40 dark:text-red-400" @click="fetchTrend">Coba Lagi</button>
+            </div>
+            <div v-else-if="trend" class="space-y-4 px-3.5 py-3">
+              <!-- Grafik tren -->
+              <div>
+                <p class="mb-1 text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Tren 12 Bulan</p>
+                <VueApexCharts type="area" height="240" :options="trendChartOptions" :series="trendSeries" />
+              </div>
+
+              <!-- Perbandingan periode -->
+              <div>
+                <p class="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Perbandingan Periode</p>
+                <div class="mb-2 grid grid-cols-2 gap-2 text-[10px]">
+                  <div class="rounded-lg border border-blue-200 bg-blue-50/60 px-2.5 py-2 dark:border-blue-500/30 dark:bg-blue-500/10">
+                    <p class="font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Periode ini</p>
+                    <p class="mt-0.5 font-semibold tabular-nums text-gray-800 dark:text-gray-200">{{ formatDateShort(trend.comparison.current_start) }} – {{ formatDateShort(trend.comparison.current_end) }}</p>
+                  </div>
+                  <div class="rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-2 dark:border-gray-700 dark:bg-white/[0.03]">
+                    <p class="font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Pembanding</p>
+                    <p class="mt-0.5 font-semibold tabular-nums text-gray-800 dark:text-gray-200">{{ formatDateShort(trend.comparison.previous_start) }} – {{ formatDateShort(trend.comparison.previous_end) }}</p>
+                  </div>
+                </div>
+
+                <div class="overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700">
+                  <table class="w-full text-xs">
+                    <thead class="bg-gray-50 dark:bg-gray-800">
+                      <tr class="text-[9px] uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                        <th class="px-3 py-2 text-left font-bold">Pos</th>
+                        <th class="px-3 py-2 text-right font-bold">Periode ini</th>
+                        <th class="px-3 py-2 text-right font-bold">Pembanding</th>
+                        <th class="px-3 py-2 text-right font-bold">Selisih</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
+                      <tr>
+                        <td class="px-3 py-2 font-semibold text-gray-700 dark:text-gray-200">Pendapatan</td>
+                        <td class="whitespace-nowrap px-3 py-2 text-right font-semibold tabular-nums text-gray-900 dark:text-white">{{ formatCurrency(trend.comparison.current.revenue) }}</td>
+                        <td class="whitespace-nowrap px-3 py-2 text-right tabular-nums text-gray-500 dark:text-gray-400">{{ formatCurrency(trend.comparison.previous.revenue) }}</td>
+                        <td class="whitespace-nowrap px-3 py-2 text-right font-bold tabular-nums" :class="deltaClass(trend.comparison.revenue_delta)">
+                          {{ deltaLabel(trend.comparison.revenue_delta) }}
+                          <span class="ml-1 text-[10px] font-semibold">({{ pctLabel(trend.comparison.revenue_delta_pct) }})</span>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td class="px-3 py-2 font-semibold text-gray-700 dark:text-gray-200">Beban</td>
+                        <td class="whitespace-nowrap px-3 py-2 text-right font-semibold tabular-nums text-gray-900 dark:text-white">{{ formatCurrency(trend.comparison.current.expenses) }}</td>
+                        <td class="whitespace-nowrap px-3 py-2 text-right tabular-nums text-gray-500 dark:text-gray-400">{{ formatCurrency(trend.comparison.previous.expenses) }}</td>
+                        <td class="whitespace-nowrap px-3 py-2 text-right font-bold tabular-nums" :class="deltaClass(-trend.comparison.expenses_delta)">
+                          {{ deltaLabel(trend.comparison.expenses_delta) }}
+                          <span class="ml-1 text-[10px] font-semibold">({{ pctLabel(trend.comparison.expenses_delta_pct) }})</span>
+                        </td>
+                      </tr>
+                      <tr class="bg-gray-50/60 dark:bg-white/[0.02]">
+                        <td class="px-3 py-2 font-extrabold text-gray-900 dark:text-white">Laba bersih</td>
+                        <td class="whitespace-nowrap px-3 py-2 text-right font-extrabold tabular-nums" :class="trend.comparison.current.net_profit < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'">{{ formatCurrency(trend.comparison.current.net_profit) }}</td>
+                        <td class="whitespace-nowrap px-3 py-2 text-right tabular-nums text-gray-500 dark:text-gray-400">{{ formatCurrency(trend.comparison.previous.net_profit) }}</td>
+                        <td class="whitespace-nowrap px-3 py-2 text-right font-bold tabular-nums" :class="deltaClass(trend.comparison.net_profit_delta)">
+                          {{ deltaLabel(trend.comparison.net_profit_delta) }}
+                          <span class="ml-1 text-[10px] font-semibold">({{ pctLabel(trend.comparison.net_profit_delta_pct) }})</span>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p class="mt-1.5 text-[10px] leading-relaxed text-gray-400 dark:text-gray-500">
+                  Pembanding = rentang sama panjang tepat sebelum periode terpilih. Persentase “—” berarti pembanding nol.
+                </p>
+              </div>
+
+              <!-- Rincian bulanan -->
+              <div>
+                <p class="mb-1 text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Rincian Bulanan</p>
+                <div class="max-h-[320px] overflow-y-auto rounded-lg border border-gray-200 dark:border-gray-700">
+                  <table class="w-full text-xs">
+                    <thead class="sticky top-0 bg-gray-50 dark:bg-gray-800">
+                      <tr class="text-[9px] uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                        <th class="px-3 py-2 text-left font-bold">Bulan</th>
+                        <th class="px-3 py-2 text-right font-bold">Pendapatan</th>
+                        <th class="px-3 py-2 text-right font-bold">Beban</th>
+                        <th class="px-3 py-2 text-right font-bold">Laba bersih</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
+                      <tr v-for="p in [...trend.points].reverse()" :key="p.month" class="hover:bg-gray-50 dark:hover:bg-white/[0.02]">
+                        <td class="whitespace-nowrap px-3 py-2 font-semibold text-gray-700 dark:text-gray-200">{{ trendMonthLabel(p.month) }}</td>
+                        <td class="whitespace-nowrap px-3 py-2 text-right tabular-nums text-gray-700 dark:text-gray-300">{{ formatCurrency(p.revenue) }}</td>
+                        <td class="whitespace-nowrap px-3 py-2 text-right tabular-nums text-gray-700 dark:text-gray-300">{{ formatCurrency(p.expenses) }}</td>
+                        <td class="whitespace-nowrap px-3 py-2 text-right font-bold tabular-nums" :class="p.net_profit < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'">{{ formatCurrency(p.net_profit) }}</td>
+                      </tr>
+                      <tr v-if="trend.points.length === 0">
+                        <td colspan="4" class="px-3 py-6 text-center text-gray-400 dark:text-gray-500">Belum ada jurnal posted pada rentang ini.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
           <EquityStatementCard
             v-else-if="tab === 'equity'"
             :statement="statements.equity_statement"
@@ -687,7 +1285,9 @@
             <p>
               Laporan disusun dari jurnal posted. Laba Rugi menghitung aktivitas pendapatan &amp; beban periode
               (jurnal penutup dikecualikan). Posisi Keuangan memakai saldo seluruh akun per akhir periode,
-              dengan laba yang belum ditutup disajikan sebagai bagian ekuitas.
+              dengan laba yang belum ditutup disajikan sebagai bagian ekuitas. Tren Keuangan merangkum 12 bulan
+              terakhir &amp; membandingkan periode terpilih dengan rentang sama panjang sebelumnya. Laba
+              Terealisasi &amp; Piutang dihitung dari data penjualan dan pembayaran (bukan jurnal).
             </p>
           </div>
         </template>
@@ -731,6 +1331,28 @@
           >
             {{ preset.label }}
           </button>
+        </div>
+
+        <!-- Pilih bulan & tahun -->
+        <div class="mb-3 grid grid-cols-2 gap-2">
+          <div>
+            <label class="mb-1 block text-[11px] font-medium text-gray-500 dark:text-gray-400">Bulan</label>
+            <SelectField
+              v-model="tempMonth"
+              :options="monthOptions"
+              title="Pilih Bulan"
+              button-class="flex w-full items-center justify-between rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+            />
+          </div>
+          <div>
+            <label class="mb-1 block text-[11px] font-medium text-gray-500 dark:text-gray-400">Tahun</label>
+            <SelectField
+              v-model="tempYear"
+              :options="yearOptions"
+              title="Pilih Tahun"
+              button-class="flex w-full items-center justify-between rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+            />
+          </div>
         </div>
 
         <div class="space-y-3">
@@ -779,6 +1401,8 @@ import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import DateField from '@/components/common/DateField.vue'
 import DateRangeField from '@/components/common/DateRangeField.vue'
+import SelectField from '@/components/common/SelectField.vue'
+import VueApexCharts from 'vue3-apexcharts'
 import IncomeStatementCard from '@/components/finance/statements/IncomeStatementCard.vue'
 import EquityStatementCard from '@/components/finance/statements/EquityStatementCard.vue'
 import PositionStatementCard from '@/components/finance/statements/PositionStatementCard.vue'
@@ -788,7 +1412,14 @@ import { useToast } from '@/composables/useToast'
 import { useAutoNavigationStack } from '@/composables/useAutoNavigationStack'
 import { useFinancialStatementPdf } from '@/composables/useFinancialStatementPdf'
 import { localDateStr, localTodayStr } from '@/utils/date'
-import type { FinancialStatements, StatementAccountRow } from '@/types/database'
+import type {
+  FinancialStatements,
+  StatementAccountRow,
+  RealizedProfitStatement,
+  ReceivablesStatement,
+  ReceivableCustomerRow,
+  FinancialTrend,
+} from '@/types/database'
 
 const router = useRouter()
 const store = useFinanceStore()
@@ -796,15 +1427,27 @@ const settingsStore = useStoreSettingsStore()
 const toast = useToast()
 const { generatePdfBlob, sharePdf } = useFinancialStatementPdf()
 
-type TabKey = 'income' | 'equity' | 'position'
+type TabKey = 'income' | 'realized' | 'receivables' | 'trend' | 'equity' | 'position'
 
 const tabs: Array<{ key: TabKey; short: string; label: string }> = [
   { key: 'income', short: 'Laba Rugi', label: 'Laporan Laba Rugi' },
+  { key: 'realized', short: 'Realisasi', label: 'Laporan Laba Terealisasi' },
+  { key: 'receivables', short: 'Piutang', label: 'Laporan Piutang' },
+  { key: 'trend', short: 'Tren', label: 'Analitik Tren Keuangan' },
   { key: 'equity', short: 'Ekuitas', label: 'Laporan Perubahan Ekuitas' },
   { key: 'position', short: 'Posisi', label: 'Laporan Posisi Keuangan' },
 ]
 
 const tab = ref<TabKey>('income')
+
+// Laporan terealisasi, piutang, dan tren dihitung dari data penjualan,
+// pembayaran, dan jurnal (bukan paket laporan inti), jadi dimuat saat tab
+// dipilih pertama kali.
+watch(tab, (t) => {
+  if (t === 'realized' && !realized.value && !realizedLoading.value) fetchRealized()
+  if (t === 'receivables' && !receivables.value && !receivablesLoading.value) fetchReceivables()
+  if (t === 'trend' && !trend.value && !trendLoading.value) fetchTrend()
+})
 
 const statements = ref<FinancialStatements | null>(null)
 const loading = ref(false)
@@ -823,6 +1466,50 @@ const periodPresets = [
   { key: 'lastMonth', label: 'Bulan Lalu' },
   { key: 'thisYear', label: 'Tahun Ini' },
 ]
+
+// ------------------------------------------------------------
+// Pilih bulan & tahun (rentang satu bulan penuh)
+// ------------------------------------------------------------
+const monthNames = [
+  'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+  'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+]
+const monthOptions = monthNames.map((label, i) => ({ label, value: i + 1 }))
+
+const currentYear = new Date().getFullYear()
+const yearOptions = computed(() => {
+  const years: number[] = []
+  for (let y = currentYear; y >= currentYear - 10; y--) years.push(y)
+  const sel = Number(periodStart.value.slice(0, 4))
+  if (sel && !years.includes(sel)) years.push(sel)
+  return years.sort((a, b) => b - a).map((y) => ({ label: String(y), value: y }))
+})
+
+/** Rentang [awal, akhir] untuk satu bulan penuh. */
+const monthRange = (year: number, month: number): [string, string] => [
+  localDateStr(new Date(year, month - 1, 1)),
+  localDateStr(new Date(year, month, 0)),
+]
+
+const selectedMonth = computed({
+  get: () => Number(periodStart.value.slice(5, 7)) || new Date().getMonth() + 1,
+  set: (v) => {
+    const year = Number(periodStart.value.slice(0, 4)) || currentYear
+    const [s, e] = monthRange(year, Number(v))
+    periodStart.value = s
+    periodEnd.value = e
+  },
+})
+
+const selectedYear = computed({
+  get: () => Number(periodStart.value.slice(0, 4)) || currentYear,
+  set: (v) => {
+    const month = Number(periodStart.value.slice(5, 7)) || 1
+    const [s, e] = monthRange(Number(v), month)
+    periodStart.value = s
+    periodEnd.value = e
+  },
+})
 
 const presetRange = (key: string): [string, string] | null => {
   const now = new Date()
@@ -871,14 +1558,40 @@ const showPeriodModal = ref(false)
 const tempStart = ref('')
 const tempEnd = ref('')
 const tempPreset = ref('')
+const tempMonth = ref(1)
+const tempYear = ref(currentYear)
+const tempSyncing = ref(false)
 useAutoNavigationStack(showPeriodModal, 'financial-statements-period-sheet')
 
 const openPeriodModal = () => {
+  // Jangan biarkan sinkronisasi bulan/tahun menimpa rentang yang sedang aktif
+  // (mis. preset "Bulan Ini" = 1 s/d hari ini) hanya karena sheet dibuka.
+  tempSyncing.value = true
   tempStart.value = periodStart.value
   tempEnd.value = periodEnd.value
   tempPreset.value = activePreset.value
+  tempMonth.value = Number(periodStart.value.slice(5, 7)) || new Date().getMonth() + 1
+  tempYear.value = Number(periodStart.value.slice(0, 4)) || currentYear
+  tempSyncing.value = false
   showPeriodModal.value = true
 }
+
+// Pilih bulan/tahun di sheet → set rentang satu bulan penuh (nilai sementara).
+// flush 'sync' supaya guard tempSyncing bekerja saat sheet dibuka.
+watch(
+  [tempMonth, tempYear],
+  ([m, y]) => {
+    if (tempSyncing.value) return
+    const month = Number(m)
+    const year = Number(y)
+    if (!month || month < 1 || month > 12 || !year) return
+    const [s, e] = monthRange(year, month)
+    tempStart.value = s
+    tempEnd.value = e
+    tempPreset.value = ''
+  },
+  { flush: 'sync' }
+)
 
 const applyPresetToTemp = (key: string) => {
   const range = presetRange(key)
@@ -886,6 +1599,10 @@ const applyPresetToTemp = (key: string) => {
   tempPreset.value = key
   tempStart.value = range[0]
   tempEnd.value = range[1]
+  tempSyncing.value = true
+  tempMonth.value = Number(range[0].slice(5, 7)) || 1
+  tempYear.value = Number(range[0].slice(0, 4)) || currentYear
+  tempSyncing.value = false
 }
 
 const applyPeriodFilter = () => {
@@ -917,6 +1634,10 @@ watch([periodStart, periodEnd], () => {
   periodTimer = setTimeout(() => {
     periodTimer = null
     fetchData()
+    // Muat ulang laporan turunan bila sudah pernah dibuka.
+    if (realized.value) fetchRealized()
+    if (receivables.value) fetchReceivables()
+    if (trend.value) fetchTrend()
   }, 150)
 })
 
@@ -950,16 +1671,149 @@ const income = computed(() => statements.value!.income_statement)
 const equity = computed(() => statements.value!.equity_statement)
 const position = computed(() => statements.value!.position_statement)
 
+// Laporan Laba Terealisasi dimuat terpisah (query penjualan & pembayaran).
+const realized = ref<RealizedProfitStatement | null>(null)
+const realizedLoading = ref(false)
+const realizedError = ref<string | null>(null)
+let realizedSeq = 0
+
+const fetchRealized = async () => {
+  if (!periodStart.value || !periodEnd.value) return
+  const seq = ++realizedSeq
+  realizedLoading.value = true
+  realizedError.value = null
+  try {
+    const result = await store.getRealizedProfitStatement(periodStart.value, periodEnd.value)
+    if (seq !== realizedSeq) return
+    realized.value = result
+  } catch (e: unknown) {
+    if (seq !== realizedSeq) return
+    realizedError.value = e instanceof Error ? e.message : 'Gagal menyusun laporan laba terealisasi.'
+  } finally {
+    if (seq === realizedSeq) realizedLoading.value = false
+  }
+}
+
+// Laporan Piutang: mutasi periode (awal → akhir) + aging per akhir periode.
+const receivables = ref<ReceivablesStatement | null>(null)
+const receivablesLoading = ref(false)
+const receivablesError = ref<string | null>(null)
+let receivablesSeq = 0
+
+const fetchReceivables = async () => {
+  if (!periodStart.value || !periodEnd.value) return
+  const seq = ++receivablesSeq
+  receivablesLoading.value = true
+  receivablesError.value = null
+  try {
+    const result = await store.getReceivablesStatement(periodStart.value, periodEnd.value)
+    if (seq !== receivablesSeq) return
+    receivables.value = result
+  } catch (e: unknown) {
+    if (seq !== receivablesSeq) return
+    receivablesError.value = e instanceof Error ? e.message : 'Gagal menyusun laporan piutang.'
+  } finally {
+    if (seq === receivablesSeq) receivablesLoading.value = false
+  }
+}
+
+/** Buka invoice pelanggan (grouped by kecamatan) dari baris piutang. */
+const openCustomerInvoice = (row: ReceivableCustomerRow) => {
+  if (!row.customer_id) return
+  const kec = row.kecamatan && row.kecamatan !== '-' ? row.kecamatan : 'Lainnya'
+  router.push(`/customer-invoices/${encodeURIComponent(kec)}/${row.customer_id}`)
+}
+
+// Analitik tren keuangan: titik bulanan + perbandingan periode.
+const trend = ref<FinancialTrend | null>(null)
+const trendLoading = ref(false)
+const trendError = ref<string | null>(null)
+let trendSeq = 0
+
+const fetchTrend = async () => {
+  if (!periodStart.value || !periodEnd.value) return
+  const seq = ++trendSeq
+  trendLoading.value = true
+  trendError.value = null
+  try {
+    const result = await store.getFinancialTrend(periodStart.value, periodEnd.value, 12)
+    if (seq !== trendSeq) return
+    trend.value = result
+  } catch (e: unknown) {
+    if (seq !== trendSeq) return
+    trendError.value = e instanceof Error ? e.message : 'Gagal menyusun tren keuangan.'
+  } finally {
+    if (seq === trendSeq) trendLoading.value = false
+  }
+}
+
+// ---- Opsi grafik tren (ApexCharts) ----
+const trendMonthLabel = (month: string) => {
+  const [y, m] = month.split('-').map(Number)
+  return new Date(y, m - 1, 1).toLocaleDateString('id-ID', { month: 'short', year: '2-digit' })
+}
+
+const trendSeries = computed(() => [
+  { name: 'Pendapatan', data: (trend.value?.points || []).map((p) => Math.round(p.revenue)) },
+  { name: 'Beban', data: (trend.value?.points || []).map((p) => Math.round(p.expenses)) },
+  { name: 'Laba Bersih', data: (trend.value?.points || []).map((p) => Math.round(p.net_profit)) },
+])
+
+const trendChartOptions = computed(() => ({
+  colors: ['#2563eb', '#f59e0b', '#10b981'],
+  chart: { fontFamily: 'Outfit, sans-serif', type: 'area', toolbar: { show: false } },
+  dataLabels: { enabled: false },
+  stroke: { width: 2, curve: 'smooth' },
+  fill: {
+    type: 'gradient',
+    gradient: { shadeIntensity: 1, opacityFrom: 0.25, opacityTo: 0.02, stops: [0, 90, 100] },
+  },
+  legend: { position: 'top', horizontalAlign: 'left', fontSize: '11px' },
+  xaxis: {
+    categories: (trend.value?.points || []).map((p) => trendMonthLabel(p.month)),
+    axisBorder: { show: false },
+    axisTicks: { show: false },
+    labels: { style: { fontSize: '10px' } },
+  },
+  yaxis: {
+    labels: {
+      style: { fontSize: '10px' },
+      formatter: (v: number) =>
+        Math.abs(v) >= 1_000_000
+          ? `${(v / 1_000_000).toFixed(1)}jt`
+          : Math.abs(v) >= 1_000
+            ? `${(v / 1_000).toFixed(0)}rb`
+            : String(Math.round(v)),
+    },
+  },
+  grid: { borderColor: '#e5e7eb', strokeDashArray: 4 },
+  tooltip: {
+    theme: 'light',
+    y: { formatter: (v: number) => formatCurrency(v) },
+  },
+}))
+
+const deltaClass = (v: number) =>
+  v > 0 ? 'text-emerald-600 dark:text-emerald-400' : v < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-500 dark:text-slate-400'
+
+const deltaLabel = (v: number) => (v > 0 ? '+' : '') + formatNumber(v)
+
+const pctLabel = (p: number | null) =>
+  p === null ? '—' : `${p > 0 ? '+' : ''}${p.toFixed(1)}%`
+
 // ------------------------------------------------------------
 // Navigasi mobile: menu laporan -> halaman per laporan
 // ------------------------------------------------------------
-type MobileReport = 'income' | 'equity' | 'position' | 'notes'
+type MobileReport = 'income' | 'realized' | 'receivables' | 'trend' | 'equity' | 'position' | 'notes'
 
 const mobileScreen = ref<'menu' | 'report'>('menu')
 const mobileReport = ref<MobileReport>('income')
 
 const mobileReports: Array<{ key: MobileReport; title: string; desc: string }> = [
   { key: 'income', title: 'Laba Rugi', desc: 'Pendapatan, beban & laba bersih periode' },
+  { key: 'realized', title: 'Laba Terealisasi', desc: 'Laba akrual, terealisasi & kas masuk' },
+  { key: 'receivables', title: 'Piutang', desc: 'Piutang awal, pembayaran & sisa akhir' },
+  { key: 'trend', title: 'Tren Keuangan', desc: 'Perbandingan antar periode bulanan' },
   { key: 'equity', title: 'Perubahan Ekuitas', desc: 'Modal awal sampai modal akhir' },
   { key: 'position', title: 'Posisi Keuangan', desc: 'Aset, kewajiban & ekuitas' },
   { key: 'notes', title: 'Catatan Laporan', desc: 'Metode penyusunan & sumber data' },
@@ -971,6 +1825,9 @@ const mobileReportTitle = computed(
 
 const mobileSubtitle = computed(() => {
   if (mobileReport.value === 'income') return 'Pendapatan, beban & laba bersih'
+  if (mobileReport.value === 'realized') return 'Laba akrual, terealisasi & kas'
+  if (mobileReport.value === 'receivables') return 'Piutang awal, pembayaran & sisa akhir'
+  if (mobileReport.value === 'trend') return 'Tren & perbandingan periode'
   if (mobileReport.value === 'equity') return 'Modal awal sampai modal akhir'
   if (mobileReport.value === 'position') return 'Aset, kewajiban & ekuitas'
   return 'Cara membaca laporan'
@@ -979,6 +1836,9 @@ const mobileSubtitle = computed(() => {
 const openReport = (key: MobileReport) => {
   mobileReport.value = key
   mobileScreen.value = 'report'
+  if (key === 'realized' && !realized.value && !realizedLoading.value) fetchRealized()
+  if (key === 'receivables' && !receivables.value && !receivablesLoading.value) fetchReceivables()
+  if (key === 'trend' && !trend.value && !trendLoading.value) fetchTrend()
 }
 
 const backToMenu = () => {
@@ -987,12 +1847,6 @@ const backToMenu = () => {
 
 const amountClass = (value: number) =>
   value < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-white'
-
-const percent = (value: number) => {
-  const base = income.value.total_revenue
-  if (!base) return '-'
-  return (value / base * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + '%'
-}
 
 const endingUnclosed = computed(() => {
   const total = equity.value.ending_equity_accounts.reduce((sum, row) => sum + row.amount, 0)
@@ -1005,7 +1859,16 @@ const equityBalanced = computed(
 
 const tabNote = computed(() => {
   if (mobileReport.value === 'income') {
-    return 'Dihitung dari jurnal umum. Harga pokok dan penyusutan hanya muncul bila dicatat lewat Jurnal Umum. Kolom % terhadap total pendapatan. Ketuk akun untuk melihat buku besar.'
+    return 'Dihitung dari jurnal umum. Harga pokok dan penyusutan hanya muncul bila dicatat lewat Jurnal Umum. Ketuk akun untuk melihat buku besar.'
+  }
+  if (mobileReport.value === 'realized') {
+    return 'Akrual = laba dari penjualan yang terjadi di periode. Realisasi = bagian laba itu yang sudah dibayar pelanggan. Kas laba = laba dari pembayaran yang masuk selama periode, termasuk pelunasan periode sebelumnya.'
+  }
+  if (mobileReport.value === 'receivables') {
+    return 'Piutang awal + penjualan kredit − pembayaran diterima − retur = sisa akhir. Rincian per pelanggan dikelompokkan menurut umur tagihan. Ketuk pelanggan untuk membuka invoice dan riwayat pembayarannya.'
+  }
+  if (mobileReport.value === 'trend') {
+    return 'Tren 12 bulan terakhir dari jurnal posted (tanpa jurnal penutup). Pembanding periode = rentang sama panjang tepat sebelum periode terpilih.'
   }
   if (mobileReport.value === 'equity') {
     return 'Ekuitas awal + laba bersih − prive + setoran = ekuitas akhir. Ketuk akun untuk melihat buku besar.'
@@ -1044,12 +1907,37 @@ const handleShare = async () => {
   if (!statements.value || exporting.value) return
   exporting.value = true
   try {
+    // Pastikan laporan turunan tersedia agar ikut tercetak.
+    if (!realized.value) {
+      try {
+        await fetchRealized()
+      } catch {
+        /* gagal memuat → tetap cetak laporan inti */
+      }
+    }
+    if (!receivables.value) {
+      try {
+        await fetchReceivables()
+      } catch {
+        /* gagal memuat → tetap cetak laporan inti */
+      }
+    }
+    if (!trend.value) {
+      try {
+        await fetchTrend()
+      } catch {
+        /* gagal memuat → tetap cetak laporan inti */
+      }
+    }
     const blob = generatePdfBlob(statements.value, {
       storeName: settingsStore.storeName,
       storeAddress: settingsStore.storeAddress,
       storePhone: settingsStore.storePhone,
       periodStart: periodStart.value,
       periodEnd: periodEnd.value,
+      realized: realized.value,
+      receivables: receivables.value,
+      trend: trend.value,
     })
     const filename = `laporan-keuangan-${periodStart.value}_${periodEnd.value}.pdf`
     await sharePdf(blob, filename)

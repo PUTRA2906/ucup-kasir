@@ -271,7 +271,10 @@ export interface JournalLineInput {
 }
 
 export interface JournalInput {
+  /** Tanggal bisnis 'YYYY-MM-DD'. */
   entry_date: string
+  /** Jam posting 'HH:mm' (WIB). Kosong = jam posting saat ini. */
+  entry_time?: string | null
   description: string
   lines: JournalLineInput[]
 }
@@ -452,6 +455,148 @@ export interface FinancialStatements {
   equity_statement: EquityStatement
   position_statement: PositionStatement
   generated_at: string
+}
+
+/**
+ * Laporan Laba Terealisasi.
+ *
+ * Tiga sudut pandang laba dalam satu periode:
+ *  1. Akrual      — laba kotor dari seluruh penjualan yang terjadi di periode.
+ *  2. Realisasi   — bagian laba akrual itu yang sudah dibayar pelanggan
+ *                   (cohort penjualan periode); sisanya masih tertahan.
+ *  3. Kas laba    — laba dari uang pembayaran yang benar-benar masuk selama
+ *                   periode, termasuk pelunasan penjualan periode sebelumnya.
+ */
+export interface RealizedProfitStatement {
+  period_start: string
+  period_end: string
+  /** Laba kotor akrual penjualan periode (pendapatan bersih − HPP). */
+  accrual_profit: number
+  /** Pendapatan bersih penjualan periode (setelah diskon, retur, PPN inklusif). */
+  net_sales: number
+  /** HPP bersih penjualan periode (setelah HPP barang retur). */
+  net_cogs: number
+  /** Bagian laba akrual yang sudah terealisasi (dibayar pelanggan). */
+  realized_from_period: number
+  /** Bagian laba akrual yang masih tertahan di piutang. */
+  unrealized_from_period: number
+  /** Rasio realisasi = realized / accrual (0–100). */
+  realization_rate: number
+  /** Laba dari kas pembayaran yang masuk selama periode (cash basis). */
+  cash_realized_profit: number
+  /** Total kas pembayaran yang masuk selama periode. */
+  cash_received: number
+  /** Total transaksi penjualan (status selesai) dalam periode. */
+  transaction_count: number
+}
+
+/** Piutang satu pelanggan, dikelompokkan per umur tagihan. */
+export interface ReceivableCustomerRow {
+  customer_id: string
+  customer_name: string
+  kecamatan: string
+  /** 0–3 bulan (0–90 hari). */
+  current: number
+  /** 3–6 bulan (91–180 hari). */
+  days3_6: number
+  /** 6 bulan–1 tahun (181–365 hari). */
+  days6_12: number
+  /** > 1 tahun (>365 hari). */
+  over1year: number
+  total: number
+  /** Tanggal transaksi paling tua yang masih berpiutang. */
+  oldest_date: string
+}
+
+/**
+ * Mutasi piutang satu periode (rekonsiliasi saldo awal → saldo akhir).
+ *
+ *   sisa akhir = piutang awal + penjualan kredit − pembayaran diterima − retur
+ */
+export interface ReceivablesMovement {
+  period_start: string
+  period_end: string
+  /** Sisa piutang dari transaksi sebelum periode (per awal periode). */
+  opening_balance: number
+  /** Piutang baru dari penjualan kredit yang terjadi di periode. */
+  new_receivables: number
+  /** Pembayaran pelanggan yang diterima selama periode. */
+  payments_received: number
+  /** Retur penjualan periode yang mengurangi piutang. */
+  returns: number
+  /** Sisa piutang per akhir periode. */
+  closing_balance: number
+}
+
+/**
+ * Laporan Piutang (aging receivables) per tanggal acuan.
+ *
+ * Menjumlahkan sisa piutang (`remaining_amount > 0`) seluruh transaksi aktif
+ * per pelanggan, lalu mengelompokkannya menurut umur tagihan sejak tanggal
+ * transaksi. `as_of_date` adalah tanggal acuan (default: akhir periode).
+ */
+export interface ReceivablesStatement {
+  as_of_date: string
+  customer_count: number
+  /** Total piutang belum lunas. */
+  grand_total: number
+  total_current: number
+  total_3_6: number
+  total_6_12: number
+  total_over1year: number
+  /** Rincian per pelanggan, urut dari piutang terbesar. */
+  rows: ReceivableCustomerRow[]
+  /** Mutasi piutang periode (bila periode awal diberikan). */
+  movement?: ReceivablesMovement | null
+}
+
+// ============================================================
+// Analitik Tren Keuangan
+// ============================================================
+
+/** Satu titik tren keuangan bulanan. */
+export interface FinancialTrendPoint {
+  /** Bulan dalam format 'YYYY-MM'. */
+  month: string
+  revenue: number
+  expenses: number
+  net_profit: number
+}
+
+/** Total pendapatan/beban/laba satu periode. */
+export interface FinancialTrendTotals {
+  revenue: number
+  expenses: number
+  net_profit: number
+}
+
+/**
+ * Perbandingan periode sekarang vs periode sebelumnya (panjang sama,
+ * tepat sebelum periode sekarang).
+ */
+export interface FinancialTrendComparison {
+  current_start: string
+  current_end: string
+  previous_start: string
+  previous_end: string
+  current: FinancialTrendTotals
+  previous: FinancialTrendTotals
+  /** Perubahan absolut = sekarang − sebelumnya. */
+  revenue_delta: number
+  expenses_delta: number
+  net_profit_delta: number
+  /** Persentase perubahan; null bila pembanding 0. */
+  revenue_delta_pct: number | null
+  expenses_delta_pct: number | null
+  net_profit_delta_pct: number | null
+}
+
+/** Tren keuangan bulanan + perbandingan periode. */
+export interface FinancialTrend {
+  period_start: string
+  period_end: string
+  points: FinancialTrendPoint[]
+  comparison: FinancialTrendComparison
 }
 
 // ============================================================

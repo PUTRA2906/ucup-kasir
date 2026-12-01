@@ -144,6 +144,35 @@ export const salesReportService = {
       txMap.set(ip.item_id, (txMap.get(ip.item_id) || 0) + Number(ip.allocated_amount))
     })
 
+    // FIFO TOP-UP untuk data lama: pembayaran cicilan yang tercatat sebelum
+    // auto-alokasi tidak punya baris transaction_item_payments. Tambahkan
+    // selisih (paid_amount − total teralokasi) ke item tertua yang belum
+    // lunas, supaya laba riil langsung terealisasi saat uang masuk dan tidak
+    // menunggu transaksi lunas.
+    for (const t of txns) {
+      const txMap = paidByItemByTx.get(t.id) || new Map<string, number>()
+      const allocated = [...txMap.values()].reduce((s, v) => s + v, 0)
+      let unallocated = Number(t.paid_amount || 0) - allocated
+      if (unallocated <= 0.01) continue
+
+      const orderedItems = [...(t.items || [])].sort((a: any, b: any) => {
+        const ta = a.created_at ? String(a.created_at) : ''
+        const tb = b.created_at ? String(b.created_at) : ''
+        return ta < tb ? -1 : ta > tb ? 1 : 0
+      })
+      for (const item of orderedItems) {
+        if (unallocated <= 0.01) break
+        const subtotal = Number(item.subtotal || 0)
+        const alreadyPaid = txMap.get(item.id) || 0
+        const itemRemaining = subtotal - alreadyPaid
+        if (itemRemaining <= 0.01) continue
+        const topUp = Math.min(unallocated, itemRemaining)
+        txMap.set(item.id, alreadyPaid + topUp)
+        unallocated -= topUp
+      }
+      if (txMap.size > 0) paidByItemByTx.set(t.id, txMap)
+    }
+
     // Calculate summary dengan data retur + item payments
     const summary = this.calculateSummary(txns, returnData, paidByItemByTx)
 

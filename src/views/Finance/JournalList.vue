@@ -186,7 +186,7 @@
                 </span>
                 <span class="mt-1 block truncate font-semibold text-slate-700 dark:text-slate-300">{{ j.description }}</span>
                 <span class="mt-0.5 block text-[10px] text-slate-500 dark:text-slate-400">
-                  {{ formatDate(j.entry_date) }} • {{ journalLines(j).length }} baris
+                  {{ formatDate(j.entry_date) }}<template v-if="businessTimeFromIso(j.entry_date)"> · {{ businessTimeFromIso(j.entry_date) }}</template> • {{ journalLines(j).length }} baris
                 </span>
               </span>
               <span class="flex shrink-0 flex-col items-end gap-1">
@@ -260,6 +260,7 @@
                   Lihat Transaksi
                 </button>
                 <button
+                  v-if="!isSystemJournal(j)"
                   type="button"
                   :disabled="deletingId === j.id"
                   class="rounded-lg bg-rose-50 px-2.5 py-1 font-bold text-rose-600 active:scale-95 disabled:opacity-50 dark:bg-rose-500/10 dark:text-rose-400"
@@ -382,7 +383,10 @@
                 class="hover:bg-gray-50 dark:hover:bg-gray-800"
               >
                 <td class="px-4 py-3 font-mono text-xs font-bold text-blue-600 dark:text-blue-400">{{ j.journal_number }}</td>
-                <td class="px-4 py-3 text-xs text-gray-600 dark:text-gray-400">{{ formatDate(j.entry_date) }}</td>
+                <td class="px-4 py-3 text-xs text-gray-600 dark:text-gray-400">
+                  {{ formatDate(j.entry_date) }}
+                  <span v-if="businessTimeFromIso(j.entry_date)" class="ml-1 font-mono text-[10px] text-gray-400 dark:text-gray-500">{{ businessTimeFromIso(j.entry_date) }}</span>
+                </td>
                 <td class="px-4 py-3 text-xs font-medium text-gray-900 dark:text-white">{{ j.description }}</td>
                 <td class="px-4 py-3">
                   <span v-if="j.reference_type" class="rounded-lg px-2 py-0.5 text-[9px] font-bold uppercase" :class="getRefBadge(j.reference_type)">
@@ -398,6 +402,7 @@
                 </td>
                 <td class="px-4 py-3 text-right">
                   <button
+                    v-if="!isSystemJournal(j)"
                     @click="handleDelete(j)"
                     :disabled="deletingId === j.id"
                     class="rounded-lg p-2 text-red-600 transition hover:bg-red-50 disabled:opacity-50 dark:text-red-400 dark:hover:bg-red-500/15"
@@ -529,7 +534,7 @@ import { useFinanceStore } from '@/stores/finance'
 import { useAutoNavigationStack } from '@/composables/useAutoNavigationStack'
 import { useConfirm } from '@/composables/useConfirm'
 import { useToast } from '@/composables/useToast'
-import { businessDateFromIso, parseBusinessDate } from '@/utils/date'
+import { businessDateFromIso, businessTimeFromIso, parseBusinessDate } from '@/utils/date'
 import type { JournalEntry } from '@/types/database'
 
 const router = useRouter()
@@ -552,8 +557,33 @@ const reload = async () => {
   }
 }
 
+// Jurnal otomatis (transaksi, pembayaran, retur, payroll, tutup buku,
+// reklasifikasi laba, dsb.) tidak boleh dihapus langsung dari daftar jurnal —
+// server menolaknya agar buku besar tetap terikat ke dokumen sumber.
+// Hanya jurnal manual & penyesuaian yang bisa dihapus di sini.
+const isSystemJournal = (j: JournalEntry) => {
+  const ref = j.reference_type
+  return !!ref && ref !== 'manual' && ref !== 'adjusting'
+}
+
+// Jurnal penarikan laba ("Tarik Laba") butuh konfirmasi eksplisit karena
+// menghapusnya menaikkan kembali laba tersedia.
+const isWithdrawalJournal = (j: JournalEntry) => {
+  const ref = j.reference_type
+  return (!ref || ref === 'manual') &&
+    (j.description || '').trim().toLowerCase().startsWith('tarik laba')
+}
+
 const handleDelete = async (j: JournalEntry) => {
   if (deletingId.value) return
+
+  if (isSystemJournal(j)) {
+    toast.error(
+      'Tidak Bisa Dihapus',
+      'Jurnal ini dibuat otomatis dari dokumen sumber. Batalkan lewat dokumen asalnya agar buku besar tetap konsisten.'
+    )
+    return
+  }
 
   // Jurnal di periode tertutup tidak boleh dihapus
   try {
@@ -569,10 +599,13 @@ const handleDelete = async (j: JournalEntry) => {
     // Pengecekan gagal — biarkan server menolak bila perlu.
   }
 
+  const withdrawal = isWithdrawalJournal(j)
   const ok = await confirm({
-    title: 'Hapus Jurnal?',
-    message: `Jurnal ${j.journal_number} akan dihapus permanen dan tidak dapat dikembalikan.`,
-    confirmText: 'Ya, Hapus',
+    title: withdrawal ? 'Hapus Jurnal Penarikan Laba?' : 'Hapus Jurnal?',
+    message: withdrawal
+      ? `Jurnal ${j.journal_number} adalah penarikan laba. Menghapusnya akan MENAIKKAN kembali laba tersedia seolah penarikan tidak pernah terjadi. Lanjutkan?`
+      : `Jurnal ${j.journal_number} akan dihapus permanen dan tidak dapat dikembalikan.`,
+    confirmText: withdrawal ? 'Ya, Hapus Penarikan' : 'Ya, Hapus',
     cancelText: 'Batal',
     variant: 'danger',
   })
@@ -580,7 +613,7 @@ const handleDelete = async (j: JournalEntry) => {
 
   deletingId.value = j.id
   try {
-    await store.deleteJournal(j.id)
+    await store.deleteJournal(j.id, withdrawal)
     expandedIds.delete(j.id)
     toast.success('Berhasil!', 'Jurnal berhasil dihapus')
   } catch (e) {

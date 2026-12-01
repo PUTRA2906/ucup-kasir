@@ -196,6 +196,7 @@ import MobilePageHeader from '@/components/common/MobilePageHeader.vue'
 import { dailyBankServiceAdapter as dailyBankService } from '@/services'
 import type { BankTransaction, DailyBankSummary } from '@/services/dailyBank'
 import { useFinanceStore } from '@/stores/finance'
+import { parseBusinessDateTime } from '@/utils/date'
 
 const financeStore = useFinanceStore()
 const loading = ref(true)
@@ -248,7 +249,10 @@ const formatDate = (dateStr: string) => {
 }
 
 const formatDateTime = (dateStr: string) => {
-  const date = new Date(dateStr)
+  // `trx.time` berasal dari entry_date jurnal (tanggal bisnis + jam WIB apa
+  // adanya) — parse tanpa konversi zona.
+  const date = parseBusinessDateTime(dateStr)
+  if (!date) return dateStr
   return new Intl.DateTimeFormat('id-ID', {
     day: '2-digit',
     month: 'short',

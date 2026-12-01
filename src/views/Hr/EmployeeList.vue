@@ -15,6 +15,11 @@
       </template>
     </MobileScreenHeader>
 
+    <!-- Tab navigasi HR (mobile) -->
+    <div class="mb-3 mt-4">
+      <HrTabs active="employees" />
+    </div>
+
     <!-- Mobile: Ringkasan karyawan -->
     <section class="mt-4 rounded-3xl bg-blue-600 p-4 text-white shadow-md md:hidden">
       <div class="flex items-center justify-between">
@@ -275,6 +280,7 @@ import AdminLayout from '@/components/layout/AdminLayout.vue'
 import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
 import MobileScreenHeader from '@/components/mobile/MobileScreenHeader.vue'
 import SelectField from '@/components/common/SelectField.vue'
+import HrTabs from '@/components/hr/HrTabs.vue'
 import { useHrStore } from '@/stores/hr'
 
 const router = useRouter()

@@ -298,7 +298,10 @@
                 :key="i"
                 class="hover:bg-gray-50 dark:hover:bg-gray-800"
               >
-                <td class="px-4 py-3 text-xs text-gray-600 dark:text-gray-400">{{ formatDate(entry.entry_date) }}</td>
+                <td class="px-4 py-3 text-xs text-gray-600 dark:text-gray-400">
+                  {{ formatDate(entry.entry_date) }}
+                  <span v-if="formatTime(entry.entry_date)" class="ml-1 font-mono text-[10px] text-gray-400 dark:text-gray-500">{{ formatTime(entry.entry_date) }}</span>
+                </td>
                 <td class="px-4 py-3 text-xs font-medium text-gray-900 dark:text-white">
                   {{ entry.description }}
                   <span v-if="entry.reference_type" class="ml-1 rounded-lg px-1.5 py-0.5 text-[9px] font-bold uppercase" :class="getRefBadge(entry.reference_type)">
@@ -396,7 +399,7 @@ import SelectField from '@/components/common/SelectField.vue'
 import { useFinanceStore } from '@/stores/finance'
 import { useAutoNavigationStack } from '@/composables/useAutoNavigationStack'
 import type { Account, LedgerEntry } from '@/types/database'
-import { businessDateFromIso, parseBusinessDate } from '@/utils/date'
+import { businessDateFromIso, businessTimeFromIso, parseBusinessDate } from '@/utils/date'
 
 const router = useRouter()
 const route = useRoute()
@@ -632,11 +635,8 @@ const formatDateShort = (dateString: string) => {
   return d ? d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) : dateString
 }
 
-/** Jam jurnal — kosmetik saja (tanggal bisnis tetap dari businessDateFromIso). */
-const formatTime = (dateString: string) => {
-  const d = new Date(String(dateString).replace(' ', 'T'))
-  return isNaN(d.getTime()) ? '' : d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
-}
+/** Jam jurnal — dibaca literal (jam bisnis WIB), jangan konversi zona. */
+const formatTime = (dateString: string) => businessTimeFromIso(dateString)
 
 // Anti race-condition: ganti akun/Filter cepat → respons lama tidak menimpa baru
 let fetchSeq = 0

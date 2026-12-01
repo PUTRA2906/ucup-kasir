@@ -14,10 +14,16 @@ import type {
   RealisedProfitResult,
   TrialBalanceWorksheet,
   FinancialStatements,
+  RealizedProfitStatement,
+  ReceivablesStatement,
+  FinancialTrend,
+  FinancialTrendPoint,
+  FinancialTrendTotals,
 } from '@/types/database'
 import { buildFinancialStatements } from '@/lib/financialStatements'
 import { businessDayRangeIso } from '@/utils/date'
 import { requireCurrentStoreId } from '@/lib/currentStore'
+import { agingReceivablesService } from './agingReceivables'
 
 // ============================================================
 // Service: Finance (Supabase)
@@ -117,6 +123,7 @@ export const financeService = {
       p_entry_date: input.entry_date,
       p_description: input.description,
       p_lines: input.lines,
+      p_entry_time: input.entry_time || null,
     })
 
     if (error) throw error
@@ -131,11 +138,19 @@ export const financeService = {
     if (error) throw error
   },
 
-  async deleteJournal(id: string): Promise<void> {
-    const { error } = await supabase
-      .from('journal_entries')
-      .delete()
-      .eq('id', id)
+  /**
+   * Hapus jurnal dengan validasi server-side.
+   *
+   * `delete_journal` menolak penghapusan jurnal otomatis (penjualan,
+   * pembayaran, retur, payroll, tutup buku, reklasifikasi, dll.) agar buku
+   * besar tidak lepas dari dokumen sumber. Jurnal penarikan laba ("Tarik
+   * Laba") butuh konfirmasi eksplisit lewat `confirmWithdrawal`.
+   */
+  async deleteJournal(id: string, confirmWithdrawal = false): Promise<void> {
+    const { error } = await supabase.rpc('delete_journal', {
+      p_journal_id: id,
+      p_confirm_withdrawal: confirmWithdrawal,
+    })
 
     if (error) throw error
   },
@@ -389,6 +404,7 @@ export const financeService = {
       p_entry_date: input.entry_date,
       p_description: input.description,
       p_lines: input.lines,
+      p_entry_time: input.entry_time || null,
     })
 
     if (error) throw error
@@ -724,6 +740,300 @@ export const financeService = {
   },
 
   /**
+   * Laporan Laba Terealisasi untuk satu periode.
+   *
+   * Menyajikan tiga sudut pandang laba sekaligus:
+   *  1. Akrual      — laba kotor penjualan yang TERJADI di periode
+   *                   (pendapatan bersih − HPP bersih, termasuk retur & PPN).
+   *  2. Realisasi   — bagian laba akrual itu yang sudah dibayar pelanggan
+   *                   (cohort penjualan periode); sisanya masih tertahan.
+   *  3. Kas laba    — laba dari pembayaran yang MASUK selama periode, termasuk
+   *                   pelunasan penjualan periode sebelumnya (basis kas).
+   *
+   * Rumus laba per item sama dengan laporan penjualan:
+   *   laba item = (subtotal − diskon − retur) − (HPP − HPP retur)
+   *   terealisasi = laba item × min(terbayar / subtotal bersih, 1)
+   */
+  async getRealizedProfitStatement(
+    startDate: string,
+    endDate: string
+  ): Promise<RealizedProfitStatement> {
+    const start = businessDayRangeIso(startDate).start
+    const end = businessDayRangeIso(endDate).end
+
+    // ============================================================
+    // BAGIAN 1 — Penjualan yang terjadi di periode (akrual)
+    // ============================================================
+    const { data: cohortTx, error: cohortErr } = await supabase
+      .from('transactions')
+      .select(
+        `id, discount, paid_amount, tax_mode, tax_amount, created_at,
+         items:transaction_items(
+           id, product_id, quantity, subtotal, created_at,
+           product:v_products(price_buy),
+           allocations:transaction_item_payments(allocated_amount)
+         )`
+      )
+      .neq('status', 'batal')
+      .gte('created_at', start)
+      .lt('created_at', end)
+      .order('created_at', { ascending: true })
+
+    if (cohortErr) throw cohortErr
+
+    const cohortList = (cohortTx || []) as any[]
+    const cohortIds = cohortList.map((t) => t.id)
+    const cohortReturns = await this.fetchReturnsByTx(cohortIds)
+
+    let accrualProfit = 0
+    let netSales = 0
+    let netCogs = 0
+    let cohortTotalProfit = 0
+    let cohortRealized = 0
+
+    for (const tx of cohortList) {
+      const items = tx.items || []
+      const txReturns = cohortReturns.get(tx.id) || []
+      const totals = this.computeNetSalesAndCogs(items, tx, txReturns)
+      netSales += totals.netSales
+      netCogs += totals.netCogs
+      accrualProfit += totals.netSales - totals.netCogs
+
+      // Realisasi kumulatif atas cohort ini: pakai SEMUA alokasi (semua waktu).
+      const paidByItem = new Map<string, number>()
+      let totalAllocated = 0
+      for (const item of items) {
+        const allocated = (item.allocations || []).reduce(
+          (s: number, a: any) => s + Number(a.allocated_amount || 0),
+          0
+        )
+        if (allocated > 0) paidByItem.set(item.id, allocated)
+        totalAllocated += allocated
+      }
+      this.applyLegacyFifoTopUp(items, paidByItem, Number(tx.paid_amount || 0), totalAllocated)
+
+      const r = computeRealizedProfit({
+        items,
+        returns: txReturns,
+        transactionDiscount: Number(tx.discount || 0),
+        paidByItem,
+      })
+      cohortTotalProfit += r.totalProfit
+      cohortRealized += r.realizedProfit
+    }
+
+    const realizationRatio =
+      cohortTotalProfit > 0 ? Math.min(Math.max(cohortRealized / cohortTotalProfit, 0), 1) : 0
+    const realizedFromPeriod = accrualProfit * realizationRatio
+    const unrealizedFromPeriod = accrualProfit - realizedFromPeriod
+    const realizationRate = realizationRatio * 100
+
+    // ============================================================
+    // BAGIAN 2 — Kas laba yang masuk di periode (basis kas)
+    // ============================================================
+    const { data: paymentsInPeriod, error: payErr } = await supabase
+      .from('transaction_payments')
+      .select('transaction_id, amount, payment_date')
+      .gte('payment_date', startDate)
+      .lte('payment_date', endDate)
+
+    if (payErr) throw payErr
+
+    const payments = (paymentsInPeriod || []) as any[]
+    const cashReceived = payments.reduce((s, p) => s + Number(p.amount || 0), 0)
+    const cashTxIds = [...new Set(payments.map((p) => p.transaction_id))]
+
+    let cashRealizedProfit = 0
+    if (cashTxIds.length > 0) {
+      const { data: cashTx, error: cashErr } = await supabase
+        .from('transactions')
+        .select(
+          `id, discount, paid_amount, created_at,
+           items:transaction_items(
+             id, product_id, quantity, subtotal, created_at,
+             product:v_products(price_buy),
+             allocations:transaction_item_payments(
+               item_id, allocated_amount,
+               payment:transaction_payments!inner(payment_date)
+             )
+           )`
+        )
+        .neq('status', 'batal')
+        .in('id', cashTxIds)
+
+      if (cashErr) throw cashErr
+
+      const cashList = (cashTx || []) as any[]
+      const cashReturns = await this.fetchReturnsByTx(cashTxIds)
+      const inPeriod = (d?: string | null) =>
+        !!d && d >= startDate && d <= endDate
+
+      for (const tx of cashList) {
+        const items = tx.items || []
+        const txReturns = cashReturns.get(tx.id) || []
+
+        // Alokasi yang jatuh di periode + akumulasi semua alokasi (untuk sisa item).
+        const paidByItem = new Map<string, number>()
+        const allPaidByItem = new Map<string, number>()
+        let inPeriodAllocated = 0
+        for (const item of items) {
+          for (const a of item.allocations || []) {
+            const amount = Number(a.allocated_amount || 0)
+            allPaidByItem.set(item.id, (allPaidByItem.get(item.id) || 0) + amount)
+            if (inPeriod(a.payment?.payment_date)) {
+              paidByItem.set(item.id, (paidByItem.get(item.id) || 0) + amount)
+              inPeriodAllocated += amount
+            }
+          }
+        }
+
+        // Uang yang benar-benar masuk untuk transaksi ini selama periode.
+        const paidInPeriod = payments
+          .filter((p) => p.transaction_id === tx.id)
+          .reduce((s, p) => s + Number(p.amount || 0), 0)
+
+        this.applyLegacyFifoTopUp(items, paidByItem, paidInPeriod, inPeriodAllocated, allPaidByItem)
+
+        const r = computeRealizedProfit({
+          items,
+          returns: txReturns,
+          transactionDiscount: Number(tx.discount || 0),
+          paidByItem,
+        })
+        cashRealizedProfit += r.realizedProfit
+      }
+    }
+
+    return {
+      period_start: startDate,
+      period_end: endDate,
+      accrual_profit: accrualProfit,
+      net_sales: netSales,
+      net_cogs: netCogs,
+      realized_from_period: realizedFromPeriod,
+      unrealized_from_period: unrealizedFromPeriod,
+      realization_rate: realizationRate,
+      cash_realized_profit: cashRealizedProfit,
+      cash_received: cashReceived,
+      transaction_count: cohortList.length,
+    }
+  },
+
+  /**
+   * Laporan Piutang (aging receivables) per periode.
+   *
+   * Memakai data transaksi (bukan jurnal). Menyajikan:
+   *  - Mutasi periode: piutang awal + penjualan kredit − pembayaran − retur
+   *    = sisa akhir (dihitung dari peristiwa, akurat untuk periode lampau).
+   *  - Rincian per pelanggan per akhir periode, dikelompokkan menurut umur
+   *    tagihan (0–3 bln, 3–6 bln, 6 bln–1 thn, >1 thn).
+   */
+  async getReceivablesStatement(
+    startDate: string,
+    endDate: string
+  ): Promise<ReceivablesStatement> {
+    const report = await agingReceivablesService.getReceivablesPeriodReport(startDate, endDate)
+    return {
+      as_of_date: report.as_of_date,
+      customer_count: report.summary.customer_count,
+      grand_total: report.summary.grand_total,
+      total_current: report.summary.total_current,
+      total_3_6: report.summary.total_3_6,
+      total_6_12: report.summary.total_6_12,
+      total_over1year: report.summary.total_over1year,
+      rows: report.rows.map((row) => ({
+        customer_id: row.customer_id,
+        customer_name: row.customer_name,
+        kecamatan: row.kecamatan,
+        current: row.current,
+        days3_6: row.days3_6,
+        days6_12: row.days6_12,
+        over1year: row.over1year,
+        total: row.total,
+        oldest_date: row.oldest_date,
+      })),
+      movement: report.movement,
+    }
+  },
+
+  /** Ambil retur (beserta item) untuk sekumpulan transaksi, dikelompokkan per tx. */
+  async fetchReturnsByTx(txIds: string[]): Promise<Map<string, any[]>> {
+    const map = new Map<string, any[]>()
+    if (txIds.length === 0) return map
+    const { data, error } = await supabase
+      .from('returns')
+      .select('*, items:v_return_items(*)')
+      .in('transaction_id', txIds)
+    if (error) throw error
+    for (const r of (data || []) as any[]) {
+      const list = map.get(r.transaction_id) || []
+      list.push(r)
+      map.set(r.transaction_id, list)
+    }
+    return map
+  },
+
+  /** Pendapatan bersih & HPP bersih satu transaksi (retur & PPN diperhitungkan). */
+  computeNetSalesAndCogs(
+    items: any[],
+    tx: any,
+    txReturns: any[]
+  ): { netSales: number; netCogs: number } {
+    let gross = 0
+    let rawCogs = 0
+    for (const item of items) {
+      const qty = Number(item.quantity || 0)
+      gross += Number(item.subtotal || 0)
+      rawCogs += Number(item.product?.price_buy || 0) * qty
+    }
+    let returnValue = 0
+    let returnedCogs = 0
+    for (const r of txReturns) {
+      for (const ri of r.items || []) {
+        returnValue += Number(ri.price || 0) * Number(ri.quantity || 0)
+        returnedCogs += Number(ri.price_buy || 0) * Number(ri.quantity || 0)
+      }
+    }
+    const taxInclusive =
+      tx.tax_mode === 'inclusive' ? Number(tx.tax_amount || 0) : 0
+    const netSales = gross - Number(tx.discount || 0) - returnValue - taxInclusive
+    const netCogs = rawCogs - returnedCogs
+    return { netSales, netCogs }
+  },
+
+  /**
+   * Data lama: pembayaran cicilan bisa tidak punya baris alokasi. Selisih antara
+   * uang masuk dan yang teralokasi ditambahkan FIFO ke item tertua yang belum
+   * lunas — sama seperti allocate_payment_to_items() — agar laba tidak
+   * under-state.
+   */
+  applyLegacyFifoTopUp(
+    items: any[],
+    paidByItem: Map<string, number>,
+    paidTotal: number,
+    totalAllocated: number,
+    allPaidByItem?: Map<string, number>
+  ) {
+    let unallocated = paidTotal - totalAllocated
+    if (unallocated <= 0.01) return
+    const ordered = [...items].sort((a, b) => {
+      const ta = a.created_at ? String(a.created_at) : ''
+      const tb = b.created_at ? String(b.created_at) : ''
+      return ta < tb ? -1 : ta > tb ? 1 : 0
+    })
+    for (const item of ordered) {
+      if (unallocated <= 0.01) break
+      const already = (allPaidByItem?.get(item.id) ?? paidByItem.get(item.id)) || 0
+      const itemRemaining = Number(item.subtotal || 0) - already
+      if (itemRemaining <= 0.01) continue
+      const topUp = Math.min(unallocated, itemRemaining)
+      paidByItem.set(item.id, (paidByItem.get(item.id) || 0) + topUp)
+      if (allPaidByItem) allPaidByItem.set(item.id, already + topUp)
+      unallocated -= topUp
+    }
+  },
+
+  /**
    * LEGACY: Menghitung laba terealisasi (cash-based profit) berdasarkan alokasi pembayaran per item.
    * Ini menunjukkan berapa laba yang benar-benar bisa dipakai untuk modal usaha.
    *
@@ -940,6 +1250,146 @@ export const financeService = {
       totalPendapatan: activity.totalPendapatan,
       totalBeban: activity.totalBeban,
       labaBersih: activity.labaBersih,
+    }
+  },
+
+  /**
+   * Analitik tren keuangan: titik pendapatan/beban/laba bulanan (trailing
+   * `months` bulan s/d akhir periode) + perbandingan periode sekarang vs
+   * periode sebelumnya yang sama panjang.
+   *
+   * Sumber sama dengan laporan Laba Rugi (jurnal posted, tanpa jurnal
+   * penutup/penyesuaian/reklasifikasi). Seluruh baris diambil sekali untuk
+   * rentang gabungan, lalu diagregasi di memori — menghindari N query.
+   */
+  async getFinancialTrend(
+    startDate: string,
+    endDate: string,
+    months = 12
+  ): Promise<FinancialTrend> {
+    const isoToDate = (s: string) => new Date(`${s}T00:00:00Z`)
+    const dateToIso = (d: Date) => d.toISOString().slice(0, 10)
+    const addDays = (s: string, n: number) => {
+      const d = isoToDate(s)
+      d.setUTCDate(d.getUTCDate() + n)
+      return dateToIso(d)
+    }
+
+    // Periode pembanding: panjang sama, tepat sebelum periode sekarang.
+    const currentLen = Math.round(
+      (isoToDate(endDate).getTime() - isoToDate(startDate).getTime()) / 86_400_000
+    ) + 1
+    const prevEnd = addDays(startDate, -1)
+    const prevStart = addDays(prevEnd, -(currentLen - 1))
+
+    // Awal jendela tren: awal bulan dari (bulan akhir − (months−1)).
+    const endD = isoToDate(endDate)
+    const trendStartD = new Date(
+      Date.UTC(endD.getUTCFullYear(), endD.getUTCMonth() - (months - 1), 1)
+    )
+    const trendStart = dateToIso(trendStartD)
+
+    // Ambil garis jurnal sekali untuk rentang gabungan (trend ∪ pembanding).
+    const rangeStart = trendStart < prevStart ? trendStart : prevStart
+    const rangeStartIso = businessDayRangeIso(rangeStart).start
+    const rangeEndIso = businessDayRangeIso(endDate).end
+
+    const { data: lines, error } = await supabase
+      .from('journal_lines')
+      .select(`
+        debit,
+        credit,
+        account_id,
+        account:chart_of_accounts!inner(code, name, type),
+        journal:journal_entries!inner(entry_date, status, reference_type)
+      `)
+      .eq('journal.status', 'posted')
+      .gte('journal.entry_date', rangeStartIso)
+      .lt('journal.entry_date', rangeEndIso)
+
+    if (error) throw error
+
+    const excludedTypes = new Set(['closing', 'adjusting', 'reclassify'])
+    // Baris bersih per bulan (untuk grafik) DAN per tanggal (untuk total
+    // periode yang akurat walau periodenya parsial).
+    const revenueByMonth = new Map<string, number>()
+    const expenseByMonth = new Map<string, number>()
+    const revenueByDate = new Map<string, number>()
+    const expenseByDate = new Map<string, number>()
+
+    for (const line of (lines || []) as any[]) {
+      const journal = line.journal
+      if (!journal?.entry_date) continue
+      if (excludedTypes.has(journal.reference_type)) continue
+
+      const date = String(journal.entry_date).replace(' ', 'T').slice(0, 10)
+      if (!date) continue
+      const month = date.slice(0, 7)
+
+      const accountType = line.account?.type
+      if (accountType !== 'pendapatan' && accountType !== 'beban') continue
+
+      const debit = Number(line.debit || 0)
+      const credit = Number(line.credit || 0)
+      const amount = accountType === 'pendapatan' ? credit - debit : debit - credit
+
+      if (accountType === 'pendapatan') {
+        revenueByMonth.set(month, (revenueByMonth.get(month) || 0) + amount)
+        revenueByDate.set(date, (revenueByDate.get(date) || 0) + amount)
+      } else {
+        expenseByMonth.set(month, (expenseByMonth.get(month) || 0) + amount)
+        expenseByDate.set(date, (expenseByDate.get(date) || 0) + amount)
+      }
+    }
+
+    // Titik bulanan.
+    const points: FinancialTrendPoint[] = []
+    for (let i = 0; i < months; i++) {
+      const d = new Date(
+        Date.UTC(trendStartD.getUTCFullYear(), trendStartD.getUTCMonth() + i, 1)
+      )
+      const key = dateToIso(d).slice(0, 7)
+      const revenue = revenueByMonth.get(key) || 0
+      const expenses = expenseByMonth.get(key) || 0
+      points.push({ month: key, revenue, expenses, net_profit: revenue - expenses })
+    }
+
+    // Total periode dihitung dari tanggal persis (inklusif kedua ujung).
+    const sumRange = (s: string, e: string): FinancialTrendTotals => {
+      let revenue = 0
+      let expenses = 0
+      for (const [date, amount] of revenueByDate) {
+        if (date >= s && date <= e) revenue += amount
+      }
+      for (const [date, amount] of expenseByDate) {
+        if (date >= s && date <= e) expenses += amount
+      }
+      return { revenue, expenses, net_profit: revenue - expenses }
+    }
+
+    const current = sumRange(startDate, endDate)
+    const previous = sumRange(prevStart, prevEnd)
+    const pct = (cur: number, prev: number): number | null =>
+      prev === 0 ? null : ((cur - prev) / Math.abs(prev)) * 100
+
+    return {
+      period_start: startDate,
+      period_end: endDate,
+      points,
+      comparison: {
+        current_start: startDate,
+        current_end: endDate,
+        previous_start: prevStart,
+        previous_end: prevEnd,
+        current,
+        previous,
+        revenue_delta: current.revenue - previous.revenue,
+        expenses_delta: current.expenses - previous.expenses,
+        net_profit_delta: current.net_profit - previous.net_profit,
+        revenue_delta_pct: pct(current.revenue, previous.revenue),
+        expenses_delta_pct: pct(current.expenses, previous.expenses),
+        net_profit_delta_pct: pct(current.net_profit, previous.net_profit),
+      },
     }
   },
 

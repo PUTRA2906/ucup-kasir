@@ -618,11 +618,12 @@
           <!-- Tanggal -->
           <div>
             <label class="mb-1 block text-[11px] font-semibold text-gray-700 dark:text-gray-300">
-              Tanggal Penyesuaian <span class="text-red-500">*</span>
+              Tanggal &amp; Jam Penyesuaian <span class="text-red-500">*</span>
             </label>
             <DateField
               v-model="form.entry_date"
-              title="Tanggal Penyesuaian"
+              title="Tanggal &amp; Jam Penyesuaian"
+              show-time
               button-class="flex w-full items-center justify-between rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
             />
             <p v-if="periodStart || periodEnd" class="mt-1 text-[9px] text-gray-500 dark:text-gray-400">
@@ -849,7 +850,7 @@ import { useFinanceStore } from '@/stores/finance'
 import { useAutoNavigationStack } from '@/composables/useAutoNavigationStack'
 import { useToast } from '@/composables/useToast'
 import { useConfirm } from '@/composables/useConfirm'
-import { localDateStr, localTodayStr, parseBusinessDate } from '@/utils/date'
+import { businessTimeFromIso, localDateStr, localTodayStr, parseBusinessDate } from '@/utils/date'
 import type {
   JournalEntry,
   TrialBalanceRow,
@@ -1163,8 +1164,10 @@ const formatDate = (dateStr: string) => {
   if (!dateStr) return ''
   // Tanggal bisnis = bagian tanggal UTC (lihat parseBusinessDate).
   const d = parseBusinessDate(dateStr)
+  const time = businessTimeFromIso(dateStr)
   if (!d) return dateStr.slice(0, 10)
-  return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+  const date = d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+  return time ? `${date} · ${time}` : date
 }
 
 const typeTextClass = (type: string) => {
@@ -1193,8 +1196,24 @@ useAutoNavigationStack(showAdjustmentForm, 'adjustment-form-sheet')
 
 const saving = ref(false)
 const formError = ref<string | null>(null)
+
+/** Tanggal + jam sekarang (lokal) dalam format DateField show-time. */
+const nowLocalDateTime = (): string => {
+  const d = new Date()
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${localTodayStr()}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+/** Nilai awal: tanggal akhir periode (atau hari ini) + jam sekarang. */
+const defaultEntryDateTime = (): string => {
+  const date = periodEnd.value || localTodayStr()
+  const now = new Date()
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${date}T${pad(now.getHours())}:${pad(now.getMinutes())}`
+}
+
 const form = ref<{ entry_date: string; description: string; lines: AdjLine[] }>({
-  entry_date: periodEnd.value || localTodayStr(),
+  entry_date: defaultEntryDateTime(),
   description: '',
   lines: [{ account_id: '', mode: 'debit', amount: null }],
 })
@@ -1212,7 +1231,7 @@ const accountOptions = computed(() =>
 
 const openAdjustmentForm = (accountId?: string) => {
   form.value = {
-    entry_date: periodEnd.value || localTodayStr(),
+    entry_date: defaultEntryDateTime(),
     description: '',
     lines: [{ account_id: accountId || '', mode: 'debit', amount: null }],
   }
@@ -1270,7 +1289,11 @@ const handleSubmit = async () => {
     formError.value = 'Tanggal penyesuaian wajib diisi'
     return
   }
-  const chosen = form.value.entry_date
+  const [chosen, chosenTime] = form.value.entry_date.split('T')
+  if (!chosenTime) {
+    formError.value = 'Jam penyesuaian wajib dipilih'
+    return
+  }
   if (periodStart.value && chosen < periodStart.value) {
     formError.value = `Tanggal harus di dalam periode (mulai ${formatDate(periodStart.value)})`
     return
@@ -1317,6 +1340,7 @@ const handleSubmit = async () => {
   try {
     await store.postAdjustingJournal({
       entry_date: chosen,
+      entry_time: chosenTime.slice(0, 5),
       description: form.value.description.trim(),
       lines: filled.map((l) => ({
         account_id: l.account_id,

@@ -1,0 +1,1706 @@
+<title>Uji Mobile Slip Gaji</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+
+<style>
+  :root {
+    --ground: #f3f6fa;
+    --surface: #ffffff;
+    --surface-2: #eaf0f7;
+    --surface-3: #f7fafd;
+    --ink: #0c1a2b;
+    --ink-2: #4a5d75;
+    --ink-3: #77889d;
+    --line: #d8e2ee;
+    --line-strong: #b9c8d9;
+    --accent: #0d86ff;
+    --accent-ink: #0a63bd;
+    --accent-soft: #e2f0ff;
+    --ok: #0d8a60;
+    --ok-soft: #e0f5ec;
+    --warn: #9a6408;
+    --warn-soft: #fdf1d9;
+    --bad: #bf3348;
+    --bad-soft: #fde8ec;
+    --code-bg: #0c1727;
+    --code-ink: #d7e3f4;
+    --shadow: 0 1px 2px rgba(12, 26, 43, .05), 0 10px 28px -18px rgba(12, 26, 43, .35);
+    --radius: 10px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #080f1a;
+      --surface: #0f1a29;
+      --surface-2: #152337;
+      --surface-3: #111e30;
+      --ink: #e9eff8;
+      --ink-2: #a4b6cc;
+      --ink-3: #7f93ab;
+      --line: #20304a;
+      --line-strong: #2e4261;
+      --accent: #4ea6ff;
+      --accent-ink: #8cc4ff;
+      --accent-soft: #122a44;
+      --ok: #3fc996;
+      --ok-soft: #0f2b23;
+      --warn: #e5b25a;
+      --warn-soft: #2c2313;
+      --bad: #ff8095;
+      --bad-soft: #331721;
+      --code-bg: #060d17;
+      --code-ink: #c9d8ea;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 12px 30px -18px rgba(0, 0, 0, .8);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground: #080f1a;
+    --surface: #0f1a29;
+    --surface-2: #152337;
+    --surface-3: #111e30;
+    --ink: #e9eff8;
+    --ink-2: #a4b6cc;
+    --ink-3: #7f93ab;
+    --line: #20304a;
+    --line-strong: #2e4261;
+    --accent: #4ea6ff;
+    --accent-ink: #8cc4ff;
+    --accent-soft: #122a44;
+    --ok: #3fc996;
+    --ok-soft: #0f2b23;
+    --warn: #e5b25a;
+    --warn-soft: #2c2313;
+    --bad: #ff8095;
+    --bad-soft: #331721;
+    --code-bg: #060d17;
+    --code-ink: #c9d8ea;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 12px 30px -18px rgba(0, 0, 0, .8);
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- top progress ---------- */
+  .progress-track {
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: var(--line);
+    z-index: 60;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, var(--accent), var(--ok));
+    transition: width .25s ease;
+  }
+
+  .shell {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 28px 18px 64px;
+  }
+  @media (min-width: 720px) { .shell { padding: 44px 32px 80px; } }
+
+  /* ---------- masthead ---------- */
+  .eyebrow {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: inline-block; }
+
+  h1 {
+    font-family: Archivo, "IBM Plex Sans", sans-serif;
+    font-weight: 800;
+    font-size: clamp(30px, 6.4vw, 52px);
+    line-height: 1.02;
+    letter-spacing: -.03em;
+    margin: 0;
+    text-wrap: balance;
+  }
+  h1 .thin { color: var(--ink-3); font-weight: 600; }
+
+  .lede {
+    max-width: 62ch;
+    color: var(--ink-2);
+    font-size: 15px;
+    margin: 14px 0 0;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 18px;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-2);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 5px 11px;
+    white-space: nowrap;
+  }
+  .chip b { color: var(--ink); font-weight: 600; }
+
+  /* ---------- summary panel ---------- */
+  .summary {
+    margin-top: 26px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    padding: 18px;
+    display: grid;
+    gap: 18px;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 760px) {
+    .summary { grid-template-columns: auto 1fr auto; align-items: center; padding: 20px 24px; }
+  }
+
+  .stats { display: flex; gap: 26px; }
+  .stat .n {
+    font-family: Archivo, sans-serif;
+    font-weight: 800;
+    font-size: 30px;
+    line-height: 1;
+    letter-spacing: -.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat .n.ok { color: var(--ok); }
+  .stat .n.warn { color: var(--warn); }
+  .stat .l {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 10px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-top: 5px;
+  }
+
+  .meter { min-width: 0; }
+  .meter-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+    color: var(--ink-2);
+    margin-bottom: 7px;
+  }
+  .meter-top b { color: var(--ink); font-weight: 600; font-size: 13px; }
+  .meter-bar {
+    height: 8px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .meter-bar span {
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), var(--ok));
+    transition: width .25s ease;
+  }
+  .meter-note { font-size: 11px; color: var(--ink-3); margin-top: 7px; }
+
+  .reset {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-2);
+    background: var(--surface-3);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 9px 14px;
+    cursor: pointer;
+    min-height: 40px;
+    transition: border-color .15s, color .15s, background .15s;
+  }
+  .reset:hover { border-color: var(--line-strong); color: var(--ink); }
+  .reset:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .reset.armed { color: var(--bad); border-color: var(--bad); background: var(--bad-soft); }
+
+  /* ---------- sticky section nav ---------- */
+  .nav {
+    position: sticky;
+    top: 3px;
+    z-index: 40;
+    margin: 22px -18px 0;
+    padding: 10px 18px;
+    background: color-mix(in srgb, var(--ground) 88%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav::-webkit-scrollbar { display: none; }
+  @media (min-width: 720px) { .nav { margin-left: -32px; margin-right: -32px; padding-left: 32px; padding-right: 32px; } }
+
+  .nav a {
+    flex: 0 0 auto;
+    text-decoration: none;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-2);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 6px 12px;
+    white-space: nowrap;
+    transition: color .15s, border-color .15s;
+  }
+  .nav a:hover { color: var(--accent-ink); border-color: var(--accent); }
+  .nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .nav a .c { color: var(--ink-3); margin-left: 5px; font-variant-numeric: tabular-nums; }
+
+  /* ---------- sections ---------- */
+  section { scroll-margin-top: 64px; padding-top: 34px; }
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    border-bottom: 1px solid var(--line-strong);
+    padding-bottom: 10px;
+    margin-bottom: 16px;
+  }
+  .sec-idx {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: .06em;
+  }
+  h2 {
+    font-family: Archivo, sans-serif;
+    font-weight: 700;
+    font-size: clamp(19px, 3.6vw, 24px);
+    letter-spacing: -.02em;
+    margin: 0;
+    flex: 1;
+    min-width: 0;
+    text-wrap: balance;
+  }
+  .sec-count {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .sec-intro { color: var(--ink-2); font-size: 14px; margin: -4px 0 16px; max-width: 68ch; }
+
+  /* ---------- test case card ---------- */
+  .case {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 15px 16px;
+    margin-bottom: 10px;
+    transition: border-color .15s, background .15s;
+  }
+  .case + .case { margin-top: 0; }
+  .case:has(input:focus-visible) { border-color: var(--accent); }
+  .case.done {
+    border-color: color-mix(in srgb, var(--ok) 42%, var(--line));
+    background: color-mix(in srgb, var(--ok-soft) 45%, var(--surface));
+  }
+
+  .case-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .tid {
+    flex: 0 0 auto;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    color: var(--accent-ink);
+    background: var(--accent-soft);
+    border-radius: 5px;
+    padding: 3px 7px;
+    margin-top: 2px;
+  }
+  .case h3 {
+    font-family: "IBM Plex Sans", sans-serif;
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.35;
+    margin: 0;
+    flex: 1;
+    min-width: 0;
+    padding-top: 1px;
+  }
+
+  .tick {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    user-select: none;
+    min-height: 40px;
+    margin: -8px -4px -8px 0;
+    padding: 8px 4px;
+  }
+  .tick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .tick .box {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 1.5px solid var(--line-strong);
+    background: var(--surface);
+    display: grid;
+    place-items: center;
+    transition: background .15s, border-color .15s;
+  }
+  .tick .box svg { width: 13px; height: 13px; opacity: 0; transform: scale(.6); transition: opacity .12s, transform .12s; }
+  .tick input:checked + .box { background: var(--ok); border-color: var(--ok); }
+  .tick input:checked + .box svg { opacity: 1; transform: scale(1); }
+  .tick input:focus-visible + .box { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .tick .lbl {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .tick input:checked ~ .lbl { color: var(--ok); }
+
+  .case-body {
+    display: grid;
+    gap: 12px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--line);
+  }
+  @media (min-width: 820px) {
+    .case-body { grid-template-columns: 1.15fr 1fr; gap: 22px; }
+  }
+
+  .case-body h4 {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 0 0 7px;
+  }
+
+  ol.steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: st;
+    display: grid;
+    gap: 6px;
+  }
+  ol.steps li {
+    position: relative;
+    padding-left: 24px;
+    font-size: 13.5px;
+    color: var(--ink-2);
+    counter-increment: st;
+  }
+  ol.steps li::before {
+    content: counter(st);
+    position: absolute;
+    left: 0;
+    top: 1px;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: var(--surface-2);
+    color: var(--ink-2);
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 9.5px;
+    font-weight: 600;
+    display: grid;
+    place-items: center;
+  }
+
+  .expect {
+    background: var(--surface-3);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 11px 12px;
+  }
+  .expect p { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+  .expect strong { color: var(--ink); font-weight: 600; }
+
+  .tag {
+    display: inline-block;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 10px;
+    font-weight: 500;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--surface-2);
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .tag.warn { background: var(--warn-soft); color: var(--warn); }
+  .tag.bad { background: var(--bad-soft); color: var(--bad); }
+  .tag.ok { background: var(--ok-soft); color: var(--ok); }
+
+  /* ---------- callout ---------- */
+  .callout {
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--warn);
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 13px 15px;
+    margin: 14px 0;
+    font-size: 13.5px;
+    color: var(--ink-2);
+  }
+  .callout b { color: var(--ink); }
+  .callout.info { border-left-color: var(--accent); }
+
+  /* ---------- code ---------- */
+  .code-wrap {
+    overflow-x: auto;
+    background: var(--code-bg);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    margin: 10px 0 0;
+  }
+  pre {
+    margin: 0;
+    padding: 13px 15px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11.5px;
+    line-height: 1.6;
+    color: var(--code-ink);
+    tab-size: 2;
+  }
+  pre .cm { color: #6f88a8; }
+
+  .note-grid { display: grid; gap: 10px; }
+  @media (min-width: 820px) { .note-grid { grid-template-columns: repeat(2, 1fr); } }
+  .note {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  .note h5 {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 10px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 0 0 5px;
+  }
+  .note b { color: var(--ink); }
+
+  footer {
+    margin-top: 44px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 10.5px;
+    color: var(--ink-3);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+  }
+
+  @media print {
+    .nav, .progress-track, .reset, .tick { display: none !important; }
+    body { background: #fff; }
+    .case { break-inside: avoid; box-shadow: none; }
+    .summary { box-shadow: none; }
+  }
+</style>
+
+<div class="progress-track" aria-hidden="true"><div class="progress-fill" id="bar"></div></div>
+
+<div class="shell">
+  <header>
+    <p class="eyebrow"><span class="dot"></span>Ucup Kasir · Android · Manual QA</p>
+    <h1>Uji Mobile <span class="thin">Slip Gaji</span></h1>
+    <p class="lede">
+      Checklist manual untuk fitur tipe gaji karyawan — <b>Bulanan</b>, <b>Harian</b>, dan
+      <b>Per Perjalanan</b> — dijalankan di HP (Capacitor) atau Chrome DevTools mode mobile.
+      Setiap kasus punya langkah dan hasil yang diharapkan; centang bila lulus.
+    </p>
+    <div class="meta">
+      <span class="chip">Build <b>web + Android</b></span>
+      <span class="chip">Rute <b>/hr/payroll</b></span>
+      <span class="chip">Permission <b>hr.read · hr.write</b></span>
+      <span class="chip">Tanggal uji <b>____ / ____ / 2026</b></span>
+      <span class="chip">Perangkat <b>__________</b></span>
+    </div>
+  </header>
+
+  <div class="summary">
+    <div class="stats">
+      <div class="stat">
+        <div class="n" id="p-total">0</div>
+        <div class="l">Total kasus</div>
+      </div>
+      <div class="stat">
+        <div class="n ok" id="p-done">0</div>
+        <div class="l">Lulus</div>
+      </div>
+      <div class="stat">
+        <div class="n warn" id="p-left">0</div>
+        <div class="l">Sisa</div>
+      </div>
+    </div>
+    <div class="meter">
+      <div class="meter-top"><span>Progres pengujian</span><b id="pct">0%</b></div>
+      <div class="meter-bar"><span id="meter-fill"></span></div>
+      <p class="meter-note">Centang tersimpan di browser ini — aman ditinggal dan dilanjutkan nanti.</p>
+    </div>
+    <button class="reset" id="reset" type="button">Reset progres</button>
+  </div>
+
+  <nav class="nav" aria-label="Bagian pengujian">
+    <a href="#persiapan">Persiapan <span class="c" data-nav-count="persiapan"></span></a>
+    <a href="#karyawan">Karyawan <span class="c" data-nav-count="karyawan"></span></a>
+    <a href="#bulanan">Bulanan <span class="c" data-nav-count="bulanan"></span></a>
+    <a href="#harian">Harian <span class="c" data-nav-count="harian"></span></a>
+    <a href="#perjalanan">Per Perjalanan <span class="c" data-nav-count="perjalanan"></span></a>
+    <a href="#slip">Slip &amp; PDF <span class="c" data-nav-count="slip"></span></a>
+    <a href="#laporan">Daftar &amp; Laporan <span class="c" data-nav-count="laporan"></span></a>
+    <a href="#regresi">Regresi <span class="c" data-nav-count="regresi"></span></a>
+    <a href="#lampiran">Lampiran <span class="c" data-nav-count="lampiran"></span></a>
+  </nav>
+
+  <!-- ============ 00 PERSIAPAN ============ -->
+  <section id="persiapan" data-sec>
+    <div class="sec-head">
+      <span class="sec-idx">00</span>
+      <h2>Persiapan lingkungan &amp; data uji</h2>
+      <span class="sec-count" data-count></span>
+    </div>
+    <p class="sec-intro">Siapkan akun, data master, dan pengiriman sebelum menyentuh fitur payroll. Tanpa ini sebagian besar kasus tidak bisa dieksekusi.</p>
+
+    <article class="case">
+      <div class="case-head">
+        <span class="tid">P-01</span>
+        <h3>Akses halaman dengan permission lengkap</h3>
+        <label class="tick"><input type="checkbox" data-case="P-01"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="lbl">Lulus</span></label>
+      </div>
+      <div class="case-body">
+        <div>
+          <h4>Langkah</h4>
+          <ol class="steps">
+            <li>Login sebagai user dengan permission <span class="tag">hr.read</span> + <span class="tag">hr.write</span>.</li>
+            <li>Buka <b>/hr/payroll</b> dari menu Karyawan &amp; Payroll.</li>
+            <li>Periksa header, tombol aksi, dan daftar slip.</li>
+          </ol>
+        </div>
+        <div class="expect">
+          <h4>Diharapkan</h4>
+          <p>Header menampilkan <strong>“Slip Gaji”</strong> dan jumlah slip. Tombol <strong>“+ Slip”</strong> terlihat di kanan atas. Halaman tidak scroll horizontal.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="case">
+      <div class="case-head">
+        <span class="tid">P-02</span>
+        <h3>Data karyawan tiga tipe</h3>
+        <label class="tick"><input type="checkbox" data-case="P-02"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="lbl">Lulus</span></label>
+      </div>
+      <div class="case-body">
+        <div>
+          <h4>Langkah</h4>
+          <ol class="steps">
+            <li>Pastikan ada minimal 3 karyawan aktif: tipe <b>Bulanan</b>, <b>Harian</b>, <b>Per Perjalanan</b>.</li>
+            <li>Untuk karyawan harian, isi upah per hari &gt; 0.</li>
+            <li>Buat satu kasbon aktif untuk salah satu karyawan.</li>
+          </ol>
+        </div>
+        <div class="expect">
+          <h4>Diharapkan</h4>
+          <p>Ketiganya muncul di dropdown modal “Buat Slip Gaji” dengan label <strong>Nama · Tipe</strong>. Karyawan nonaktif tidak muncul.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="case">
+      <div class="case-head">
+        <span class="tid">P-03</span>
+        <h3>Data absensi untuk tipe harian</h3>
+        <label class="tick"><input type="checkbox" data-case="P-03"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="lbl">Lulus</span></label>
+      </div>
+      <div class="case-body">
+        <div>
+          <h4>Langkah</h4>
+          <ol class="steps">
+            <li>Isi minimal 5 baris absensi berstatus <b>hadir</b> pada bulan berjalan untuk karyawan harian.</li>
+            <li>Belum ada layar input absensi di aplikasi — gunakan SQL di bagian Lampiran.</li>
+          </ol>
+        </div>
+        <div class="expect">
+          <h4>Diharapkan</h4>
+          <p>Tab <strong>Absensi</strong> di detail karyawan menampilkan 5 baris tersebut. Angka inilah yang nanti dipakai “Hitung ulang dari absensi”.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="case">
+      <div class="case-head">
+        <span class="tid">P-04</span>
+        <h3>Dua surat jalan selesai</h3>
+        <label class="tick"><input type="checkbox" data-case="P-04"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="lbl">Lulus</span></label>
+      </div>
+      <div class="case-body">
+        <div>
+          <h4>Langkah</h4>
+          <ol class="steps">
+            <li>Buat 2 surat jalan untuk karyawan per perjalanan: satu sebagai <b>Sopir + Loader</b>, satu hanya <b>Loader</b>.</li>
+            <li>Isi <b>Gaji Sopir</b> &gt; 0 dan minimal satu item muatan dengan <b>Upah/karung</b> &gt; 0.</li>
+            <li>Tandai status DO menjadi <b>Selesai</b>.</li>
+          </ol>
+        </div>
+        <div class="expect">
+          <h4>Diharapkan</h4>
+          <p>Kedua DO berstatus <strong>Selesai</strong> dan belum pernah masuk slip karyawan tersebut. DO berstatus draft/disiapkan/dikirim tidak akan muncul di modal.</p>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ============ 01 KARYAWAN ============ -->
+  <section id="karyawan" data-sec>
+    <div class="sec-head">
+      <span class="sec-idx">01</span>
+      <h2>Form karyawan — Tipe Gaji</h2>
+      <span class="sec-count" data-count></span>
+    </div>
+    <p class="sec-intro">Tipe gaji menentukan cara slip dihitung. Uji juga validasi dan perubahan tipe pada karyawan yang sudah ada.</p>
+
+    <article class="case">
+      <div class="case-head">
+        <span class="tid">E-01</span>
+        <h3>Simpan karyawan tipe Bulanan</h3>
+        <label class="tick"><input type="checkbox" data-case="E-01"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="lbl">Lulus</span></label>
+      </div>
+      <div class="case-body">
+        <div>
+          <h4>Langkah</h4>
+          <ol class="steps">
+            <li>Karyawan → <b>+ Karyawan</b>.</li>
+            <li>Pilih Tipe Gaji <b>Bulanan</b>.</li>
+            <li>Isi “Gaji Pokok per Bulan”, lalu Simpan.</li>
+            <li>Buka detail karyawan tersebut.</li>
+          </ol>
+        </div>
+        <div class="expect">
+          <h4>Diharapkan</h4>
+          <p>Toast sukses muncul. Detail menampilkan <strong>Tipe Gaji: Bulanan</strong> dan nominal dengan akhiran <strong>“/ bulan”</strong>.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="case">
+      <div class="case-head">
+        <span class="tid">E-02</span>
+        <h3>Tipe Harian mengubah label input</h3>
+        <label class="tick"><input type="checkbox" data-case="E-02"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="lbl">Lulus</span></label>
+      </div>
+      <div class="case-body">
+        <div>
+          <h4>Langkah</h4>
+          <ol class="steps">
+            <li>Ubah Tipe Gaji menjadi <b>Harian</b>.</li>
+            <li>Perhatikan label kolom nominal dan teks bantuan.</li>
+            <li>Isi upah, simpan, lalu buka detail.</li>
+          </ol>
+        </div>
+        <div class="expect">
+          <h4>Diharapkan</h4>
+          <p>Label berubah menjadi <strong>“Upah per Hari”</strong> dengan hint “upah per hari × jumlah hari hadir”. Detail menampilkan akhiran <strong>“/ hari”</strong>.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="case">
+      <div class="case-head">
+        <span class="tid">E-03</span>
+        <h3>Tipe Per Perjalanan menyembunyikan nominal</h3>
+        <label class="tick"><input type="checkbox" data-case="E-03"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="lbl">Lulus</span></label>
+      </div>
+      <div class="case-body">
+        <div>
+          <h4>Langkah</h4>
+          <ol class="steps">
+            <li>Ubah Tipe Gaji menjadi <b>Per Perjalanan</b>.</li>
+            <li>Periksa area di bawah pilihan tipe.</li>
+            <li>Simpan, lalu buka detail karyawan.</li>
+          </ol>
+        </div>
+        <div class="expect">
+          <h4>Diharapkan</h4>
+          <p>Input nominal hilang, diganti kotak info biru tentang perhitungan dari surat jalan. Detail hanya menampilkan <strong>“Per Perjalanan”</strong> tanpa angka upah.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="case">
+      <div class="case-head">
+        <span class="tid">E-04</span>
+        <h3>Validasi nominal wajib &gt; 0</h3>
+        <label class="tick"><input type="checkbox" data-case="E-04"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="lbl">Lulus</span></label>
+      </div>
+      <div class="case-body">
+        <div>
+          <h4>Langkah</h4>
+          <ol class="steps">
+            <li>Pilih tipe <b>Bulanan</b>, kosongkan gaji pokok.</li>
+            <li>Tekan Simpan.</li>
+            <li>Ulangi untuk tipe <b>Harian</b>.</li>
+          </ol>
+        </div>
+        <div class="expect">
+          <h4>Diharapkan</h4>
+          <p>Data tidak tersimpan. Pesan: <strong>“Gaji pokok wajib diisi (lebih dari 0)”</strong> atau <strong>“Upah per hari wajib diisi (lebih dari 0)”</strong> — bukan alert native.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="case">
+      <div class="case-head">
+        <span class="tid">E-05</span>
+        <h3>Ganti tipe tidak mengubah slip lama</h3>
+        <label class="tick"><input type="checkbox" data-case="E-05"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="lbl">Lulus</span></label>
+      </div>
+      <div class="case-body">
+        <div>
+          <h4>Langkah</h4>
+          <ol class="steps">
+            <li>Buat slip untuk karyawan tipe Harian.</li>
+            <li>Edit karyawan → ubah tipe menjadi Bulanan → Simpan.</li>
+            <li>Buka kembali daftar slip dan slip lama.</li>
+          </ol>
+        </div>
+        <div class="expect">
+          <h4>Diharapkan</h4>
+          <p>Slip lama tetap berlabel <strong>Harian</strong> (tipe tersimpan per slip). Slip baru nanti memakai Bulanan.</p>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ============ 02 BULANAN ============ -->
+  <section id="bulanan" data-sec>
+    <div class="sec-head">
+      <span class="sec-idx">02</span>
+      <h2>Slip gaji Bulanan</h2>
+      <span class="sec-count" data-count></span>
+    </div>
+
+    <article class="case">
+      <div class="case-head">
+        <span class="tid">B-01</span>
+        <h3>Modal menyesuaikan tipe karyawan</h3>
+        <label class="tick"><input type="checkbox" data-case="B-01"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="lbl">Lulus</span></label>
+      </div>
+      <div class="case-body">
+        <div>
+          <h4>Langkah</h4>
+          <ol class="steps">
+            <li>Tap <b>+ Slip</b>. Modal muncul dari bawah (bottom sheet).</li>
+            <li>Pilih karyawan tipe Bulanan.</li>
+          </ol>
+        </div>
+        <div class="expect">
+          <h4>Diharapkan</h4>
+          <p>Badge biru <strong>“Bulanan”</strong> dan hint “Gaji pokok per periode”. Field <strong>Periode Gaji</strong> tampil, default bulan berjalan. Ringkasan menunjukkan <strong>Gaji pokok</strong> = Gaji Bersih.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="case">
+      <div class="case-head">
+        <span class="tid">B-02</span>
+        <h3>Ubah periode memperbarui ringkasan</h3>
+        <label class="tick"><input type="checkbox" data-case="B-02"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="lbl">Lulus</span></label>
+      </div>
+      <div class="case-body">
+        <div>
+          <h4>Langkah</h4>
+          <ol class="steps">
+            <li>Tap field periode, pilih rentang lain (mis. 1–15).</li>
+            <li>Simpan pilihan di date picker.</li>
+          </ol>
+        </div>
+        <div class="expect">
+          <h4>Diharapkan</h4>
+          <p>Baris <strong>Periode</strong> di kotak ringkasan ikut berubah dan sesuai tanggal yang dipilih.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="case">
+      <div class="case-head">
+        <span class="tid">B-03</span>
+        <h3>Buat slip dengan potongan kasbon</h3>
+        <label class="tick"><input type="checkbox" data-case="B-03"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="lbl">Lulus</span></label>
+      </div>
+      <div class="case-body">
+        <div>
+          <h4>Langkah</h4>
+          <ol class="steps">
+            <li>Isi Potongan Kasbon (lebih kecil dari gaji pokok).</li>
+            <li>Pastikan “Posting jurnal otomatis” aktif.</li>
+            <li>Tap <b>Buat Slip</b>.</li>
+          </ol>
+        </div>
+        <div class="expect">
+          <h4>Diharapkan</h4>
+          <p>Toast <strong>“Slip gaji berhasil dibuat”</strong>. Kartu baru muncul paling atas: badge <strong>Bulanan</strong> + <strong>Dibayar</strong>, Gaji Pokok terisi, Insentif Rp 0, dan Gaji Bersih = gaji − kasbon.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="case">
+      <div class="case-head">
+        <span class="tid">B-04</span>
+        <h3>Tanpa auto jurnal → status Draft</h3>
+        <label class="tick"><input type="checkbox" data-case="B-04"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="lbl">Lulus</span></label>
+      </div>
+      <div class="case-body">
+        <div>
+          <h4>Langkah</h4>
+          <ol class="steps">
+            <li>Buat slip lagi dengan “Posting jurnal otomatis” <b>dimatikan</b>.</li>
+            <li>Expand kartu tersebut.</li>
+          </ol>
+        </div>
+        <div class="expect">
+          <h4>Diharapkan</h4>
+          <p>Badge status <strong>Draft</strong> dan tombol <strong>“Bayar &amp; Jurnal”</strong> muncul di kartu.</p>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ============ 03 HARIAN ============ -->
+  <section id="harian" data-sec>
+    <div class="sec-head">
+      <span class="sec-idx">03</span>
+      <h2>Slip gaji Harian</h2>
+      <span class="sec-count" data-count></span>
+    </div>
+    <p class="sec-intro">Upah = upah/hari × jumlah hari kerja. Jumlah hari diisi otomatis dari absensi “hadir” dan boleh dikoreksi manual.</p>
+
+    <article class="case">
+      <div class="case-head">
+        <span class="tid">H-01</span>
+        <h3>Hari kerja terisi otomatis dari absensi</h3>
+        <label class="tick"><input type="checkbox" data-case="H-01"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="lbl">Lulus</span></label>
+      </div>
+      <div class="case-body">
+        <div>
+          <h4>Langkah</h4>
+          <ol class="steps">
+            <li>Tap <b>+ Slip</b>, pilih karyawan tipe Harian.</li>
+            <li>Tunggu sebentar saat modal memuat.</li>
+          </ol>
+        </div>
+        <div class="expect">
+          <h4>Diharapkan</h4>
+          <p>Badge kuning <strong>“Harian”</strong>, field <strong>Jumlah Hari Kerja</strong> otomatis terisi (mis. 5), ringkasan <strong>“5 hari × Rp …”</strong> dengan total yang benar.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="case">
+      <div class="case-head">
+        <span class="tid">H-02</span>
+        <h3>Periode tanpa absensi</h3>
+        <label class="tick"><input type="checkbox" data-case="H-02"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="lbl">Lulus</span></label>
+      </div>
+      <div class="case-body">
+        <div>
+          <h4>Langkah</h4>
+          <ol class="steps">
+            <li>Ubah periode ke bulan tanpa data absensi.</li>
+            <li>Tap tautan <b>“Hitung ulang dari absensi”</b>.</li>
+          </ol>
+        </div>
+        <div class="expect">
+          <h4>Diharapkan</h4>
+          <p>Muncul info <strong>“Belum ada absensi ‘hadir’ pada periode ini. Isi jumlah hari manual.”</strong> Jumlah hari menjadi 0 dan tombol Buat nonaktif sampai diisi.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="case">
+      <div class="case-head">
+        <span class="tid">H-03</span>
+        <h3>Koreksi hari manual &amp; hitung bersih</h3>
+        <label class="tick"><input type="checkbox" data-case="H-03"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="lbl">Lulus</span></label>
+      </div>
+      <div class="case-body">
+        <div>
+          <h4>Langkah</h4>
+          <ol class="steps">
+            <li>Isi jumlah hari manual, mis. <b>7</b>.</li>
+            <li>Isi potongan kasbon.</li>
+            <li>Periksa angka Gaji Bersih.</li>
+          </ol>
+        </div>
+        <div class="expect">
+          <h4>Diharapkan</h4>
+          <p>Ringkasan menjadi <strong>“7 hari × Rp …”</strong>, dan Gaji Bersih = (7 × upah) − kasbon. Keyboard yang muncul numerik.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="case">
+      <div class="case-head">
+        <span class="tid">H-04</span>
+        <h3>Kartu &amp; rincian slip harian</h3>
+        <label class="tick"><input type="checkbox" data-case="H-04"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="lbl">Lulus</span></label>
+      </div>
+      <div class="case-body">
+        <div>
+          <h4>Langkah</h4>
+          <ol class="steps">
+            <li>Buat slip, lalu expand kartunya.</li>
+            <li>Periksa blok “Detail Gaji”.</li>
+          </ol>
+        </div>
+        <div class="expect">
+          <h4>Diharapkan</h4>
+          <p>Gaji Pokok = hari × upah, Insentif Rp 0. Detail Gaji menampilkan badge ungu <strong>“Harian”</strong> tanpa nomor DO, dengan keterangan jumlah hari.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="case">
+      <div class="case-head">
+        <span class="tid">H-05</span>
+        <h3>Tombol Buat nonaktif saat tidak valid</h3>
+        <label class="tick"><input type="checkbox" data-case="H-05"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="lbl">Lulus</span></label>
+      </div>
+      <div class="case-body">
+        <div>
+          <h4>Langkah</h4>
+          <ol class="steps">
+            <li>Isi jumlah hari <b>0</b>.</li>
+            <li>Lalu isi potongan kasbon ≥ total upah.</li>
+          </ol>
+        </div>
+        <div class="expect">
+          <h4>Diharapkan</h4>
+          <p>Tombol <strong>Buat Slip</strong> nonaktif (redup) pada kedua kondisi; Gaji Bersih tidak boleh negatif.</p>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ============ 04 PER PERJALANAN ============ -->
+  <section id="perjalanan" data-sec>
+    <div class="sec-head">
+      <span class="sec-idx">04</span>
+      <h2>Slip gaji Per Perjalanan</h2>
+      <span class="sec-count" data-count></span>
+    </div>
+    <p class="sec-intro">Inti permintaan: pilih surat jalan selesai, lalu slip menampilkan <b>daftar tanggal perjalanan</b> dan totalnya.</p>
+
+    <article class="case">
+      <div class="case-head">
+        <span class="tid">J-01</span>
+        <h3>Daftar pengiriman belum dibayar</h3>
+        <label class="tick"><input type="checkbox" data-case="J-01"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="lbl">Lulus</span></label>
+      </div>
+      <div class="case-body">
+        <div>
+          <h4>Langkah</h4>
+          <ol class="steps">
+            <li>Pilih karyawan tipe Per Perjalanan.</li>
+            <li>Perhatikan bagian <b>“Pengiriman Belum Dibayar”</b>.</li>
+          </ol>
+        </div>
+        <div class="expect">
+          <h4>Diharapkan</h4>
+          <p>Muncul 2 DO uji. Tiap item: nomor DO, nominal, tanggal, peran (<strong>Supir</strong> / <strong>Loader</strong> / <strong>Supir + Loader</strong>), dan deskripsi. Ada tautan <strong>“Pilih semua”</strong>.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="case">
+      <div class="case-head">
+        <span class="tid">J-02</span>
+        <h3>Pilih beberapa perjalanan &amp; totalnya</h3>
+        <label class="tick"><input type="checkbox" data-case="J-02"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="lbl">Lulus</span></label>
+      </div>
+      <div class="case-body">
+        <div>
+          <h4>Langkah</h4>
+          <ol class="steps">
+            <li>Centang kedua DO.</li>
+            <li>Periksa kotak ringkasan.</li>
+          </ol>
+        </div>
+        <div class="expect">
+          <h4>Diharapkan</h4>
+          <p>Tampil <strong>“2 perjalanan dipilih”</strong> dengan total = jumlah kedua nominal. Baris Periode = tanggal DO paling awal sampai paling akhir.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="case">
+      <div class="case-head">
+        <span class="tid">J-03</span>
+        <h3>Kartu slip memuat rincian tanggal</h3>
+        <label class="tick"><input type="checkbox" data-case="J-03"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="lbl">Lulus</span></label>
+      </div>
+      <div class="case-body">
+        <div>
+          <h4>Langkah</h4>
+          <ol class="steps">
+            <li>Buat slip, lalu expand kartu barunya.</li>
+            <li>Periksa blok <b>“Rincian Perjalanan (2)”</b>.</li>
+          </ol>
+        </div>
+        <div class="expect">
+          <h4>Diharapkan</h4>
+          <p>Badge <strong>Per Jalan</strong>. Gaji Pokok Rp 0, Insentif = total. Rincian menampilkan <strong>tanggal • Supir/Loader</strong> + nominal tiap DO. Blok “Detail Gaji” tidak muncul.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="case">
+      <div class="case-head">
+        <span class="tid">J-04</span>
+        <h3>DO yang sudah dibayar hilang dari daftar</h3>
+        <label class="tick"><input type="checkbox" data-case="J-04"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="lbl">Lulus</span></label>
+      </div>
+      <div class="case-body">
+        <div>
+          <h4>Langkah</h4>
+          <ol class="steps">
+            <li>Buka modal lagi untuk karyawan yang sama.</li>
+            <li>Periksa daftar pengiriman.</li>
+          </ol>
+        </div>
+        <div class="expect">
+          <h4>Diharapkan</h4>
+          <p>Dua DO tadi <strong>tidak muncul</strong> lagi (sudah tercatat di slip). Bila tidak ada lagi, tampil pesan kosong.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="case">
+      <div class="case-head">
+        <span class="tid">J-05</span>
+        <h3>Hitung ulang upah loader</h3>
+        <label class="tick"><input type="checkbox" data-case="J-05"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="lbl">Lulus</span></label>
+      </div>
+      <div class="case-body">
+        <div>
+          <h4>Langkah</h4>
+          <ol class="steps">
+            <li>Catat: total muatan (Σ qty × upah/karung) dan jumlah loader pada satu DO.</li>
+            <li>Hitung manual <b>ceil(muatan ÷ jumlah loader)</b>.</li>
+            <li>Bandingkan dengan nominal di daftar.</li>
+          </ol>
+        </div>
+        <div class="expect">
+          <h4>Diharapkan</h4>
+          <p>Nominal loader sama dengan hasil pembulatan ke atas. Untuk peran <strong>Supir + Loader</strong>, nominal = gaji sopir + bagian loader.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="case">
+      <div class="case-head">
+        <span class="tid">J-06</span>
+        <h3>DO tidak layak tidak ikut tampil</h3>
+        <label class="tick"><input type="checkbox" data-case="J-06"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="lbl">Lulus</span></label>
+      </div>
+      <div class="case-body">
+        <div>
+          <h4>Langkah</h4>
+          <ol class="steps">
+            <li>Siapkan satu DO berstatus <b>dikirim</b> dan satu DO selesai tanpa fee/muatan.</li>
+            <li>Buka modal karyawan per perjalanan.</li>
+          </ol>
+        </div>
+        <div class="expect">
+          <h4>Diharapkan</h4>
+          <p>Keduanya tidak muncul. Hanya DO <strong>selesai</strong>, karyawan berperan sopir/loader, dan nominal &gt; 0 yang terdaftar.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="case">
+      <div class="case-head">
+        <span class="tid">J-07</span>
+        <h3>Hapus slip mengembalikan DO</h3>
+        <label class="tick"><input type="checkbox" data-case="J-07"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="lbl">Lulus</span></label>
+      </div>
+      <div class="case-body">
+        <div>
+          <h4>Langkah</h4>
+          <ol class="steps">
+            <li>Hapus slip per perjalanan yang baru dibuat.</li>
+            <li>Buka modal lagi.</li>
+          </ol>
+        </div>
+        <div class="expect">
+          <h4>Diharapkan</h4>
+          <p>Konfirmasi memakai dialog custom. Setelah hapus, DO kembali muncul di daftar belum dibayar.</p>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ============ 05 SLIP & PDF ============ -->
+  <section id="slip" data-sec>
+    <div class="sec-head">
+      <span class="sec-idx">05</span>
+      <h2>Slip cetak &amp; PDF</h2>
+      <span class="sec-count" data-count></span>
+    </div>
+
+    <article class="case">
+      <div class="case-head">
+        <span class="tid">S-01</span>
+        <h3>Slip per perjalanan menampilkan tabel tanggal</h3>
+        <label class="tick"><input type="checkbox" data-case="S-01"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="lbl">Lulus</span></label>
+      </div>
+      <div class="case-body">
+        <div>
+          <h4>Langkah</h4>
+          <ol class="steps">
+            <li>Dari kartu, tap <b>Cetak</b>.</li>
+            <li>Periksa bagian info dan tabel pemasukan.</li>
+          </ol>
+        </div>
+        <div class="expect">
+          <h4>Diharapkan</h4>
+          <p>Info memuat <strong>Tipe Gaji: Per Perjalanan</strong>. Tabel <strong>“Rincian Perjalanan:”</strong> berisi tanggal + nomor DO + keterangan + nominal per DO, lalu baris <strong>Total Upah Perjalanan</strong>, Total Pemasukan, Potongan, Gaji Bersih, dan Terbilang.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="case">
+      <div class="case-head">
+        <span class="tid">S-02</span>
+        <h3>Slip bulanan tanpa tabel rincian</h3>
+        <label class="tick"><input type="checkbox" data-case="S-02"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="lbl">Lulus</span></label>
+      </div>
+      <div class="case-body">
+        <div>
+          <h4>Langkah</h4>
+          <ol class="steps">
+            <li>Cetak slip tipe Bulanan.</li>
+          </ol>
+        </div>
+        <div class="expect">
+          <h4>Diharapkan</h4>
+          <p>Hanya baris <strong>Gaji Pokok</strong> + Total Pemasukan. Tidak ada tabel rincian perjalanan dan tidak ada baris Hari Kerja.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="case">
+      <div class="case-head">
+        <span class="tid">S-03</span>
+        <h3>Slip harian menampilkan hari kerja</h3>
+        <label class="tick"><input type="checkbox" data-case="S-03"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="lbl">Lulus</span></label>
+      </div>
+      <div class="case-body">
+        <div>
+          <h4>Langkah</h4>
+          <ol class="steps">
+            <li>Cetak slip tipe Harian.</li>
+          </ol>
+        </div>
+        <div class="expect">
+          <h4>Diharapkan</h4>
+          <p>Info memuat <strong>Hari Kerja: X hari</strong>. Baris pemasukan: <strong>“Upah Harian (X hari × Rp …)”</strong> dengan nominal yang cocok.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="case">
+      <div class="case-head">
+        <span class="tid">S-04</span>
+        <h3>Ekspor PDF di Android</h3>
+        <label class="tick"><input type="checkbox" data-case="S-04"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="lbl">Lulus</span></label>
+      </div>
+      <div class="case-body">
+        <div>
+          <h4>Langkah</h4>
+          <ol class="steps">
+            <li>Di APK Android, tap tombol <b>“Cetak (PDF)”</b>.</li>
+            <li>Pilih WhatsApp (atau aplikasi lain) dari share sheet.</li>
+          </ol>
+        </div>
+        <div class="expect">
+          <h4>Diharapkan</h4>
+          <p>Share sheet sistem terbuka dengan file PDF slip gaji. PDF terbuka rapi di penerima — tidak ada teks terpotong.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="case">
+      <div class="case-head">
+        <span class="tid">S-05</span>
+        <h3>Tombol Bagikan di web</h3>
+        <label class="tick"><input type="checkbox" data-case="S-05"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="lbl">Lulus</span></label>
+      </div>
+      <div class="case-body">
+        <div>
+          <h4>Langkah</h4>
+          <ol class="steps">
+            <li>Buka slip di browser HP, tap <b>Bagikan</b>.</li>
+            <li>Jika share tidak didukung, periksa notifikasi unduhan.</li>
+          </ol>
+        </div>
+        <div class="expect">
+          <h4>Diharapkan</h4>
+          <p>Web Share API terbuka, atau PDF terunduh dengan toast info pengiriman manual. Tidak ada error di layar.</p>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ============ 06 DAFTAR & LAPORAN ============ -->
+  <section id="laporan" data-sec>
+    <div class="sec-head">
+      <span class="sec-idx">06</span>
+      <h2>Daftar, filter &amp; laporan</h2>
+      <span class="sec-count" data-count></span>
+    </div>
+
+    <article class="case">
+      <div class="case-head">
+        <span class="tid">L-01</span>
+        <h3>Filter pencarian dan periode</h3>
+        <label class="tick"><input type="checkbox" data-case="L-01"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="lbl">Lulus</span></label>
+      </div>
+      <div class="case-body">
+        <div>
+          <h4>Langkah</h4>
+          <ol class="steps">
+            <li>Ketik nama/kode karyawan di kolom cari.</li>
+            <li>Pilih rentang tanggal pada filter periode.</li>
+          </ol>
+        </div>
+        <div class="expect">
+          <h4>Diharapkan</h4>
+          <p>Daftar menyaring langsung. Subtitle header menunjukkan jumlah slip hasil filter. Filter tanggal memakai DateRangeField, bukan input tanggal native.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="case">
+      <div class="case-head">
+        <span class="tid">L-02</span>
+        <h3>Kartu expand/collapse ramah sentuh</h3>
+        <label class="tick"><input type="checkbox" data-case="L-02"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="lbl">Lulus</span></label>
+      </div>
+      <div class="case-body">
+        <div>
+          <h4>Langkah</h4>
+          <ol class="steps">
+            <li>Tap chevron pada beberapa kartu.</li>
+            <li>Gulir daftar dan periksa layout.</li>
+          </ol>
+        </div>
+        <div class="expect">
+          <h4>Diharapkan</h4>
+          <p>Kartu membuka 3 kolom ringkasan + Gaji Bersih + rincian. Tidak ada scroll horizontal; tombol aksi minimal 44 px dan mudah ditekan.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="case">
+      <div class="case-head">
+        <span class="tid">L-03</span>
+        <h3>Laporan Penggajian</h3>
+        <label class="tick"><input type="checkbox" data-case="L-03"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="lbl">Lulus</span></label>
+      </div>
+      <div class="case-body">
+        <div>
+          <h4>Langkah</h4>
+          <ol class="steps">
+            <li>Buka <b>/reports/payroll</b>.</li>
+            <li>Periksa kartu statistik dan daftar slip di mobile.</li>
+          </ol>
+        </div>
+        <div class="expect">
+          <h4>Diharapkan</h4>
+          <p>Kartu statistik 2 kolom. Tiap baris menampilkan badge tipe (<strong>Bulanan / Harian / Per Jalan</strong>), label <strong>Pokok</strong> atau <strong>Upah</strong>, insentif, dan kasbon.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="case">
+      <div class="case-head">
+        <span class="tid">L-04</span>
+        <h3>Ekspor CSV memuat tipe gaji</h3>
+        <label class="tick"><input type="checkbox" data-case="L-04"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="lbl">Lulus</span></label>
+      </div>
+      <div class="case-body">
+        <div>
+          <h4>Langkah</h4>
+          <ol class="steps">
+            <li>Tap ikon ekspor di header laporan.</li>
+            <li>Buka file CSV di spreadsheet.</li>
+          </ol>
+        </div>
+        <div class="expect">
+          <h4>Diharapkan</h4>
+          <p>File terunduh dan toast sukses muncul. Kolom <strong>Tipe Gaji</strong> terisi Bulanan/Harian/Per Jalan sesuai slip.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="case">
+      <div class="case-head">
+        <span class="tid">L-05</span>
+        <h3>Bayar &amp; jurnal dari kartu draft</h3>
+        <label class="tick"><input type="checkbox" data-case="L-05"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="lbl">Lulus</span></label>
+      </div>
+      <div class="case-body">
+        <div>
+          <h4>Langkah</h4>
+          <ol class="steps">
+            <li>Pada slip Draft, tap <b>Bayar &amp; Jurnal</b>.</li>
+            <li>Setujui dialog konfirmasi.</li>
+          </ol>
+        </div>
+        <div class="expect">
+          <h4>Diharapkan</h4>
+          <p>Toast sukses; status berubah menjadi <strong>Dibayar</strong> dan tombol Bayar hilang. Di modul Finance tercatat <b>dua</b> jurnal: (1) Beban Gaji / Hutang Gaji, dan (2) Hutang Gaji / Kas (pembayaran). Saldo Hutang Gaji kembali 0 dan Kas berkurang sebesar gaji bersih.</p>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ============ 07 REGRESI ============ -->
+  <section id="regresi" data-sec>
+    <div class="sec-head">
+      <span class="sec-idx">07</span>
+      <h2>Regresi, akses &amp; isolasi data</h2>
+      <span class="sec-count" data-count></span>
+    </div>
+
+    <article class="case">
+      <div class="case-head">
+        <span class="tid">R-01</span>
+        <h3>User tanpa hr.write tidak bisa membuat slip</h3>
+        <label class="tick"><input type="checkbox" data-case="R-01"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="lbl">Lulus</span></label>
+      </div>
+      <div class="case-body">
+        <div>
+          <h4>Langkah</h4>
+          <ol class="steps">
+            <li>Login dengan user hanya <span class="tag">hr.read</span>.</li>
+            <li>Buka /hr/payroll; periksa tombol dan empty state.</li>
+          </ol>
+        </div>
+        <div class="expect">
+          <h4>Diharapkan</h4>
+          <p>Daftar tetap terlihat, tetapi tombol <strong>“+ Slip”</strong> (header dan empty state) tidak ada. Tidak ada jalan membuka modal.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="case">
+      <div class="case-head">
+        <span class="tid">R-02</span>
+        <h3>Proteksi RPC di database</h3>
+        <label class="tick"><input type="checkbox" data-case="R-02"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="lbl">Lulus</span></label>
+      </div>
+      <div class="case-body">
+        <div>
+          <h4>Langkah</h4>
+          <ol class="steps">
+            <li>Di SQL Editor, jalankan <span class="tag">select public.generate_payroll_for_employee(...)</span> tanpa sesi user.</li>
+            <li>Periksa pesan error.</li>
+          </ol>
+        </div>
+        <div class="expect">
+          <h4>Diharapkan</h4>
+          <p>Ditolak dengan <strong>42501 — “Akses ditolak: butuh permission hr.write”</strong>. Role <span class="tag">anon</span> tidak punya EXECUTE.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="case">
+      <div class="case-head">
+        <span class="tid">R-03</span>
+        <h3>Navigasi balik &amp; state</h3>
+        <label class="tick"><input type="checkbox" data-case="R-03"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="lbl">Lulus</span></label>
+      </div>
+      <div class="case-body">
+        <div>
+          <h4>Langkah</h4>
+          <ol class="steps">
+            <li>Buka slip cetak lalu tekan tombol <b>Kembali</b> / back HP.</li>
+            <li>Periksa filter dan posisi daftar.</li>
+          </ol>
+        </div>
+        <div class="expect">
+          <h4>Diharapkan</h4>
+          <p>Kembali ke daftar slip tanpa error; filter yang tadi dipakai masih sesuai.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="case">
+      <div class="case-head">
+        <span class="tid">R-04</span>
+        <h3>Isolasi antar toko</h3>
+        <label class="tick"><input type="checkbox" data-case="R-04"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="lbl">Lulus</span></label>
+      </div>
+      <div class="case-body">
+        <div>
+          <h4>Langkah</h4>
+          <ol class="steps">
+            <li>Login akun dari toko lain.</li>
+            <li>Buka daftar karyawan, slip, dan modal buat slip.</li>
+          </ol>
+        </div>
+        <div class="expect">
+          <h4>Diharapkan</h4>
+          <p>Tidak ada karyawan/slip/DO dari toko sebelumnya yang terlihat. Dropdown karyawan kosong atau hanya berisi data toko sendiri.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="case">
+      <div class="case-head">
+        <span class="tid">R-05</span>
+        <h3>Tampilan gelap</h3>
+        <label class="tick"><input type="checkbox" data-case="R-05"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="lbl">Lulus</span></label>
+      </div>
+      <div class="case-body">
+        <div>
+          <h4>Langkah</h4>
+          <ol class="steps">
+            <li>Aktifkan mode gelap di aplikasi/HP.</li>
+            <li>Ulangi B-01, H-01, dan J-01.</li>
+          </ol>
+        </div>
+        <div class="expect">
+          <h4>Diharapkan</h4>
+          <p>Modal, badge tipe, dan teks tetap kontras dan terbaca. Tidak ada teks gelap di atas latar gelap.</p>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ============ LAMPIRAN ============ -->
+  <section id="lampiran" data-sec>
+    <div class="sec-head">
+      <span class="sec-idx">08</span>
+      <h2>Lampiran: SQL &amp; catatan</h2>
+      <span class="sec-count" data-count></span>
+    </div>
+
+    <article class="case">
+      <div class="case-head">
+        <span class="tid">A-01</span>
+        <h3>Seed absensi uji (P-03)</h3>
+        <label class="tick"><input type="checkbox" data-case="A-01"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="lbl">Lulus</span></label>
+      </div>
+      <div class="case-body" style="grid-template-columns:1fr">
+        <div>
+          <h4>Jalankan di SQL Editor</h4>
+          <div class="code-wrap"><pre><span class="cm">-- Ganti employee_code sesuai karyawan harian uji</span>
+insert into public.attendance (employee_id, attendance_date, status)
+select e.id, d::date, 'hadir'
+from public.employees e
+cross join generate_series(
+  date '2026-12-01',
+  date '2026-12-05',
+  interval '1 day'
+) d
+where e.employee_code = 'KRY-001'
+on conflict (employee_id, attendance_date) do nothing;</pre></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="case">
+      <div class="case-head">
+        <span class="tid">A-02</span>
+        <h3>Verifikasi slip tersimpan benar</h3>
+        <label class="tick"><input type="checkbox" data-case="A-02"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span class="lbl">Lulus</span></label>
+      </div>
+      <div class="case-body" style="grid-template-columns:1fr">
+        <div>
+          <h4>Jalankan di SQL Editor</h4>
+          <div class="code-wrap"><pre>select period_code, salary_type, base_salary, incentive_amount,
+       kasbon_deduction, total_net, status
+from public.payrolls
+order by created_at desc
+limit 5;
+
+<span class="cm">-- Rincian perjalanan pada slip per_perjalanan</span>
+select p.period_code, pdi.role, pdi.amount, d.do_number, d.do_date
+from public.payroll_delivery_items pdi
+join public.payrolls p on p.id = pdi.payroll_id
+join public.delivery_orders d on d.id = pdi.delivery_order_id
+order by p.created_at desc, d.do_date;</pre></div>
+        </div>
+      </div>
+    </article>
+
+    <div class="callout info">
+      <b>Catatan perilaku saat ini.</b> Potongan kasbon pada slip saat ini hanya tercatat sebagai angka di slip — belum membuat baris pembayaran kasbon atau mengurangi sisa kasbon karyawan. Uji B-03 dan bandingkan dengan menu <b>Kasbon</b>; catat hasilnya di bawah bila perlu tindak lanjut.
+    </div>
+
+    <div class="note-grid">
+      <div class="note">
+        <h5>Input absensi</h5>
+        <p>Tab <b>Absensi</b> di detail karyawan bersifat baca-saja. Data absensi untuk tipe Harian harus diisi lewat SQL/dashboard (lihat A-01).</p>
+      </div>
+      <div class="note">
+        <h5>Status slip</h5>
+        <p>Auto jurnal aktif → slip langsung <b>Dibayar</b>. Bila posting jurnal gagal, pembuatan slip ikut gagal dalam satu transaksi — harus muncul toast error, bukan slip setengah jadi.</p>
+      </div>
+      <div class="note">
+        <h5>Perhitungan loader</h5>
+        <p>Bagian loader = <b>ceil(nilai muatan ÷ jumlah loader)</b>. Bila tidak ada item muatan bernilai, loader tidak mendapat upah dan DO tidak muncul.</p>
+      </div>
+      <div class="note">
+        <h5>Web vs Android</h5>
+        <p>Web: “Cetak” membuka dialog print browser. Android: langsung ekspor PDF lalu share sheet. Uji keduanya bila memungkinkan.</p>
+      </div>
+    </div>
+
+    <div class="callout">
+      <b>Temuan pengujian.</b> Tulis kasus yang gagal beserta langkah reproduksi, perangkat, dan tangkapan layar di sini sebelum melapor.
+    </div>
+  </section>
+
+  <footer>
+    <span>Ucup Kasir — manual test slip gaji</span>
+    <span>Bulanan · Harian · Per Perjalanan</span>
+    <span>Progres lokal per perangkat</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ucup-mobile-payroll-test-v1';
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('input[data-case]'));
+  var state = new Set();
+
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) JSON.parse(raw).forEach(function (id) { state.add(id); });
+  } catch (e) { /* storage diblokir — jalan tanpa simpan */ }
+
+  function sync() {
+    var done = 0;
+    boxes.forEach(function (b) {
+      var on = state.has(b.dataset.case);
+      b.checked = on;
+      var card = b.closest('.case');
+      if (card) card.classList.toggle('done', on);
+      if (on) done++;
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-sec]'), function (sec) {
+      var all = Array.prototype.slice.call(sec.querySelectorAll('input[data-case]'));
+      var d = all.filter(function (b) { return b.checked; }).length;
+      var counter = sec.querySelector('[data-count]');
+      if (counter) counter.textContent = d + '/' + all.length;
+      var nav = document.querySelector('[data-nav-count="' + sec.id + '"]');
+      if (nav) nav.textContent = d + '/' + all.length;
+    });
+
+    var total = boxes.length;
+    var pct = total ? Math.round((done / total) * 100) : 0;
+    document.getElementById('p-total').textContent = total;
+    document.getElementById('p-done').textContent = done;
+    document.getElementById('p-left').textContent = total - done;
+    document.getElementById('pct').textContent = pct + '%';
+    document.getElementById('bar').style.width = pct + '%';
+    document.getElementById('meter-fill').style.width = pct + '%';
+
+    try { localStorage.setItem(KEY, JSON.stringify(Array.from(state))); } catch (e) { /* abaikan */ }
+  }
+
+  boxes.forEach(function (b) {
+    b.addEventListener('change', function () {
+      if (b.checked) state.add(b.dataset.case);
+      else state.delete(b.dataset.case);
+      sync();
+    });
+  });
+
+  var reset = document.getElementById('reset');
+  var armed = false;
+  var timer = null;
+  reset.addEventListener('click', function () {
+    if (!armed) {
+      armed = true;
+      reset.classList.add('armed');
+      reset.textContent = 'Yakin? Tap lagi';
+      timer = setTimeout(function () {
+        armed = false;
+        reset.classList.remove('armed');
+        reset.textContent = 'Reset progres';
+      }, 3200);
+      return;
+    }
+    clearTimeout(timer);
+    armed = false;
+    reset.classList.remove('armed');
+    reset.textContent = 'Reset progres';
+    state.clear();
+    sync();
+  });
+
+  sync();
+})();
+</script>

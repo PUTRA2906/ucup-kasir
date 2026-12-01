@@ -2,11 +2,18 @@ import jsPDF from 'jspdf'
 import { Share } from '@capacitor/share'
 import { Capacitor } from '@capacitor/core'
 import { useToast } from '@/composables/useToast'
-import type { FinancialStatements, StatementAccountRow } from '@/types/database'
+import type {
+  FinancialStatements,
+  RealizedProfitStatement,
+  ReceivablesStatement,
+  FinancialTrend,
+  StatementAccountRow,
+} from '@/types/database'
 
 // ============================================================
 // Export PDF Laporan Keuangan Lengkap
-// (Laba Rugi, Perubahan Ekuitas, Posisi Keuangan)
+// (Laba Rugi, Perubahan Ekuitas, Posisi Keuangan, plus opsional
+//  Laba Terealisasi dan Piutang)
 //
 // Mengikuti pola usePayrollSlipPdf.ts:
 //   jsPDF → Blob → native: Filesystem.Cache → Share.share
@@ -19,6 +26,12 @@ export interface FinancialStatementPdfMeta {
   storePhone?: string
   periodStart: string
   periodEnd: string
+  /** Opsional: ikut dicetak sebagai bagian ke-3 bila tersedia. */
+  realized?: RealizedProfitStatement | null
+  /** Opsional: ikut dicetak sebagai bagian ke-4 bila tersedia. */
+  receivables?: ReceivablesStatement | null
+  /** Opsional: analitik tren keuangan + perbandingan periode. */
+  trend?: FinancialTrend | null
 }
 
 const formatCurrency = (v: number): string =>
@@ -213,9 +226,194 @@ export function useFinancialStatementPdf() {
     }
     totalRow('EKUITAS AKHIR', eq.ending_total)
 
-    // ---------------- 3. POSISI KEUANGAN ----------------
+    // ---------------- 3. LABA TEREALISASI ----------------
+    if (meta.realized) {
+      const rl = meta.realized
+      sectionTitle('3. LAPORAN LABA TEREALISASI')
+
+      doc.setFont('helvetica', 'bold')
+      doc.setFontSize(8.8)
+      doc.setTextColor(51, 65, 85)
+      doc.text('PENJUALAN PERIODE (AKRUAL)', margin, y)
+      y += 4
+      line('Pendapatan bersih', rl.net_sales, { indent: 4, signed: false })
+      line('HPP bersih', rl.net_cogs, { indent: 4, signed: false })
+      totalRow('Laba kotor akrual', rl.accrual_profit)
+
+      y += 2
+      doc.setFont('helvetica', 'bold')
+      doc.setFontSize(8.8)
+      doc.text('REALISASI ATAS PENJUALAN PERIODE', margin, y)
+      y += 4
+      line('Sudah dibayar (terealisasi)', rl.realized_from_period, { indent: 4, signed: false })
+      line('Tertahan (piutang)', rl.unrealized_from_period, { indent: 4, signed: false })
+      line(`Tingkat realisasi ${rl.realization_rate.toFixed(1)}%`, 0, {
+        indent: 4,
+        signed: false,
+      })
+
+      y += 2
+      doc.setFont('helvetica', 'bold')
+      doc.setFontSize(8.8)
+      doc.text('KAS LABA MASUK PERIODE INI', margin, y)
+      y += 4
+      line('Kas pembayaran diterima', rl.cash_received, { indent: 4, signed: false })
+      totalRow('Laba terealisasi (kas)', rl.cash_realized_profit)
+
+      ensure(8)
+      doc.setFont('helvetica', 'normal')
+      doc.setFontSize(7.5)
+      doc.setTextColor(100, 116, 139)
+      const note = doc.splitTextToSize(
+        'Kas laba termasuk pelunasan penjualan periode sebelumnya; berbeda dari realisasi atas penjualan periode (cohort).',
+        contentWidth
+      )
+      doc.text(note, margin, y)
+      y += note.length * 3.2
+    }
+
+    // ---------------- 4. PIUTANG ----------------
+    // Nomor bagian menyesuaikan bila Laba Terealisasi tidak tersedia.
+    const piutangNo = meta.realized ? 4 : 3
+    if (meta.receivables) {
+      const rc = meta.receivables
+      sectionTitle(`${piutangNo}. LAPORAN PIUTANG`)
+      doc.setFont('helvetica', 'normal')
+      doc.setFontSize(8)
+      doc.setTextColor(100, 116, 139)
+      doc.text(
+        `Per ${formatDate(rc.as_of_date)} — ${rc.customer_count} pelanggan berpiutang`,
+        margin,
+        y
+      )
+      y += 4.5
+
+      doc.setFont('helvetica', 'bold')
+      doc.setFontSize(8.8)
+      doc.setTextColor(51, 65, 85)
+      doc.text('MUTASI PIUTANG PERIODE', margin, y)
+      y += 4
+      const mv = rc.movement
+      if (mv) {
+        line('Piutang awal', mv.opening_balance, { indent: 4, signed: false })
+        line('Penjualan kredit', mv.new_receivables, { indent: 4, signed: false })
+        line('Pembayaran diterima', -mv.payments_received, { indent: 4 })
+        if (mv.returns > 0) line('Retur penjualan', -mv.returns, { indent: 4 })
+        totalRow('Sisa piutang akhir', mv.closing_balance)
+        y += 2
+      }
+
+      doc.setFont('helvetica', 'bold')
+      doc.setFontSize(8.8)
+      doc.setTextColor(51, 65, 85)
+      doc.text('UMUR PIUTANG', margin, y)
+      y += 4
+      line('0–3 bulan', rc.total_current, { indent: 4, signed: false })
+      line('3–6 bulan', rc.total_3_6, { indent: 4, signed: false })
+      line('6 bulan – 1 tahun', rc.total_6_12, { indent: 4, signed: false })
+      line('> 1 tahun', rc.total_over1year, { indent: 4, signed: false })
+      totalRow('Total Piutang', rc.grand_total)
+
+      if (rc.rows.length > 0) {
+        y += 2
+        doc.setFont('helvetica', 'bold')
+        doc.setFontSize(8.8)
+        doc.setTextColor(51, 65, 85)
+        doc.text('RINCIAN PER PELANGGAN', margin, y)
+        y += 4
+        for (const row of rc.rows) {
+          line(`${row.customer_name} (${row.kecamatan})`, row.total, {
+            indent: 4,
+            signed: false,
+          })
+        }
+      }
+    }
+
+    // ---------------- ANALITIK TREN KEUANGAN ----------------
+    const trendNo = 3 + (meta.realized ? 1 : 0) + (meta.receivables ? 1 : 0)
+    if (meta.trend) {
+      const tr = meta.trend
+      const cmp = tr.comparison
+      sectionTitle(`${trendNo}. ANALITIK TREN KEUANGAN`)
+
+      doc.setFont('helvetica', 'normal')
+      doc.setFontSize(8)
+      doc.setTextColor(100, 116, 139)
+      doc.text(
+        `Periode ini ${formatDate(cmp.current_start)} – ${formatDate(cmp.current_end)}  ·  Pembanding ${formatDate(cmp.previous_start)} – ${formatDate(cmp.previous_end)}`,
+        margin,
+        y
+      )
+      y += 5
+
+      doc.setFont('helvetica', 'bold')
+      doc.setFontSize(8.8)
+      doc.setTextColor(51, 65, 85)
+      doc.text('PERBANDINGAN PERIODE', margin, y)
+      y += 4
+      line('Pendapatan (periode ini)', cmp.current.revenue, { indent: 4, signed: false })
+      line('Pendapatan (pembanding)', cmp.previous.revenue, { indent: 4, signed: false })
+      line('Beban (periode ini)', cmp.current.expenses, { indent: 4, signed: false })
+      line('Beban (pembanding)', cmp.previous.expenses, { indent: 4, signed: false })
+      line('Laba bersih (periode ini)', cmp.current.net_profit, { indent: 4 })
+      line('Laba bersih (pembanding)', cmp.previous.net_profit, { indent: 4 })
+      line('Selisih laba bersih', cmp.net_profit_delta, { indent: 4 })
+      const pct = (p: number | null) => (p === null ? '—' : `${p > 0 ? '+' : ''}${p.toFixed(1)}%`)
+      line(
+        `Perubahan laba ${pct(cmp.net_profit_delta_pct)} · pendapatan ${pct(cmp.revenue_delta_pct)} · beban ${pct(cmp.expenses_delta_pct)}`,
+        0,
+        { indent: 4, signed: false }
+      )
+
+      if (tr.points.length > 0) {
+        y += 2
+        doc.setFont('helvetica', 'bold')
+        doc.setFontSize(8.8)
+        doc.setTextColor(51, 65, 85)
+        doc.text('TREN BULANAN (12 BULAN)', margin, y)
+        y += 4
+        for (const p of tr.points) {
+          const [py, pm] = p.month.split('-').map(Number)
+          const label = new Date(py, pm - 1, 1).toLocaleDateString('id-ID', {
+            month: 'short',
+            year: 'numeric',
+          })
+          ensure(6)
+          doc.setFont('helvetica', 'normal')
+          doc.setFontSize(8.6)
+          doc.setTextColor(51, 65, 85)
+          doc.text(label, margin + 4, y)
+          doc.text(
+            `Pendapatan ${formatCurrency(p.revenue)}   Beban ${formatCurrency(p.expenses)}   Laba ${formatSigned(p.net_profit)}`,
+            valueX,
+            y,
+            { align: 'right' }
+          )
+          y += 4.4
+        }
+      }
+
+      ensure(8)
+      doc.setFont('helvetica', 'normal')
+      doc.setFontSize(7.5)
+      doc.setTextColor(100, 116, 139)
+      const trendNote = doc.splitTextToSize(
+        'Disusun dari jurnal posted (tanpa jurnal penutup/penyesuaian). Pembanding = rentang sama panjang tepat sebelum periode terpilih; persen “—” berarti pembanding nol.',
+        contentWidth
+      )
+      doc.text(trendNote, margin, y)
+      y += trendNote.length * 3.2
+    }
+
+    // ---------------- POSISI KEUANGAN ----------------
     const pos = statements.position_statement
-    sectionTitle('3. LAPORAN POSISI KEUANGAN (NERACA)')
+    const positionNo =
+      3 +
+      (meta.realized ? 1 : 0) +
+      (meta.receivables ? 1 : 0) +
+      (meta.trend ? 1 : 0)
+    sectionTitle(`${positionNo}. LAPORAN POSISI KEUANGAN (NERACA)`)
     doc.setFont('helvetica', 'normal')
     doc.setFontSize(8)
     doc.setTextColor(100, 116, 139)
